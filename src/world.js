@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SLOTS } from './rules.js';
 import { createGameRenderer } from './graphics.js';
+import { detailedRock, updateNature } from './nature.js';
 import { mesh, ball, cylinder, material, tree, lighthouse, stoneLantern, brazier, ruinPillar, mushroom } from './models.js';
 
 export const WEATHER = {
@@ -195,6 +196,7 @@ export class World {
     this.fires = [];
     this.fireLights = [];
     this.fireflySeeds = [];
+    this.wetness = 0;
     this.makeIsland();
     this.makeSea();
     this.makeRain();
@@ -321,8 +323,8 @@ export class World {
     this.range=mesh(new THREE.RingGeometry(0.98,1,96),new THREE.MeshBasicMaterial({color:0xffc66f,transparent:true,opacity:0.32,side:THREE.DoubleSide,depthWrite:false}),this.scene,[0,0.14,0]);
     this.range.rotation.x=-Math.PI/2;
     this.range.visible=false;
-    for(const [x,z,height] of [[-11,-6,2.6],[-8,-8,3],[-4,-8,2.4],[0,-8,3.1],[9,-7,2.6],[12,0,2.2],[11,5,3],[8,7,2.6],[3,8,2.8],[-3,8,2.4],[-11,7,2.4]]) {
-      const item=tree(height);
+    for(const [x,z,height] of [[-10.5,-6.7,2.6],[-8,-8,3],[-4,-8,2.4],[0,-8,3.1],[9,-7,2.6],[12,0,2.2],[11,5,3],[8,7,2.6],[3,8,2.8],[-3,8,2.4],[-11,7,2.4]]) {
+      const item=tree(height,this.trees.length*113+29);
       item.position.set(x,0,z);
       this.scene.add(item);
       this.trees.push(item);
@@ -349,8 +351,11 @@ export class World {
       const radius=0.98+Math.sin(index*1.7)*0.025;
       const x=Math.cos(angle)*14.3*radius;
       const z=Math.sin(angle)*10.2*radius;
-      const rock=mesh(new THREE.DodecahedronGeometry(0.4+(index%4)*0.14,0),index%3===0?0x505347:0x393c35,this.scene,[x,-0.42,z],[1.4,0.8,1]);
-      rock.rotation.set(index, index*0.7, index*0.4);
+      const rock=detailedRock(0.5+(index%4)*.15,index);
+      rock.position.set(x,-.25,z);
+      rock.scale.set(1.4,.9,1);
+      rock.rotation.y=index*1.7;
+      this.scene.add(rock);
     }
     const grassGeometry=new THREE.ConeGeometry(0.045,0.3,3);
     const grassBlades=new THREE.InstancedMesh(grassGeometry,new THREE.MeshStandardMaterial({color:0x5c7142,roughness:0.96,flatShading:true}),320);
@@ -428,6 +433,12 @@ export class World {
     wall.rotation.y=0.2;
     const brokenWall=mesh(new THREE.DodecahedronGeometry(0.72,0),0x4b493f,this.scene,[-3.25,0.45,-7.2],[1.2,0.8,0.55]);
     brokenWall.rotation.set(0.2,0.4,0.35);
+    for(const [x,z,size,seed] of [[9.7,6.5,.85,3],[10.9,6.1,.5,5],[-11.7,-5.1,.9,7],[-11.3,-4.3,.4,8],[2.2,8.5,.65,2]]) {
+      const rock=detailedRock(size,seed);
+      rock.position.set(x,.15,z);
+      rock.rotation.y=seed*1.7;
+      this.scene.add(rock);
+    }
     const spawn=mesh(new THREE.TorusGeometry(0.9,0.11,12,40),new THREE.MeshStandardMaterial({color:0x5e456c,emissive:0x6e3c92,emissiveIntensity:1.1,roughness:0.4}),this.scene,[12,0.13,-5]);
     spawn.rotation.x=-Math.PI/2;
     const portalLight=new THREE.PointLight(0x8152a4,22,7,2);
@@ -435,8 +446,11 @@ export class World {
     this.scene.add(portalLight);
     for(let index=0;index<6;index++) {
       const angle=index/6*Math.PI*2;
-      const rock=mesh(new THREE.DodecahedronGeometry(0.45),0x343a36,this.scene,[12+Math.cos(angle),0.25,-5+Math.sin(angle)],[0.7,1.5,0.7]);
+      const rock=detailedRock(.45,index+1);
+      rock.position.set(12+Math.cos(angle),.25,-5+Math.sin(angle));
+      rock.scale.set(.7,1.5,.7);
       rock.rotation.y=angle;
+      this.scene.add(rock);
     }
     for(let index=0;index<6;index++) {
       const cloud=new THREE.Group();
@@ -516,6 +530,7 @@ export class World {
   }
 
   overview(animate=true) {
+    this.sceneryFocus=null;
     const narrow=this.container.clientWidth < 700;
     const position=new THREE.Vector3(narrow?44:21,narrow?66:33,narrow?51:25);
     const target=new THREE.Vector3(0,0,0);
@@ -524,8 +539,19 @@ export class World {
   }
 
   inspect(slot) {
+    this.sceneryFocus=null;
     const [x,z]=SLOTS[slot];
     this.cameraMove={position:new THREE.Vector3(x+4.8,4.3,z+6.5),target:new THREE.Vector3(x,0.8,z)};
+  }
+
+  inspectScenery() {
+    const rockView=this.sceneryIndex===1;
+    this.sceneryIndex=rockView?0:1;
+    const target=rockView?new THREE.Vector3(10.6,.65,6.5):new THREE.Vector3(11,1.65,5);
+    this.sceneryFocus=target;
+    this.cameraMove={position:target.clone().add(new THREE.Vector3(4.3,2.1,4.6)),target};
+    this.focusLight.position.copy(target).add(new THREE.Vector3(1,2.4,2.5));
+    return rockView?'岩石近景 · 裂纹、苔藓与雨后的湿润质感':'枝叶近景 · 拖动环绕，双指或滚轮继续靠近';
   }
 
   select(slot,range=0) {
@@ -534,6 +560,7 @@ export class World {
     this.selection.visible=!!position;
     this.range.visible=!!position && range>0;
     if(position) {
+      this.sceneryFocus=null;
       this.selection.position.set(position[0],0.19,position[1]);
       this.range.position.set(position[0],0.16,position[1]);
       this.range.scale.setScalar(range);
@@ -579,7 +606,8 @@ export class World {
       buffer.needsUpdate=true;
       this.rain.geometry.setDrawRange(0,settings.rain*2);
     }
-    for(const [index,item] of this.trees.entries()) item.rotation.z=Math.sin(this.clock*1.8+index)*0.017*settings.wind;
+    this.wetness=THREE.MathUtils.lerp(this.wetness,this.weather==='sun'?0:1,mix*.4);
+    updateNature(this.clock,settings.wind,this.wetness);
     for(const cloud of this.clouds) {cloud.position.x+=delta*0.16*settings.wind;if(cloud.position.x>52)cloud.position.x=-52;}
     for(const [index,foam] of this.foam.entries()) {foam.material.opacity=(0.14+Math.sin(this.clock*1.2-index)*0.09);foam.scale.setScalar(1+Math.sin(this.clock*.6-index)*.012);}
     for(const fire of this.fires) {
@@ -604,7 +632,7 @@ export class World {
     this.flash.intensity=this.lightning>0 ? (Math.sin(this.lightning*90)>0?8:1) : 0;
     if(this.gradePass) this.gradePass.uniforms.time.value=this.clock;
     const focusDistance=this.camera.position.distanceTo(this.controls.target);
-    const focusTarget=this.focusSlot!==null && this.focusSlot!==undefined && focusDistance<13?16:0;
+    const focusTarget=focusDistance<13?(this.sceneryFocus?10:this.focusSlot!==null && this.focusSlot!==undefined?16:0):0;
     this.focusLight.intensity=THREE.MathUtils.lerp(this.focusLight.intensity,focusTarget,1-Math.exp(-delta*5));
     if(this.cameraMove) {
       this.camera.position.lerp(this.cameraMove.position,1-Math.exp(-delta*4));

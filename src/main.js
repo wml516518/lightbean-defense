@@ -98,6 +98,7 @@ try {
   byId('upgrade').addEventListener('click',()=>game.upgrade(selectedSlot));
   byId('inspect').addEventListener('click',()=>{world.inspect(selectedSlot);notice('拖动环绕观察，滚轮可继续靠近 · F 返回全景');});
   byId('overview').addEventListener('click',()=>{world.overview();clearSelection();});
+  byId('scenery-inspect').addEventListener('click',()=>{clearSelection();notice(world.inspectScenery());});
   byId('close-selection').addEventListener('click',clearSelection);
   byId('zoom-in').addEventListener('click',()=>zoom(0.8));
   byId('zoom-out').addEventListener('click',()=>zoom(1.25));

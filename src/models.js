@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { detailedTree } from './nature.js';
 
 const materials = new Map();
 export function material(color, roughness = 0.72, metalness = 0) {
@@ -139,21 +140,7 @@ export function bug(boss = false, variant = 0) {
   return group;
 }
 
-export function tree(height = 3) {
-  const group = new THREE.Group();
-  const bark=new THREE.MeshStandardMaterial({color:0x594536,roughness:0.96});
-  const foliageA=new THREE.MeshStandardMaterial({color:0x26402f,roughness:0.9});
-  const foliageB=new THREE.MeshStandardMaterial({color:0x35523a,roughness:0.86});
-  const foliageC=new THREE.MeshStandardMaterial({color:0x4b6842,roughness:0.82});
-  cylinder(group,bark,0.12,0.22,height*0.62,[0,height*0.31,0],8);
-  const branch=cylinder(group,bark,0.05,0.09,height*0.32,[0.14,height*0.55,0],6);
-  branch.rotation.z=-0.7;
-  ball(group,foliageA,[-0.28,height*0.71,0.05],[height*0.35,height*0.31,height*0.33]);
-  ball(group,foliageB,[0.27,height*0.9,-0.08],[height*0.29,height*0.34,height*0.28]);
-  ball(group,foliageC,[-0.18,height*1.05,0],[height*0.23,height*0.24,height*0.22]);
-  ball(group,foliageA,[0.1,height*0.68,0.22],[height*0.2,height*0.16,height*0.17]);
-  return group;
-}
+export function tree(height = 3,seed=1) { return detailedTree(height,seed); }
 
 export function lighthouse() {
   const group = new THREE.Group();

@@ -42,6 +42,20 @@ class BrowserCompatibility(unittest.TestCase):
         self.open_game()
         self.assert_playable()
 
+    def test_scenery_closeups_preserve_weather_and_battle_controls(self):
+        self.open_game()
+        expect(self.page.locator('#loading')).to_have_count(0, timeout=20000)
+        self.page.get_by_role('button', name='观察枝叶与岩石').click()
+        expect(self.page.locator('#toast')).to_contain_text('枝叶')
+        self.page.locator('[data-weather="rain"]').click()
+        expect(self.page.locator('[data-weather="rain"]')).to_have_attribute('aria-pressed', 'true')
+        self.page.get_by_role('button', name='观察枝叶与岩石').click()
+        expect(self.page.locator('#toast')).to_contain_text('岩石')
+        self.page.get_by_role('button', name='返回全景', exact=True).click()
+        self.page.locator('#start-wave').click()
+        expect(self.page.locator('#start-label')).to_have_text('守护进行中')
+        self.assertEqual(self.errors, [])
+
     def test_retries_when_high_performance_context_is_rejected(self):
         self.open_game('''
             const original = HTMLCanvasElement.prototype.getContext;
