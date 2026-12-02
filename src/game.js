@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createState, buildTower, upgradeTower, towerStats, waveSpec, damageEnemies, SLOTS, TOWERS } from './rules.js';
-import { plant, bug, ball } from './models.js';
+import { plant, bug } from './models.js';
 
 export class Game {
   constructor(world,audio,onChange,onNotice) {
@@ -103,21 +103,27 @@ export class Game {
     this.spawnTimer=0.5;
     this.spec=waveSpec(this.state.wave);
     this.audio.play('wave');
-    this.onNotice(this.state.wave===6?'最后一波 · 巨型甲虫正在靠近':'虫群从石环出现了，守住城堡！');
+    this.onNotice(this.spec.briefing);
     this.onChange(this);
   }
 
   spawnEnemy() {
     const boss=this.spec.boss && this.spawned===this.spec.count-1;
-    const model=bug(boss,this.spawned);
-    const health=this.spec.health*(boss?8:1);
-    const enemy={model,hp:health,maxHp:health,progress:0,speed:this.spec.speed*(boss?0.62:1),boss,slow:0,phase:Math.random()*6,lane:(Math.random()-.5)*0.5,x:12,z:-5,flash:0};
+    const kind=boss?'beetle':this.spec.variants[this.spawned%this.spec.variants.length];
+    const flying=kind==='flyer';
+    const model=bug(boss,this.spawned,kind);
+    const health=this.spec.health*(boss?10:kind==='armored'?1.85:kind==='runner'?.78:flying?.88:1);
+    const speed=this.spec.speed*(boss?.62:kind==='armored'?.8:kind==='runner'?1.5:flying?1.3:1);
+    const altitude=flying?2.05:.15;
+    const point=this.world.path.getPointAt(0);
+    model.position.set(point.x,altitude,point.z);
+    const enemy={model,hp:health,maxHp:health,progress:0,speed,boss,kind,flying,altitude,y:altitude+(boss?.95:.5),slow:0,phase:Math.random()*6,lane:(Math.random()-.5)*(flying?1.2:.5),x:point.x,z:point.z,flash:0};
     const healthBar=new THREE.Group();
     const back=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.075),new THREE.MeshBasicMaterial({color:0x344844,transparent:true,opacity:0.7,depthTest:false}));
     const front=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.045),new THREE.MeshBasicMaterial({color:0xc7df85,depthTest:false}));
     healthBar.add(back,front);
     front.position.z=0.005;
-    healthBar.position.y=boss?1.3:1.1;
+    healthBar.position.y=boss?1.4:1.05;
     model.add(healthBar);
     enemy.bar=healthBar;
     enemy.barFill=front;
@@ -125,7 +131,7 @@ export class Game {
     this.enemies.push(enemy);
     this.root.add(model);
     this.spawned++;
-    this.burst(new THREE.Vector3(12,0.4,-5),0xb6acc2,10,1);
+    this.burst(new THREE.Vector3(point.x,altitude+.3,point.z),flying?0x89d6c6:0xb6acc2,10,1);
   }
 
   shoot(tower,model,target) {
@@ -149,7 +155,7 @@ export class Game {
     const trail=new THREE.Mesh(trailGeometry,new THREE.MeshBasicMaterial({color:config.color,transparent:true,opacity:0.72,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     trail.frustumCulled=false;
     this.root.add(trail);
-    const destination=new THREE.Vector3(target.x,target.boss?0.9:0.6,target.z);
+    const destination=new THREE.Vector3(target.x,target.y??(target.boss?1.1:.65),target.z);
     this.projectiles.push({object,trail,history:[],source,destination,target,type:tower.type,config,age:0,duration:source.distanceTo(destination)/config.speed});
     this.burst(source,config.color,3,0.5);
     head.userData.recoil=0.16;
@@ -166,19 +172,23 @@ export class Game {
   impact(projectile) {
     const {target,config,type}=projectile;
     const center=projectile.object.position.clone();
+    const combatActive=!['lost','won'].includes(this.state.status);
     if(config.splash) {
-      damageEnemies(this.enemies,{x:center.x,z:center.z},config.splash,config.damage);
+      if(combatActive) damageEnemies(this.enemies.filter(enemy=>!enemy.flying),{x:center.x,z:center.z},config.splash,config.damage);
       this.burst(center,0xffb45c,48,4.3);
       this.ring(center,0xffd286,config.splash);
       this.fireball(center);
       this.audio.play('mortar');
     } else if(target.hp>0) {
-      target.hp=Math.max(0,target.hp-config.damage);
-      if(config.slow) {target.slow=2.3;this.ring(center,0x93eafa,0.9);}
+      if(combatActive) {
+        target.hp=Math.max(0,target.hp-config.damage);
+        if(config.slow) target.slow=2.3;
+        target.flash=0.13;
+      }
+      if(config.slow) this.ring(center,0x93eafa,0.9);
       this.burst(center,config.color,10,1.6);
-      target.flash=0.13;
     }
-    if(type==='mortar') for(const enemy of this.enemies) if(Math.hypot(enemy.x-center.x,enemy.z-center.z)<config.splash) enemy.flash=0.13;
+    if(combatActive && type==='mortar') for(const enemy of this.enemies) if(!enemy.flying && Math.hypot(enemy.x-center.x,enemy.z-center.z)<config.splash) enemy.flash=0.13;
   }
 
   burst(position,color,count,force) {
@@ -227,7 +237,8 @@ export class Game {
         this.onChange(this);
       }
     }
-    this.updateEffects(dt);
+    if(terminal) this.updateProjectiles(delta);
+    this.updateEffects(terminal?delta:dt);
     this.uiTimer+=delta;
     if(this.uiTimer>0.12) {this.onChange(this);this.uiTimer=0;}
   }
@@ -243,13 +254,22 @@ export class Game {
       const tangent=this.world.path.getTangentAt(enemy.progress);
       enemy.x=point.x+tangent.z*enemy.lane;
       enemy.z=point.z-tangent.x*enemy.lane;
-      enemy.model.position.set(enemy.x,0.15+Math.sin(this.elapsed*12+enemy.phase)*0.025,enemy.z);
+      const bob=Math.sin(this.elapsed*(enemy.flying?4:12)+enemy.phase)*(enemy.flying?.15:.025);
+      const height=(enemy.altitude??.15)+bob;
+      enemy.y=height+(enemy.boss?.95:.5);
+      enemy.model.position.set(enemy.x,height,enemy.z);
       enemy.model.rotation.y=Math.atan2(tangent.x,tangent.z);
-      enemy.model.userData.legs.forEach((leg,index)=>{leg.rotation.x=Math.sin(this.elapsed*14+index*2+enemy.phase)*0.5;});
+      enemy.model.rotation.z=enemy.flying?Math.sin(this.elapsed*3+enemy.phase)*.075:0;
+      enemy.model.userData.legs.forEach((leg,index)=>{
+        const stride=this.elapsed*(enemy.kind==='runner'?23:14)+index*Math.PI+enemy.phase;
+        leg.rotation.x=enemy.flying?-.35:Math.sin(stride)*.36;
+        leg.rotation.z=enemy.flying?leg.userData.side*-.25:Math.cos(stride)*.12;
+      });
+      enemy.model.userData.wings?.forEach(wing=>{wing.rotation.z=wing.userData.side*(.18+Math.sin(this.elapsed*48+enemy.phase)*.55);});
       enemy.bar.visible=enemy.hp<enemy.maxHp;
       enemy.bar.quaternion.copy(this.world.camera.quaternion).premultiply(enemy.model.quaternion.clone().invert());
       enemy.barFill.scale.x=Math.max(0.01,enemy.hp/enemy.maxHp);
-      const scale=(enemy.boss?1.9:1)*(enemy.flash>0?1.08:1);
+      const scale=(enemy.model.userData.baseScale??(enemy.boss?1.9:1))*(enemy.flash>0?1.08:1);
       enemy.model.scale.setScalar(scale);
     }
   }
@@ -260,7 +280,7 @@ export class Game {
       const config=towerStats(tower);
       const head=model.userData.head;
       const [x,z]=SLOTS[tower.slot];
-      const targets=this.enemies.filter(enemy=>enemy.hp>0 && Math.hypot(enemy.x-x,enemy.z-z)<config.range);
+      const targets=this.enemies.filter(enemy=>enemy.hp>0 && (!enemy.flying || config.targetsAir) && Math.hypot(enemy.x-x,enemy.z-z,(enemy.y??.65)-1.15)<config.range);
       targets.sort((first,second)=>second.progress-first.progress);
       const target=targets[0];
       if(target) {
@@ -268,6 +288,8 @@ export class Game {
         const diff=Math.atan2(Math.sin(angle-head.rotation.y),Math.cos(angle-head.rotation.y));
         head.rotation.y+=diff*Math.min(1,dt*10);
       }
+      const elevation=target && tower.type!=='mortar'?-Math.atan2((target.y??.65)-1.15,Math.max(.5,Math.hypot(target.x-x,target.z-z))):0;
+      head.rotation.x+=(elevation-head.rotation.x)*Math.min(1,dt*8);
       tower.cooldown-=dt;
       if(target && tower.cooldown<=0) {this.shoot(tower,model,target);tower.cooldown=config.interval;}
       head.userData.recoil=Math.max(0,(head.userData.recoil??0)-dt*1.5);
@@ -281,7 +303,7 @@ export class Game {
       const projectile=this.projectiles[index];
       projectile.age+=dt;
       const progress=Math.min(1,projectile.age/Math.max(0.1,projectile.duration));
-      if(projectile.target.hp>0 && projectile.type!=='mortar') projectile.destination.set(projectile.target.x,projectile.target.boss?0.9:0.6,projectile.target.z);
+      if(projectile.target.hp>0 && projectile.type!=='mortar') projectile.destination.set(projectile.target.x,projectile.target.y??(projectile.target.boss?1.1:.65),projectile.target.z);
       projectile.object.position.lerpVectors(projectile.source,projectile.destination,progress);
       if(projectile.type==='mortar') projectile.object.position.y+=Math.sin(progress*Math.PI)*3.6;
       if(dt>0) projectile.history.unshift(projectile.object.position.clone());
@@ -310,7 +332,7 @@ export class Game {
       if(enemy.hp>0) continue;
       if(!enemy.escaped) {
         this.state.kills++;
-        this.state.energy+=enemy.boss?70:12;
+        this.state.energy+=enemy.boss?90:enemy.kind==='armored'?18:enemy.flying?15:12;
         this.burst(enemy.model.position,enemy.boss?0xf3b982:0xb6bf8c,enemy.boss?50:16,enemy.boss?4:2);
       }
       this.root.remove(enemy.model);

@@ -6,6 +6,26 @@ import { Game } from '../src/game.js';
 
 const {plant,mushroom,brazier}=models;
 
+test('insects have articulated feet and wing membranes within a shared mesh budget',()=>{
+  for(const kind of ['beetle','runner','armored','flyer']) {
+    const first=models.bug(false,0,kind);
+    const second=models.bug(false,0,kind);
+    assert.equal(first.userData.legs.length,6);
+    assert.ok(first.userData.legs.every(leg=>leg.isGroup),'legs need knee and claw geometry around a movable hip');
+    assert.ok(triangles(first)<14000,'swarming insects must keep a bounded triangle budget');
+    const meshes=[];
+    first.traverseVisible(child=>{if(child.isMesh)meshes.push(child);});
+    assert.ok(meshes.length<=22,'small surface details must be merged');
+    assert.equal(meshes[0].geometry,second.getObjectByProperty('type','Mesh').geometry,'repeated insects share sculpted geometry');
+    if(kind==='flyer') {
+      assert.equal(first.userData.wings.length,2);
+      assert.ok(first.getObjectByName('wing-membrane'));
+      assert.ok(new THREE.Box3().setFromObject(first).getSize(new THREE.Vector3()).x>1.4,'spread wings must read from the overview');
+    }
+  }
+  assert.ok(triangles(models.bug(true,0))>triangles(models.bug(false,0)),'boss needs its own horns and armour silhouette');
+});
+
 function triangles(model) {
   let count=0;
   model.traverseVisible(child=>{if(child.isMesh)count+=(child.geometry.index?.count??child.geometry.attributes.position.count)/3;});

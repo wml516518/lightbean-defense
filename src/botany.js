@@ -117,6 +117,7 @@ export function plant(type='pea',miniature=false) {
   const group=new THREE.Group();
   group.add(parts.body.clone());
   const head=parts.head.clone();
+  head.rotation.order='YXZ';
   head.position.y=1.38;
   group.add(head);
   const muzzle=new THREE.Object3D();

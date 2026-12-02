@@ -46,6 +46,53 @@ class BrowserCompatibility(unittest.TestCase):
         self.open_game()
         self.assert_playable()
 
+    def test_result_screen_drains_shells_and_explosions(self):
+        self.open_game()
+        expect(self.page.locator('#loading')).to_have_count(0, timeout=20000)
+        for status in ['won', 'lost']:
+            self.page.evaluate('''status => {
+                const {game} = window.__lightbean;
+                game.reset();game.startWave();game.spawnEnemy();
+                const target = game.enemies[0];
+                const tower = game.state.towers.find(tower => tower.type === 'mortar');
+                game.shoot(tower, game.towerModels.get(tower.slot), target);
+                game.updateProjectiles(.1);
+                game.state.status = status;game.state.paused = true;
+                window.resultHealth = target.hp;
+                window.resultEnergy = game.state.energy;
+            }''', status)
+            expect(self.page.locator('#modal')).to_be_visible()
+            self.page.wait_for_function('''() => {
+                const game = window.__lightbean.game;
+                return game.projectiles.length === 0 && game.particles.length === 0 && game.rings.length === 0;
+            }''')
+            self.assertTrue(self.page.evaluate('''() => {
+                const game = window.__lightbean.game;
+                return game.enemies[0].hp === window.resultHealth && game.state.energy === window.resultEnergy;
+            }'''))
+            self.page.locator('#play-again').click()
+            expect(self.page.locator('#start-label')).to_have_text('迎接第一波')
+        self.assertEqual(self.errors, [])
+
+    def test_mixed_aerial_wave_on_low_and_high_graphics(self):
+        for quality in ['low', 'high']:
+            self.open_game(query=f'?quality={quality}')
+            expect(self.page.locator('#loading')).to_have_count(0, timeout=20000)
+            self.page.evaluate('''() => {
+                const game = window.__lightbean.game;
+                game.state.wave = 2;game.startWave();
+                for(let index=0;index<4;index++) game.spawnEnemy();
+            }''')
+            expect(self.page.locator('#enemy-count')).to_contain_text('飞行')
+            self.page.wait_for_function('''() => window.__lightbean.game.enemies.some(enemy =>
+                enemy.flying && enemy.model.position.y > 1.8 && enemy.progress > .01)''')
+            self.assertTrue(self.page.evaluate('''() => {
+                const game = window.__lightbean.game;
+                const flyer = game.enemies.find(enemy => enemy.flying);
+                return flyer.model.userData.wings.length === 2 && flyer.model.userData.wings[0].rotation.z !== 0;
+            }'''))
+            self.assertEqual(self.errors, [])
+
     def test_scenery_closeups_preserve_weather_and_battle_controls(self):
         self.open_game()
         expect(self.page.locator('#loading')).to_have_count(0, timeout=20000)

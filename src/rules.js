@@ -1,9 +1,9 @@
 export const SLOTS = [[8,-2],[5,-7],[1,-4],[7,2],[3,5],[-1,0],[-1,6],[-7,1],[-7,-6],[-11,-5],[-12,2],[-6,5]];
 
 export const TOWERS = {
-  pea: { name: '光豆射手', subtitle: '稳定连射 · 单体', cost: 80, damage: 16, interval: 0.78, range: 7, color: 0xc0ec70, speed: 17 },
-  mortar: { name: '烈焰花蕾', subtitle: '抛物轰炸 · 范围', cost: 140, damage: 30, interval: 2.1, range: 8, color: 0xffae54, speed: 10, splash: 2.5 },
-  frost: { name: '霜蓝铃兰', subtitle: '冰晶射击 · 减速', cost: 110, damage: 9, interval: 1.1, range: 7.5, color: 0x89e1f4, speed: 14, slow: true },
+  pea: { name: '光豆射手', subtitle: '追踪连射 · 可对空', cost: 80, damage: 16, interval: 0.78, range: 7, color: 0xc0ec70, speed: 17, targetsAir: true },
+  mortar: { name: '烈焰花蕾', subtitle: '地面轰炸 · 范围', cost: 140, damage: 30, interval: 2.1, range: 8, color: 0xffae54, speed: 10, splash: 2.5, targetsAir: false },
+  frost: { name: '霜蓝铃兰', subtitle: '冰晶减速 · 可对空', cost: 110, damage: 9, interval: 1.1, range: 7.5, color: 0x89e1f4, speed: 14, slow: true, targetsAir: true },
 };
 
 export function createState() {
@@ -41,7 +41,17 @@ export function towerStats(tower) {
 }
 
 export function waveSpec(wave) {
-  return { count: 7 + wave * 3, health: 30 + wave * 15, speed: 0.95 + wave * 0.09, interval: Math.max(0.55, 1.35 - wave * 0.1), boss: wave === 6, reward: 55 + wave * 15 };
+  const formations=[
+    ['beetle'],
+    ['beetle','runner','beetle'],
+    ['beetle','runner','flyer','beetle'],
+    ['armored','beetle','runner','flyer','runner'],
+    ['armored','flyer','runner','flyer','beetle'],
+    ['armored','flyer','runner','armored','flyer','runner'],
+  ];
+  const briefings=['甲壳先锋 · 熟悉弯道火力','疾行虫来袭 · 用冰晶截住突袭','飞翼虫现身 · 光豆与铃兰负责对空','重甲混编 · 轰炸地面、守住天空','双线虫潮 · 升级火力，留意空袭','最终攻势 · 重甲虫王与飞翼护卫'];
+  const index=Math.min(5,Math.max(0,wave-1));
+  return { count: 8 + wave * 4, health: 30 + wave * 21, speed: 1 + wave * 0.11, interval: Math.max(0.48, 1.25 - wave * 0.105), boss: wave === 6, reward: 55 + wave * 15, variants: [...formations[index]], briefing: briefings[index] };
 }
 
 export function damageEnemies(enemies, center, radius, damage) {

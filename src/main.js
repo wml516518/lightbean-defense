@@ -2,7 +2,7 @@ import './style.css';
 import { World, WEATHER } from './world.js';
 import { Game } from './game.js';
 import { AudioEngine } from './audio.js';
-import { TOWERS, towerStats, upgradeCost } from './rules.js';
+import { TOWERS, towerStats, upgradeCost, waveSpec } from './rules.js';
 import { showGraphicsError } from './graphics.js';
 
 const byId=id=>document.getElementById(id);
@@ -39,11 +39,13 @@ function render() {
   byId('wave').textContent=String(Math.min(6,active||terminal?state.wave:state.wave+1)).padStart(2,'0');
   byId('phase').textContent=state.paused?'时光暂停':state.status==='won'?'小岛已守护':state.status==='lost'?'防线失守':active?'守护进行中':'准备布防';
   byId('kills').textContent=`击退 ${state.kills}`;
-  byId('enemy-count').textContent=active?`已出现 ${game.spawned} / ${game.spec.count} · 存活 ${game.enemies.length}`:terminal?`共击退 ${state.kills} 只甲虫`:'点燃灯符，守住长夜';
+  const airborne=active?game.enemies.filter(enemy=>enemy.flying && enemy.hp>0).length:0;
+  const briefing=active || terminal?'':waveSpec(state.wave+1).briefing;
+  byId('enemy-count').textContent=active?`已出现 ${game.spawned} / ${game.spec.count} · 存活 ${game.enemies.length}${airborne?` · 飞行 ${airborne}`:''}`:terminal?`共击退 ${state.kills} 只敌人`:briefing;
   document.querySelectorAll('.wave-track i').forEach((item,index)=>{item.className=index<state.wave-(active?1:0)?'done':index===(active?state.wave-1:state.wave)?`current ${active&&!state.paused?'pulse':''}`:'';});
   byId('start-wave').disabled=active||terminal;
   byId('start-label').textContent=terminal?(state.status==='won'?'小岛安然无恙':'防线失守'):active?(state.paused?'战斗已暂停':'守护进行中'):state.wave===0?'迎接第一波':`迎接第 ${state.wave+1} 波`;
-  byId('start-caption').textContent=terminal?'重新开始，再守一束光':active?`第 ${state.wave} / 6 波 · ${game.enemies.length} 只甲虫在途中`:'防线就位，灯火不熄';
+  byId('start-caption').textContent=terminal?'重新开始，再守一束光':active?`第 ${state.wave} / 6 波 · ${game.enemies.length} 只敌人在途中`:briefing;
   byId('speed').textContent=`${state.speed}×`;
   byId('speed').setAttribute('aria-label',`切换到${state.speed===1?'二':'一'}倍速`);
   byId('pause').innerHTML=icon(state.paused?'play':'pause');
@@ -113,7 +115,7 @@ try {
   byId('help').addEventListener('click',()=>{
     helpPaused=game.state.paused;
     game.state.paused=true;
-    showModal(`<div class="eyebrow">欢迎来到暮光小岛</div><h2>守住海风中的城堡。</h2><p>甲虫从紫色石环出发，沿着火光照亮的小径奔向城门。种下植物，守住六波虫潮；每秒获得 4 点能量，击退甲虫也会获得能量。</p><ul><li><span>种植植物</span><span>选卡片 → 点空位</span></li><li><span>升级 / 观察</span><span>点已种植的植物</span></li><li><span>环绕 / 缩放</span><span>拖动 / 滚轮或双指</span></li><li><span>开始 / 暂停</span><span>空格</span></li><li><span>选择植物 / 返回全景</span><span>1 2 3 / F</span></li></ul><button class="modal-action" id="help-done">去守护小岛</button>`);
+    showModal(`<div class="eyebrow">欢迎来到暮光小岛</div><h2>守住海风中的城堡。</h2><p>虫群从紫色石环奔向城门。六波攻势逐渐加入疾行虫、重甲虫与飞翼虫，最后迎战虫王；每秒获得 4 点能量，击退敌人也会获得能量。</p><p>光豆射手与霜蓝铃兰可以对空，烈焰花蕾只轰炸地面。第 3 波起注意天空，混搭火力并及时升级。</p><ul><li><span>种植植物</span><span>选卡片 → 点空位</span></li><li><span>升级 / 观察</span><span>点已种植的植物</span></li><li><span>环绕 / 缩放</span><span>拖动 / 滚轮或双指</span></li><li><span>开始 / 暂停</span><span>空格</span></li><li><span>选择植物 / 返回全景</span><span>1 2 3 / F</span></li></ul><button class="modal-action" id="help-done">去守护小岛</button>`);
     byId('help-done').addEventListener('click',closeModal);
     render();
   });
@@ -181,6 +183,6 @@ function closeModal() {byId('modal').hidden=true;if(!['won','lost'].includes(gam
 function restart() {lastResult=null;selectedSlot=null;world.select(null);game.reset();world.overview();byId('modal').hidden=true;notice('海风依旧。新的防线从这里开始。');}
 function showResult() {
   const won=game.state.status==='won';
-  showModal(`<div class="modal-emblem">${won?'✦':'◇'}</div><div class="eyebrow">${won?'六波虫潮，全数守住':'城堡需要你'}</div><h2>${won?'微光不熄，小岛无恙。':'下一次，守得更远。'}</h2><p>${won?'海风穿过叶梢，城堡的窗灯依然温暖。感谢你守护了这座小岛。':'试着把烈焰花蕾种在弯道旁，并用霜蓝铃兰拖慢虫潮。升级已有植物也会大幅增强火力。'}</p><div class="result-stats">${game.state.kills} <small>击退</small>　${game.state.lives} <small>城堡生命</small></div><button id="play-again" class="modal-action">再守一次小岛</button>`);
+  showModal(`<div class="modal-emblem">${won?'✦':'◇'}</div><div class="eyebrow">${won?'六波虫潮，全数守住':'城堡需要你'}</div><h2>${won?'微光不熄，小岛无恙。':'下一次，守得更远。'}</h2><p>${won?'海风穿过叶梢，城堡的窗灯依然温暖。感谢你守护了这座小岛。':'用光豆射手和霜蓝铃兰拦截飞翼虫，把烈焰花蕾放在弯道旁处理重甲虫。及时升级，才能扛住混合虫潮。'}</p><div class="result-stats">${game.state.kills} <small>击退</small>　${game.state.lives} <small>城堡生命</small></div><button id="play-again" class="modal-action">再守一次小岛</button>`);
   byId('play-again').addEventListener('click',restart);
 }
