@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#c0dcda" />
+  <meta name="description" content="守护暮光小岛上的一束火。可自由观察、切换天气的 3D 植物塔防。" />
+  <title>光豆防线 · 暮光小岛</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232f5945'/%3E%3Cpath d='M20 45Q15 16 46 16Q49 47 20 45' fill='%23c9de89'/%3E%3Cpath d='M18 49L39 28' stroke='%23f4f6eb' stroke-width='3'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 18C1 7 10 3 20 3c1 12-4 18-15 15Z"/><path d="m4 21 11-12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 1-10 6 6 0 0 1 11 4 3 3 0 0 1-1 6M7 18l-1 3m6-3-1 3m6-3-1 3"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M6 15A5 5 0 1 1 8 5a6 6 0 0 1 11 4 3 3 0 0 1-1 6M13 12l-4 6h5l-3 5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="m12 4-6 5H3v6h3l6 5ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8l-5-5m13 5 5-5M8 16l-5 5m13-5 5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+  <main id="app">
+    <div id="world" aria-label="可缩放与旋转的三维塔防小岛"></div>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="光豆防线首页"><span class="brand-mark"><svg><use href="#i-leaf"/></svg></span><span><strong>光豆防线<span class="brand-dot">.</span></strong><small>LIGHTBEAN DEFENSE</small></span></a>
+      <div class="weather-switch glass" role="group" aria-label="切换天气">
+        <button data-weather="sun" class="active" title="暮色四合" aria-pressed="true"><svg><use href="#i-sun"/></svg><span>暮色</span></button>
+        <button data-weather="rain" title="夜雨渐起" aria-pressed="false"><svg><use href="#i-rain"/></svg><span>细雨</span></button>
+        <button data-weather="storm" title="狂风暴雨" aria-pressed="false"><svg><use href="#i-storm"/></svg><span>风暴</span></button>
+      </div>
+      <div class="top-right"><div class="resources glass"><span class="energy-symbol">✦</span><strong id="energy">320</strong><span class="resource-divider"></span><svg><use href="#i-shield"/></svg><strong id="lives">15</strong></div><button id="help" class="icon-button glass" aria-label="操作指南" title="操作指南"><svg><use href="#i-info"/></svg></button></div>
+    </header>
+    <aside class="mission">
+      <div class="eyebrow"><span class="live-dot"></span> 岛屿防卫计划</div>
+      <h1>暮光小岛</h1>
+      <p class="island-description">潮水退去，余烬仍在呼吸。</p>
+      <div class="wave-info"><span id="phase">准备布防</span><span>WAVE <strong id="wave">01</strong><em>/ 06</em></span></div>
+      <div class="wave-track" aria-label="波次进度"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="mission-detail"><span id="enemy-count">点燃灯符，守住长夜</span><span id="kills">击退 0</span></div>
+    </aside>
+    <div class="island-tag"><span></span><span id="atmosphere">暮色降临 · 灯火初燃</span></div>
+    <aside id="selection" class="selection glass" hidden>
+      <div class="selection-top"><span class="eyebrow">植物档案</span><button id="close-selection" class="bare" aria-label="关闭植物档案"><svg><use href="#i-close"/></svg></button></div>
+      <div class="selection-title"><h2 id="plant-name"></h2><span id="plant-level"></span></div>
+      <p id="plant-desc"></p>
+      <div class="plant-stats"><span>伤害<strong id="plant-damage"></strong></span><span>射程<strong id="plant-range"></strong></span><span>间隔<strong id="plant-interval"></strong></span></div>
+      <button id="inspect" class="inspect-button"><svg><use href="#i-camera"/></svg>靠近看看<span>↗</span></button>
+      <button id="upgrade" class="upgrade-button"></button>
+    </aside>
+    <div class="view-controls"><button id="overview" class="icon-button glass" aria-label="返回全景" title="返回全景 · F"><svg><use href="#i-expand"/></svg></button><div class="zoom-controls glass"><button id="zoom-in" aria-label="放大">＋</button><span></span><button id="zoom-out" aria-label="缩小">−</button></div></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer class="bottom-bar">
+      <div class="plant-dock glass"><div class="dock-heading"><span>种下你的防线</span><small>选择植物，再点击岛上空位</small><span class="income">✦ +4 / 秒</span></div><div id="plant-cards" class="plant-cards"></div></div>
+      <div class="battle-controls"><div class="utility-row"><button id="sound" title="开启音效" aria-label="开启音效" aria-pressed="false"><svg><use href="#i-sound"/></svg><span id="sound-state">音效关</span></button><button id="restart" title="重新开始"><svg><use href="#i-reset"/></svg><span>重开</span></button><span class="utility-divider"></span><button id="speed" aria-label="切换到二倍速">1×</button><button id="pause" aria-label="暂停"><svg><use href="#i-pause"/></svg></button></div><button id="start-wave" class="start-wave"><span><strong id="start-label">迎接第一波</strong><small id="start-caption">防线就位，准备出发</small></span><svg><use href="#i-play"/></svg></button></div>
+    </footer>
+    <div class="control-hint"><span>拖动旋转</span><b>·</b><span>滚轮缩放</span><b>·</b><span>右键平移</span><span class="key-hint"><kbd>空格</kbd> 暂停 / 开始</span></div>
+    <div id="loading"><span class="loading-sprout">✦</span><strong>正在点亮小岛</strong><small>让第一簇火光醒来…</small></div>
+    <div id="modal" class="modal" hidden><div class="modal-card glass" tabindex="-1"><button id="close-modal" class="modal-close bare" aria-label="关闭"><svg><use href="#i-close"/></svg></button><div id="modal-content"></div></div></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
