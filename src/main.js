@@ -113,7 +113,7 @@ try {
   byId('help').addEventListener('click',()=>{
     helpPaused=game.state.paused;
     game.state.paused=true;
-    showModal(`<div class="eyebrow">欢迎来到暮光小岛</div><h2>让灯塔一直亮着。</h2><p>甲虫从紫色石环出发，沿着火光照亮的小径奔向灯塔。种下植物，守住六波虫潮；每秒获得 4 点能量，击退甲虫也会获得能量。</p><ul><li><span>种植植物</span><span>选卡片 → 点空位</span></li><li><span>升级 / 观察</span><span>点已种植的植物</span></li><li><span>环绕 / 缩放</span><span>拖动 / 滚轮或双指</span></li><li><span>开始 / 暂停</span><span>空格</span></li><li><span>选择植物 / 返回全景</span><span>1 2 3 / F</span></li></ul><button class="modal-action" id="help-done">去守护小岛</button>`);
+    showModal(`<div class="eyebrow">欢迎来到暮光小岛</div><h2>守住海风中的城堡。</h2><p>甲虫从紫色石环出发，沿着火光照亮的小径奔向城门。种下植物，守住六波虫潮；每秒获得 4 点能量，击退甲虫也会获得能量。</p><ul><li><span>种植植物</span><span>选卡片 → 点空位</span></li><li><span>升级 / 观察</span><span>点已种植的植物</span></li><li><span>环绕 / 缩放</span><span>拖动 / 滚轮或双指</span></li><li><span>开始 / 暂停</span><span>空格</span></li><li><span>选择植物 / 返回全景</span><span>1 2 3 / F</span></li></ul><button class="modal-action" id="help-done">去守护小岛</button>`);
     byId('help-done').addEventListener('click',closeModal);
     render();
   });
@@ -181,6 +181,6 @@ function closeModal() {byId('modal').hidden=true;if(!['won','lost'].includes(gam
 function restart() {lastResult=null;selectedSlot=null;world.select(null);game.reset();world.overview();byId('modal').hidden=true;notice('海风依旧。新的防线从这里开始。');}
 function showResult() {
   const won=game.state.status==='won';
-  showModal(`<div class="modal-emblem">${won?'✦':'◇'}</div><div class="eyebrow">${won?'六波虫潮，全数守住':'灯塔需要你'}</div><h2>${won?'微光不熄，小岛无恙。':'下一次，守得更远。'}</h2><p>${won?'海风穿过叶梢，灯塔的光依然照向远方。感谢你守护了这座小岛。':'试着把烈焰花蕾种在弯道旁，并用霜蓝铃兰拖慢虫潮。升级已有植物也会大幅增强火力。'}</p><div class="result-stats">${game.state.kills} <small>击退</small>　${game.state.lives} <small>灯塔生命</small></div><button id="play-again" class="modal-action">再守一次小岛</button>`);
+  showModal(`<div class="modal-emblem">${won?'✦':'◇'}</div><div class="eyebrow">${won?'六波虫潮，全数守住':'城堡需要你'}</div><h2>${won?'微光不熄，小岛无恙。':'下一次，守得更远。'}</h2><p>${won?'海风穿过叶梢，城堡的窗灯依然温暖。感谢你守护了这座小岛。':'试着把烈焰花蕾种在弯道旁，并用霜蓝铃兰拖慢虫潮。升级已有植物也会大幅增强火力。'}</p><div class="result-stats">${game.state.kills} <small>击退</small>　${game.state.lives} <small>城堡生命</small></div><button id="play-again" class="modal-action">再守一次小岛</button>`);
   byId('play-again').addEventListener('click',restart);
 }

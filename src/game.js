@@ -84,7 +84,8 @@ export class Game {
   upgrade(slot) {
     const result=upgradeTower(this.state,slot);
     if(result.ok) {
-      this.towerModels.get(slot).scale.setScalar(1+(result.tower.level-1)*0.12);
+      const model=this.towerModels.get(slot);
+      model.scale.setScalar(model.userData.baseScale*(1+(result.tower.level-1)*0.12));
       const [x,z]=SLOTS[slot];
       this.burst(new THREE.Vector3(x,1,z),0xffe9a0,30,2);
       this.audio.play('build');
@@ -102,7 +103,7 @@ export class Game {
     this.spawnTimer=0.5;
     this.spec=waveSpec(this.state.wave);
     this.audio.play('wave');
-    this.onNotice(this.state.wave===6?'最后一波 · 巨型甲虫正在靠近':'虫群从石环出现了，守住灯塔！');
+    this.onNotice(this.state.wave===6?'最后一波 · 巨型甲虫正在靠近':'虫群从石环出现了，守住城堡！');
     this.onChange(this);
   }
 
@@ -130,7 +131,7 @@ export class Game {
   shoot(tower,model,target) {
     const config=towerStats(tower);
     const head=model.userData.head;
-    const source=head.localToWorld(new THREE.Vector3(0,0.02,0.94));
+    const source=model.userData.muzzle.getWorldPosition(new THREE.Vector3());
     const object=new THREE.Mesh(this.projectileGeometry,this.projectileMaterials[tower.type]);
     object.position.copy(source);
     if(tower.type==='mortar') object.scale.setScalar(1.7);
@@ -222,7 +223,7 @@ export class Game {
       else if(state.status==='playing' && this.spawned===this.spec.count && this.enemies.length===0) {
         state.energy+=this.spec.reward;
         state.status=state.wave===6?'won':'ready';
-        this.onNotice(state.status==='won'?'灯塔还亮着。小岛守住了！':`第 ${state.wave} 波已守住 · +${this.spec.reward} 能量`);
+        this.onNotice(state.status==='won'?'城堡安然无恙。小岛守住了！':`第 ${state.wave} 波已守住 · +${this.spec.reward} 能量`);
         this.onChange(this);
       }
     }

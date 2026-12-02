@@ -21,10 +21,14 @@ class BrowserCompatibility(unittest.TestCase):
         self.context = self.browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
         self.page = self.context.new_page()
         self.errors = []
+        self.shader_errors = []
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
+        self.page.on('console', lambda message: self.shader_errors.append(message.text)
+                     if message.type == 'error' and 'Shader Error' in message.text else None)
 
     def tearDown(self):
         self.context.close()
+        self.assertEqual(self.shader_errors, [], 'all scene materials must compile on the active graphics path')
 
     def open_game(self, script=None, query=''):
         if script:
@@ -45,12 +49,15 @@ class BrowserCompatibility(unittest.TestCase):
     def test_scenery_closeups_preserve_weather_and_battle_controls(self):
         self.open_game()
         expect(self.page.locator('#loading')).to_have_count(0, timeout=20000)
-        self.page.get_by_role('button', name='观察枝叶与岩石').click()
+        self.page.get_by_role('button', name='观察场景细节').click()
         expect(self.page.locator('#toast')).to_contain_text('枝叶')
         self.page.locator('[data-weather="rain"]').click()
         expect(self.page.locator('[data-weather="rain"]')).to_have_attribute('aria-pressed', 'true')
-        self.page.get_by_role('button', name='观察枝叶与岩石').click()
+        self.page.get_by_role('button', name='观察场景细节').click()
         expect(self.page.locator('#toast')).to_contain_text('岩石')
+        for detail in ['城堡', '蘑菇', '火焰', '枝叶']:
+            self.page.get_by_role('button', name='观察场景细节').click()
+            expect(self.page.locator('#toast')).to_contain_text(detail)
         self.page.get_by_role('button', name='返回全景', exact=True).click()
         self.page.locator('#start-wave').click()
         expect(self.page.locator('#start-label')).to_have_text('守护进行中')

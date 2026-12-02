@@ -8,7 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SLOTS } from './rules.js';
 import { createGameRenderer } from './graphics.js';
 import { detailedRock, updateNature } from './nature.js';
-import { mesh, ball, cylinder, material, tree, lighthouse, stoneLantern, brazier, ruinPillar, mushroom } from './models.js';
+import { mesh, ball, cylinder, material, tree, castle, stoneLantern, brazier, updateBrazier, ruinPillar, mushroom } from './models.js';
 
 export const WEATHER = {
   sun: { label: '暮色', sky: 0x101722, fog: 0x162029, sun: 1.8, ambient: 1.3, rain: 0, wind: 0.45, sea: 0x173e49 },
@@ -159,7 +159,7 @@ export class World {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
-    this.controls.minDistance = 5;
+    this.controls.minDistance = 2.5;
     this.controls.maxDistance = 125;
     this.controls.minPolarAngle = Math.PI * 0.12;
     this.controls.maxPolarAngle = Math.PI * 0.43;
@@ -188,7 +188,7 @@ export class World {
     this.flash = new THREE.PointLight(0xd4e4ff,0,120,0);
     this.flash.position.set(0,18,0);
     this.scene.add(this.flash);
-    this.path = new THREE.CatmullRomCurve3([[12,-5],[8,-5],[4.8,-4],[4,0.7],[0,3],[-3.8,1.5],[-5,-2.8],[-9,-3],[-11,0],[-10,4.7]].map(([x,z])=>new THREE.Vector3(x,0.22,z)));
+    this.path = new THREE.CatmullRomCurve3([[12,-5],[8,-5],[4.8,-4],[4,0.7],[0,3],[-3.8,1.5],[-5,-2.8],[-9,-3],[-11,0],[-9.3,4.15]].map(([x,z])=>new THREE.Vector3(x,0.22,z)));
     this.pathLength = this.path.getLength();
     this.trees = [];
     this.clouds = [];
@@ -323,25 +323,24 @@ export class World {
     this.range=mesh(new THREE.RingGeometry(0.98,1,96),new THREE.MeshBasicMaterial({color:0xffc66f,transparent:true,opacity:0.32,side:THREE.DoubleSide,depthWrite:false}),this.scene,[0,0.14,0]);
     this.range.rotation.x=-Math.PI/2;
     this.range.visible=false;
-    for(const [x,z,height] of [[-10.5,-6.7,2.6],[-8,-8,3],[-4,-8,2.4],[0,-8,3.1],[9,-7,2.6],[12,0,2.2],[11,5,3],[8,7,2.6],[3,8,2.8],[-3,8,2.4],[-11,7,2.4]]) {
+    for(const [x,z,height] of [[-10.5,-6.7,2.6],[-8,-8,3],[-4,-8,2.4],[0,-8,3.1],[9,-7,2.6],[12,0,2.2],[11,5,3],[8,7,2.6],[3,8,2.8],[-3,8,2.4],[-6.6,7.8,2.4]]) {
       const item=tree(height,this.trees.length*113+29);
       item.position.set(x,0,z);
       this.scene.add(item);
       this.trees.push(item);
     }
-    const mushroomMaterial=new THREE.MeshStandardMaterial({color:0xd39a59,emissive:0x6f3218,emissiveIntensity:0.38,roughness:0.48});
     for(let index=0;index<24;index++) {
       const angle=index/24*Math.PI*2+0.2;
       const radius=10.3+index%3*0.7;
       const x=Math.cos(angle)*radius;
       const z=Math.sin(angle)*(radius*0.73);
+      if(x<-6.8 && z>3.3) continue;
       if(this.path.getSpacedPoints(60).some(point=>Math.hypot(point.x-x,point.z-z)<1.35)) continue;
       const cluster=new THREE.Group();
       cluster.position.set(x,0.06,z);
       for(let stem=0;stem<2+index%3;stem++) {
-        const item=mushroom(0.55+((index+stem)%3)*0.2);
-        item.position.set((stem-1)*0.12,0,Math.sin(stem*2)*0.12);
-        item.traverse(child=>{if(child.isMesh&&child.material&&child.material.color&&child.material.color.getHex()===0xd88a3e)child.material=mushroomMaterial;});
+        const item=mushroom(0.8+((index+stem)%3)*0.22,index+stem);
+        item.position.set((stem-1)*0.3,0,Math.sin(stem*2)*0.23);
         cluster.add(item);
       }
       this.scene.add(cluster);
@@ -384,21 +383,15 @@ export class World {
     grassBlades.instanceMatrix.needsUpdate=true;
     grassBlades.castShadow=false;
     this.scene.add(grassBlades);
-    const home=lighthouse();
-    home.position.set(-10,0.2,5.5);
+    const home=castle();
+    home.position.set(-9.3,0.2,5.6);
+    home.rotation.y=Math.PI;
     this.scene.add(home);
-    const beacon=new THREE.PointLight(0xffc275,34,13,2);
-    beacon.position.set(-10,3.5,5.5);
+    this.home=home;
+    const beacon=new THREE.PointLight(0xffbd75,7,7,2);
+    beacon.position.set(-9.3,1.5,2.9);
     this.scene.add(beacon);
-    this.fireLights.push({light:beacon,base:34,phase:1.2});
-    const beamPivot=new THREE.Group();
-    beamPivot.position.set(-10,3.45,5.5);
-    const beam=new THREE.Mesh(new THREE.ConeGeometry(1.35,15,28,1,true),new THREE.MeshBasicMaterial({color:0xffd69c,transparent:true,opacity:0.026,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
-    beam.position.set(7.4,0,0);
-    beam.rotation.z=Math.PI/2;
-    beamPivot.add(beam);
-    this.scene.add(beamPivot);
-    this.beamPivot=beamPivot;
+    this.fireLights.push({light:beacon,base:7,phase:1.2});
     for(const [progress,side,scale] of [[0.06,-1,0.82],[0.22,1,0.9],[0.37,-1,0.86],[0.53,1,0.8],[0.69,-1,0.92],[0.86,1,0.82]]) {
       const position=this.path.getPointAt(progress);
       const tangent=this.path.getTangentAt(progress);
@@ -417,11 +410,11 @@ export class World {
       fire.position.set(x,0.12,z);
       fire.scale.setScalar(scale);
       this.scene.add(fire);
-      const light=new THREE.PointLight(0xffa65e,50,13,2);
-      light.position.set(x,2.1,z);
+      const light=new THREE.PointLight(0xffa65e,12,11,2);
+      light.position.set(x,1.8,z);
       this.scene.add(light);
-      this.fires.push({model:fire,light,base:50,phase:x*1.7+z});
-      this.fireLights.push({light,base:50,phase:x*1.7+z});
+      this.fires.push({model:fire,light,base:12,phase:x*1.7+z});
+      this.fireLights.push({light,base:12,phase:x*1.7+z});
     }
     for(const [x,z,height,rotation] of [[-3.8,-7.4,2.1,-0.2],[0.8,-8.2,1.7,0.35],[-8.3,-6.8,2.5,-0.15]]) {
       const pillar=ruinPillar(height,true);
@@ -545,13 +538,23 @@ export class World {
   }
 
   inspectScenery() {
-    const rockView=this.sceneryIndex===1;
-    this.sceneryIndex=rockView?0:1;
-    const target=rockView?new THREE.Vector3(10.6,.65,6.5):new THREE.Vector3(11,1.65,5);
+    const narrow=this.container.clientWidth<700;
+    const views=[
+      {target:[11,1.65,5],offset:[4.3,2.1,4.6],label:'枝叶近景 · 拖动环绕，双指或滚轮继续靠近'},
+      {target:[10.6,.65,6.5],offset:[4.3,2.1,4.6],label:'岩石近景 · 裂纹、苔藓与雨后的湿润质感'},
+      {target:[-9.3,2.5,5.6],offset:[6.6,4,-8],mobileOffset:[8.4,5.1,-12.7],label:'城堡近景 · 拱形城门、砖石双塔与暖色窗灯'},
+      {target:[10.15,.32,1.95],offset:[-3.1,1.35,2.1],mobileOffset:[-4.5,1.9,3],label:'蘑菇近景 · 菌盖斑纹、菌褶与弯曲菌柄'},
+      {target:[5.6,1.45,4.3],offset:[-.4,1.05,-3.3],label:'火焰近景 · 流动火舌、炭木与上升火星'},
+    ];
+    const index=this.sceneryIndex??0;
+    const view=views[index];
+    this.sceneryIndex=(index+1)%views.length;
+    const target=new THREE.Vector3(...view.target);
     this.sceneryFocus=target;
-    this.cameraMove={position:target.clone().add(new THREE.Vector3(4.3,2.1,4.6)),target};
+    const offset=narrow && view.mobileOffset?view.mobileOffset:view.offset;
+    this.cameraMove={position:target.clone().add(new THREE.Vector3(...offset)),target};
     this.focusLight.position.copy(target).add(new THREE.Vector3(1,2.4,2.5));
-    return rockView?'岩石近景 · 裂纹、苔藓与雨后的湿润质感':'枝叶近景 · 拖动环绕，双指或滚轮继续靠近';
+    return view.label;
   }
 
   select(slot,range=0) {
@@ -611,13 +614,9 @@ export class World {
     for(const cloud of this.clouds) {cloud.position.x+=delta*0.16*settings.wind;if(cloud.position.x>52)cloud.position.x=-52;}
     for(const [index,foam] of this.foam.entries()) {foam.material.opacity=(0.14+Math.sin(this.clock*1.2-index)*0.09);foam.scale.setScalar(1+Math.sin(this.clock*.6-index)*.012);}
     for(const fire of this.fires) {
-      const flicker=0.88+Math.sin(this.clock*11+fire.phase)*0.08+Math.sin(this.clock*23+fire.phase*1.7)*0.045;
-      fire.model.userData.outer.scale.set(0.9+Math.sin(this.clock*7+fire.phase)*0.08,flicker,0.9+Math.cos(this.clock*9+fire.phase)*0.06);
-      fire.model.userData.inner.scale.set(1,0.9+Math.sin(this.clock*15+fire.phase)*0.12,1);
-      fire.model.userData.outer.material.opacity=0.48+Math.sin(this.clock*13+fire.phase)*0.12;
+      updateBrazier(fire.model,this.clock+fire.phase,settings.wind);
     }
     for(const fire of this.fireLights) fire.light.intensity=fire.base*(0.9+Math.sin(this.clock*9+fire.phase)*0.06+Math.sin(this.clock*21+fire.phase*1.3)*0.035);
-    if(this.beamPivot) this.beamPivot.rotation.y=this.clock*0.105;
     if(this.fireflies) {
       const positions=this.fireflies.geometry.attributes.position;
       this.fireflySeeds.forEach((seed,index)=>{
