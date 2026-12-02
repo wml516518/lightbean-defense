@@ -1,8 +1,9 @@
-# 光豆防线 · 海风小岛
+# 光屿游戏厅 · Ailoong Arcade
 
-一座可自由观察的 3D 暮光小岛塔防。甲虫从紫色石环出发，沿火光照亮的湿石小径涌向灯塔；种下光豆射手、烈焰花蕾和霜蓝铃兰，守住六波虫潮。
+一个慢慢长大的单机游戏合集。当前驻岛作品是一座可自由观察的 3D 暮光小岛塔防：甲虫从紫色石环出发，沿火光照亮的湿石小径涌向灯塔；种下光豆射手、烈焰花蕾和霜蓝铃兰，守住六波虫潮。
 
-在线试玩：<https://game.ailoong.net.cn/>
+- 游戏大厅：<https://game.ailoong.net.cn/>
+- 直接进入光豆防线：<https://game.ailoong.net.cn/game.html>
 
 ## 运行
 
@@ -11,7 +12,7 @@ npm install
 npm run dev
 ```
 
-打开终端显示的本地地址，默认是 `http://localhost:5174`。
+打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，游戏是 `http://localhost:5174/game.html`。
 
 ```bash
 npm test
@@ -19,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 会生成 `dist/`，`vite.config.js` 使用相对资源路径，静态托管时不需要服务器 rewrite。
+`npm run build` 会同时构建大厅和游戏两个入口，并生成 `dist/`。`vite.config.js` 使用相对资源路径，静态托管时不需要服务器 rewrite。
 
 ## 操作
 
@@ -43,6 +44,8 @@ npm run preview
 ## 美术说明
 
 首版全部使用 Three.js 程序化模型与材质，不依赖外部模型或贴图。这样原型可立即运行，也便于以后统一替换成正式低多边形模型。若后续需要更精细的角色、植物和灯塔，建议只替换 `src/models.js` 中的工厂函数，保持场景和玩法代码不变。
+
+大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；游戏入口为 `game.html`。新增游戏时保留这个边界，大厅只负责导航和展示，不把所有游戏的运行时塞进首页。
 
 ## 静态部署
 

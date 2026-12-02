@@ -3,66 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#c0dcda" />
-  <meta name="description" content="守护暮光小岛上的一束火。可自由观察、切换天气的 3D 植物塔防。" />
-  <title>光豆防线 · 暮光小岛</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232f5945'/%3E%3Cpath d='M20 45Q15 16 46 16Q49 47 20 45' fill='%23c9de89'/%3E%3Cpath d='M18 49L39 28' stroke='%23f4f6eb' stroke-width='3'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#07181c" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="光屿游戏厅：一个慢慢长大的单机游戏合集。打开即玩，不用登录。第一款作品是 3D 塔防《光豆防线 · 暮光小岛》。" />
+  <title>光屿游戏厅 · Ailoong Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307181c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e5b571' stroke-width='2'/%3E%3Cpath d='M32 9v10M32 45v10M9 32h10M45 32h10M32 25l4 7-4 7-4-7Z' fill='none' stroke='%23f2ead7' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/lobby.css" />
 </head>
 <body>
-  <svg class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
-    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 18C1 7 10 3 20 3c1 12-4 18-15 15Z"/><path d="m4 21 11-12"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
-    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 1-10 6 6 0 0 1 11 4 3 3 0 0 1-1 6M7 18l-1 3m6-3-1 3m6-3-1 3"/></symbol>
-    <symbol id="i-storm" viewBox="0 0 24 24"><path d="M6 15A5 5 0 1 1 8 5a6 6 0 0 1 11 4 3 3 0 0 1-1 6M13 12l-4 6h5l-3 5"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
-    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></symbol>
-    <symbol id="i-sound" viewBox="0 0 24 24"><path d="m12 4-6 5H3v6h3l6 5ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
-    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8l-5-5m13 5 5-5M8 16l-5 5m13-5 5 5"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  </defs></svg>
-  <main id="app">
-    <div id="world" aria-label="可缩放与旋转的三维塔防小岛"></div>
-    <div class="vignette"></div>
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="光豆防线首页"><span class="brand-mark"><svg><use href="#i-leaf"/></svg></span><span><strong>光豆防线<span class="brand-dot">.</span></strong><small>LIGHTBEAN DEFENSE</small></span></a>
-      <div class="weather-switch glass" role="group" aria-label="切换天气">
-        <button data-weather="sun" class="active" title="暮色四合" aria-pressed="true"><svg><use href="#i-sun"/></svg><span>暮色</span></button>
-        <button data-weather="rain" title="夜雨渐起" aria-pressed="false"><svg><use href="#i-rain"/></svg><span>细雨</span></button>
-        <button data-weather="storm" title="狂风暴雨" aria-pressed="false"><svg><use href="#i-storm"/></svg><span>风暴</span></button>
-      </div>
-      <div class="top-right"><div class="resources glass"><span class="energy-symbol">✦</span><strong id="energy">320</strong><span class="resource-divider"></span><svg><use href="#i-shield"/></svg><strong id="lives">15</strong></div><button id="help" class="icon-button glass" aria-label="操作指南" title="操作指南"><svg><use href="#i-info"/></svg></button></div>
+  <a class="skip-link" href="#games">跳到游戏</a>
+
+  <svg class="contour-field" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <path d="M-80 815C98 660 158 551 315 523c143-25 246 71 354 41 117-33 124-179 286-189 144-9 235 105 565 34" />
+      <path d="M-70 848C104 699 175 589 322 562c141-25 241 65 348 37 126-34 139-177 294-187 144-9 251 109 566 44" />
+      <path d="M-64 883C102 741 182 633 330 607c136-24 232 57 339 33 134-30 150-174 303-185 139-10 260 109 552 55" />
+      <path d="M866-80c-26 111-5 208 90 268 103 65 241 43 298 153 57 110-27 212 52 349 35 62 89 109 173 150" />
+      <path d="M904-72c-20 103 1 190 88 245 98 62 229 41 283 146 55 107-26 207 51 335 37 62 95 112 177 152" />
+      <path d="M944-70c-15 95 7 170 83 221 91 58 222 39 271 139 54 109-23 200 47 323 36 63 96 113 174 154" />
+      <path d="M102 143c42-61 124-90 191-48 76 47 75 146 7 190-76 49-179 11-202-67-9-29-8-53 4-75Z" />
+      <path d="M130 147c35-45 98-64 149-32 59 37 57 109 4 143-59 38-137 9-154-52-6-23-5-41 1-59Z" />
+      <path d="M159 153c26-30 70-41 105-19 38 24 38 69 4 91-39 25-91 7-105-31-5-15-6-29-4-41Z" />
+      <path d="M1257 603c53-54 136-49 174 12 35 56 1 120-67 128-72 9-132-37-127-94 1-17 8-33 20-46Z" />
+      <path d="M1285 613c40-37 98-31 124 12 24 39-2 82-50 86-51 4-92-25-87-64 2-12 6-24 13-34Z" />
+    </g>
+  </svg>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Ailoong Arcade 首页">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M24 7v9M24 32v9M7 24h9M32 24h9M24 17l5 7-5 7-5-7Z"/></svg>
+        </span>
+        <span class="wordmark-copy"><strong>AILOONG ARCADE</strong><small>光屿游戏厅 / 单机游戏合集</small></span>
+      </a>
+
+      <div class="open-status"><span aria-hidden="true"></span>正在营业 · 免登录</div>
+
+      <nav aria-label="主要导航">
+        <a href="#games">游戏档案 <sup>01</sup></a>
+        <a href="https://github.com/wml516518/lightbean-defense" target="_blank" rel="noreferrer">制作手记 <sup>↗</sup></a>
+      </nav>
     </header>
-    <aside class="mission">
-      <div class="eyebrow"><span class="live-dot"></span> 岛屿防卫计划</div>
-      <h1>暮光小岛</h1>
-      <p class="island-description">潮水退去，余烬仍在呼吸。</p>
-      <div class="wave-info"><span id="phase">准备布防</span><span>WAVE <strong id="wave">01</strong><em>/ 06</em></span></div>
-      <div class="wave-track" aria-label="波次进度"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="mission-detail"><span id="enemy-count">点燃灯符，守住长夜</span><span id="kills">击退 0</span></div>
-    </aside>
-    <div class="island-tag"><span></span><span id="atmosphere">暮色降临 · 灯火初燃</span></div>
-    <aside id="selection" class="selection glass" hidden>
-      <div class="selection-top"><span class="eyebrow">植物档案</span><button id="close-selection" class="bare" aria-label="关闭植物档案"><svg><use href="#i-close"/></svg></button></div>
-      <div class="selection-title"><h2 id="plant-name"></h2><span id="plant-level"></span></div>
-      <p id="plant-desc"></p>
-      <div class="plant-stats"><span>伤害<strong id="plant-damage"></strong></span><span>射程<strong id="plant-range"></strong></span><span>间隔<strong id="plant-interval"></strong></span></div>
-      <button id="inspect" class="inspect-button"><svg><use href="#i-camera"/></svg>靠近看看<span>↗</span></button>
-      <button id="upgrade" class="upgrade-button"></button>
-    </aside>
-    <div class="view-controls"><button id="overview" class="icon-button glass" aria-label="返回全景" title="返回全景 · F"><svg><use href="#i-expand"/></svg></button><div class="zoom-controls glass"><button id="zoom-in" aria-label="放大">＋</button><span></span><button id="zoom-out" aria-label="缩小">−</button></div></div>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <footer class="bottom-bar">
-      <div class="plant-dock glass"><div class="dock-heading"><span>种下你的防线</span><small>选择植物，再点击岛上空位</small><span class="income">✦ +4 / 秒</span></div><div id="plant-cards" class="plant-cards"></div></div>
-      <div class="battle-controls"><div class="utility-row"><button id="sound" title="开启音效" aria-label="开启音效" aria-pressed="false"><svg><use href="#i-sound"/></svg><span id="sound-state">音效关</span></button><button id="restart" title="重新开始"><svg><use href="#i-reset"/></svg><span>重开</span></button><span class="utility-divider"></span><button id="speed" aria-label="切换到二倍速">1×</button><button id="pause" aria-label="暂停"><svg><use href="#i-pause"/></svg></button></div><button id="start-wave" class="start-wave"><span><strong id="start-label">迎接第一波</strong><small id="start-caption">防线就位，准备出发</small></span><svg><use href="#i-play"/></svg></button></div>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="intro">
+          <div>
+            <p class="eyebrow"><span>VOL. 01</span> 一个人的单机游戏场</p>
+            <h1 id="hero-title">今晚，<br />去岛上<br /><em>守一束光。</em></h1>
+            <p class="lede">这里不追赶进度，也不让玩家等匹配。收集轻量、完整、打开即玩的单机游戏；从一座暮光小岛开始，把每个小点子认真做完。</p>
+          </div>
+
+          <div class="manifest">
+            <span>OPEN TO PLAY</span>
+            <p>不用安装，不用注册。<br />一个域名，几座可以随时登陆的小岛。</p>
+            <div class="manifest-status"><b>01</b><span>作品在架</span><i></i><b>∞</b><span>慢慢更新</span></div>
+          </div>
+        </div>
+
+        <a class="game-card" href="./game.html" aria-label="进入《光豆防线 · 暮光小岛》">
+          <img src="./media/lightbean-defense.jpg" alt="暮光小岛全景：弯曲石径、灯塔、植物防线与紫色虫巢" width="1600" height="1000" fetchpriority="high" />
+          <span class="game-card-wash" aria-hidden="true"></span>
+          <span class="game-card-corner" aria-hidden="true"></span>
+
+          <span class="game-card-top">
+            <span>NO. 01 / PLAYABLE</span>
+            <span>3D TOWER DEFENSE</span>
+          </span>
+
+          <span class="game-card-content">
+            <span class="playable-tag"><i aria-hidden="true"></i> 当前驻岛作品</span>
+            <span class="game-title">光豆防线<span>·</span><small>暮光小岛</small></span>
+            <span class="game-summary">种下会发光的小植物，守住穿过苔原与湿石小径的虫潮。拖动环绕整座岛，放大到能看清每一颗豌豆的轨迹。</span>
+            <span class="game-card-footer">
+              <span class="enter-game">进入小岛 <b>↗</b></span>
+              <span class="game-meta">六波虫潮 · 约 5–10 分钟</span>
+            </span>
+          </span>
+        </a>
+      </section>
+
+      <section id="games" class="harbor" aria-labelledby="harbor-title">
+        <div class="harbor-heading">
+          <p class="eyebrow">泊位记录 / HARBOR LOG</p>
+          <h2 id="harbor-title">现在只有一款，<br />但会认真做完每一款。</h2>
+          <span class="harbor-count">01 <i>/</i> 01 ONLINE</span>
+        </div>
+
+        <div class="harbor-grid">
+          <article class="berth berth-current">
+            <span class="berth-index">01 / 当前驻岛</span>
+            <h3>光豆防线</h3>
+            <p>程序化 3D 场景、三种植物、三级强化和动态天气。桌面与手机都能直接游玩。</p>
+            <dl>
+              <div><dt>类型</dt><dd>塔防 / 观赏</dd></div>
+              <div><dt>操作</dt><dd>鼠标 · 触控 · 键盘</dd></div>
+              <div><dt>状态</dt><dd class="online">完整可玩</dd></div>
+            </dl>
+            <a class="text-link" href="./game.html">登上暮光小岛 <span>→</span></a>
+          </article>
+
+          <article class="berth berth-next">
+            <span class="berth-index">02 / 下一泊位</span>
+            <h3>下一座岛<br />还在画。</h3>
+            <p>先把这一款打磨完整，再决定下一个小游戏。不会为了填满大厅而赶工。</p>
+            <span class="coming-marker"><i></i> POSITION RESERVED</span>
+          </article>
+
+          <article class="berth berth-principles">
+            <span class="berth-index">航行原则 / RULES</span>
+            <ul>
+              <li><span>01</span>打开就能玩</li>
+              <li><span>02</span>不强制登录</li>
+              <li><span>03</span>先做完整，再谈更多</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>从一座岛开始。</p>
+      <div>
+        <a href="https://wml.ailoong.net.cn/" target="_blank" rel="noreferrer">关于作者 ↗</a>
+        <span>STATIC · HTTPS · MADE TO BE PLAYED</span>
+      </div>
     </footer>
-    <div class="control-hint"><span>拖动旋转</span><b>·</b><span>滚轮缩放</span><b>·</b><span>右键平移</span><span class="key-hint"><kbd>空格</kbd> 暂停 / 开始</span></div>
-    <div id="loading"><span class="loading-sprout">✦</span><strong>正在点亮小岛</strong><small>让第一簇火光醒来…</small></div>
-    <div id="modal" class="modal" hidden><div class="modal-card glass" tabindex="-1"><button id="close-modal" class="modal-close bare" aria-label="关闭"><svg><use href="#i-close"/></svg></button><div id="modal-content"></div></div></div>
-  </main>
-  <script type="module" src="/src/main.js"></script>
+  </div>
 </body>
 </html>
