@@ -2,6 +2,8 @@
 
 一座可自由观察的 3D 暮光小岛塔防。甲虫从紫色石环出发，沿火光照亮的湿石小径涌向灯塔；种下光豆射手、烈焰花蕾和霜蓝铃兰，守住六波虫潮。
 
+在线试玩：<https://game.ailoong.net.cn/>
+
 ## 运行
 
 ```bash
@@ -45,5 +47,7 @@ npm run preview
 ## 静态部署
 
 推送到 `main` 分支后，GitHub Actions 会自动运行测试、构建并发布到 GitHub Pages。项目使用相对路径，因此项目页和自定义域名根目录都可以直接运行。
+
+自定义域名为 `game.ailoong.net.cn`，DNS CNAME 指向 `wml516518.github.io`，由 GitHub Pages 管理 HTTPS 证书。
 
 也可以将 `dist/` 目录部署到 Vercel、Netlify 或任意静态托管服务。
