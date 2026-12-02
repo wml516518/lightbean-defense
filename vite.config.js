@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   base: './',
+  define: { __BUILD_ID__: JSON.stringify(new Date().toISOString()) },
   server: { host: '0.0.0.0', port: 5174 },
   build: {
     rollupOptions: {

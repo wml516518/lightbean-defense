@@ -41,6 +41,24 @@ npm run preview
 - 三种动态天气、雨线、海浪、闪电和风声以外的合成音效。
 - 桌面与手机布局；支持触控、键盘和后台自动暂停。
 
+## 手机兼容与故障排查
+
+游戏使用的 Three.js 版本需要 **WebGL 2**，只有 WebGL 1 的浏览器不能运行此版本。手机触控设备默认使用低负载渲染：降低像素密度和阴影分辨率，关闭 HDR 环境贴图与多级泛光后处理，保留三维场景、光源、弹道和战斗玩法。桌面默认保留完整效果；高画质上下文创建失败时会自动尝试低负载参数。缺少浮点渲染目标扩展时也使用低负载渲染。
+
+- 手动低画质：<https://game.ailoong.net.cn/game.html?quality=low>
+- 手动尝试完整效果：<https://game.ailoong.net.cn/game.html?quality=high>
+- 微信或 QQ 内打开失败时，先通过右上角菜单在 Safari 或系统浏览器打开。仍失败时更新系统及浏览器，并关闭其他占用图形资源的页面后重试。
+- 错误页提供低画质重试、返回大厅及可截图的诊断信息。`WEBGL2_UNAVAILABLE` 表示本次检测只有 WebGL 1 可用；`GRAPHICS_UNAVAILABLE` 表示无法创建任何 WebGL 上下文；`INIT_FAILED` 表示其他启动或渲染异常；`CONTEXT_LOST` 表示浏览器回收了图形上下文。诊断信息仅显示在本地页面，不会自动上传。
+
+浏览器回归验证（本机需安装 Python Playwright 和 Chromium，先启动 `npm run dev`）：
+
+```bash
+python3 tests/browser-compatibility.py
+LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
+```
+
+覆盖手机启动战斗、高画质创建失败后的重试、仅 WebGL 1、图形功能被禁用、其他启动异常、缺少浮点渲染扩展以及图形上下文丢失。模拟结果不能替代具体 iPhone / 微信版本的真机验证。
+
 ## 美术说明
 
 首版全部使用 Three.js 程序化模型与材质，不依赖外部模型或贴图。这样原型可立即运行，也便于以后统一替换成正式低多边形模型。若后续需要更精细的角色、植物和灯塔，建议只替换 `src/models.js` 中的工厂函数，保持场景和玩法代码不变。

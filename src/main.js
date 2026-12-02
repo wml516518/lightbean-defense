@@ -3,6 +3,7 @@ import { World, WEATHER } from './world.js';
 import { Game } from './game.js';
 import { AudioEngine } from './audio.js';
 import { TOWERS, towerStats, upgradeCost } from './rules.js';
+import { showGraphicsError } from './graphics.js';
 
 const byId=id=>document.getElementById(id);
 const icon=name=>`<svg><use href="#i-${name}"/></svg>`;
@@ -67,6 +68,13 @@ function render() {
 }
 
 let world;
+let renderingFailed=false;
+function failRendering(error) {
+  renderingFailed=true;
+  if(game) game.state.paused=true;
+  console.error(error);
+  showGraphicsError(error);
+}
 try {
   world=new World(byId('world'));
   const audio=new AudioEngine();
@@ -112,6 +120,12 @@ try {
   byId('modal').addEventListener('click',event=>{if(event.target===byId('modal'))closeModal();});
   let down=null;
   const canvas=world.renderer.domElement;
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    const error=new Error('WebGL context lost');
+    error.code='CONTEXT_LOST';
+    failRendering(error);
+  });
   canvas.addEventListener('pointerdown',event=>{if(event.button===0)down={x:event.clientX,y:event.clientY};});
   canvas.addEventListener('pointerup',event=>{
     if(!down || event.button!==0) return;
@@ -141,17 +155,20 @@ try {
   document.addEventListener('visibilitychange',()=>{previous=performance.now();if(document.hidden && game.state.status==='playing'){game.state.paused=true;render();}});
   let previous=performance.now();
   function frame(now) {
+    if(renderingFailed) return;
     const delta=Math.min((now-previous)/1000,0.05);
     previous=now;
-    game.update(delta);
-    world.update(delta);
+    try {
+      game.update(delta);
+      world.update(delta);
+    } catch(error) { failRendering(error);return; }
     requestAnimationFrame(frame);
   }
+  world.update(0);
   requestAnimationFrame(frame);
-  setTimeout(()=>{byId('loading').style.opacity='0';setTimeout(()=>byId('loading').remove(),650);},300);
+  setTimeout(()=>{if(renderingFailed)return;byId('loading').style.opacity='0';setTimeout(()=>{if(!renderingFailed)byId('loading')?.remove();},650);},300);
 } catch(error) {
-  console.error(error);
-  byId('loading').innerHTML='<strong>小岛暂时无法呈现</strong><small>请使用支持 WebGL 的浏览器，并开启硬件加速。</small>';
+  failRendering(error);
 }
 
 function chooseTower(type) {buildType=type;clearSelection();render();notice(`已选择${TOWERS[type].name} · 点击岛上的圆形空位种植`);}

@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SLOTS } from './rules.js';
+import { createGameRenderer } from './graphics.js';
 import { mesh, ball, cylinder, material, tree, lighthouse, stoneLantern, brazier, ruinPillar, mushroom } from './models.js';
 
 export const WEATHER = {
@@ -142,14 +143,16 @@ export class World {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(WEATHER.sun.sky);
     this.scene.fog = new THREE.FogExp2(WEATHER.sun.fog, 0.0062);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    const graphics=createGameRenderer();
+    this.renderer = graphics.renderer;
+    this.graphicsProfile = graphics.profile;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, graphics.profile==='low'?1:1.7));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     container.appendChild(this.renderer.domElement);
-    this.scene.environment=makeEnvironment(this.renderer);
+    if(graphics.hdr && graphics.profile==='high') this.scene.environment=makeEnvironment(this.renderer);
     this.scene.environmentIntensity=0.8;
     this.camera = new THREE.PerspectiveCamera(39, 1, 0.1, 230);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -168,7 +171,8 @@ export class World {
     this.sun = new THREE.DirectionalLight(0xaabbef, 1.8);
     this.sun.position.set(-12,24,15);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048,2048);
+    const shadowSize=graphics.profile==='low'?1024:2048;
+    this.sun.shadow.mapSize.set(shadowSize,shadowSize);
     Object.assign(this.sun.shadow.camera, { left:-23, right:23, top:23, bottom:-23, near:1, far:70 });
     this.sun.shadow.camera.updateProjectionMatrix();
     this.sun.shadow.normalBias = 0.035;
@@ -196,19 +200,21 @@ export class World {
     this.makeRain();
     this.weather = 'sun';
     this.weatherMix = { ...WEATHER.sun };
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene,this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(1,1),0.52,0.62,0.8);
-    this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
-    this.gradePass=new ShaderPass({
-      uniforms:{tDiffuse:{value:null},time:{value:0},resolution:{value:new THREE.Vector2(1,1)}},
-      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse;uniform float time;uniform vec2 resolution;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      void main(){vec3 color=texture2D(tDiffuse,vUv).rgb;vec2 centered=vUv-.5;float vignette=smoothstep(.86,.24,length(centered*vec2(1.15,1.0)));color*=mix(.55,1.0,vignette);float luminance=dot(color,vec3(.299,.587,.114));color=mix(vec3(luminance),color,1.08);color.rgb+=vec3(.012,.002,-.011)*(1.0-vignette);color+=(hash(vUv*resolution+time)-.5)*.012;gl_FragColor=vec4(max(color,0.0),1.0);}`
-    });
-    this.composer.addPass(this.gradePass);
+    if(graphics.hdr && graphics.profile==='high') {
+      this.composer = new EffectComposer(this.renderer);
+      this.composer.addPass(new RenderPass(this.scene,this.camera));
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(1,1),0.52,0.62,0.8);
+      this.composer.addPass(this.bloom);
+      this.composer.addPass(new OutputPass());
+      this.gradePass=new ShaderPass({
+        uniforms:{tDiffuse:{value:null},time:{value:0},resolution:{value:new THREE.Vector2(1,1)}},
+        vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+        fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse;uniform float time;uniform vec2 resolution;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        void main(){vec3 color=texture2D(tDiffuse,vUv).rgb;vec2 centered=vUv-.5;float vignette=smoothstep(.86,.24,length(centered*vec2(1.15,1.0)));color*=mix(.55,1.0,vignette);float luminance=dot(color,vec3(.299,.587,.114));color=mix(vec3(luminance),color,1.08);color.rgb+=vec3(.012,.002,-.011)*(1.0-vignette);color+=(hash(vUv*resolution+time)-.5)*.012;gl_FragColor=vec4(max(color,0.0),1.0);}`
+      });
+      this.composer.addPass(this.gradePass);
+    }
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
     this.clock = 0;
@@ -596,7 +602,7 @@ export class World {
     if(this.weather==='storm' && this.nextLightning<=0) {this.lightning=0.3;this.nextLightning=6+Math.random()*9;this.onThunder?.();}
     this.lightning=Math.max(0,this.lightning-delta);
     this.flash.intensity=this.lightning>0 ? (Math.sin(this.lightning*90)>0?8:1) : 0;
-    this.gradePass.uniforms.time.value=this.clock;
+    if(this.gradePass) this.gradePass.uniforms.time.value=this.clock;
     const focusDistance=this.camera.position.distanceTo(this.controls.target);
     const focusTarget=this.focusSlot!==null && this.focusSlot!==undefined && focusDistance<13?16:0;
     this.focusLight.intensity=THREE.MathUtils.lerp(this.focusLight.intensity,focusTarget,1-Math.exp(-delta*5));
@@ -606,6 +612,7 @@ export class World {
       if(this.camera.position.distanceTo(this.cameraMove.position)<0.03) this.cameraMove=null;
     }
     this.controls.update();
-    this.composer.render();
+    if(this.composer) this.composer.render();
+    else this.renderer.render(this.scene,this.camera);
   }
 }
