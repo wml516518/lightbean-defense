@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const configUrl = new URL('./', import.meta.url);
 const configDir = fileURLToPath(configUrl);
-const relativeOutDir = fileURLToPath(new URL('./dist/castle/', configUrl));
+const relativeOutDir = '../dist/castle/';
 
 export default defineConfig({
   root: configDir,
