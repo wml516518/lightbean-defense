@@ -28,6 +28,7 @@
     #menu-screen .tagline { position: relative; color: rgba(226, 245, 250, 0.68); font-size: 13px; font-weight: 600; letter-spacing: 2px; margin-bottom: 38px; }
     #menu-screen .start-btn { position: relative; background: linear-gradient(135deg, #ffd76a, #f1a91e); border: 1px solid rgba(255, 255, 255, 0.38); color: #10150f; font-size: 18px; font-weight: 900; padding: 14px 56px; border-radius: 30px; cursor: pointer; transition: all 0.2s; pointer-events: auto; letter-spacing: 2px; box-shadow: 0 10px 34px rgba(244, 176, 34, 0.22); }
     #menu-screen .start-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 42px rgba(244, 176, 34, 0.35); }
+    #audio-toggle { position: absolute; top: 24px; right: 24px; z-index: 22; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(160,235,255,0.28); background: rgba(8,20,29,0.82); color: #d6f8ff; font-size: 19px; cursor: pointer; }
     #menu-screen .controls { position: relative; color: rgba(210, 238, 246, 0.38); font-size: 12px; margin-top: 26px; text-align: center; line-height: 1.8; letter-spacing: 0.4px; }
     #menu-screen .controls span { color: rgba(116, 226, 246, 0.82); }
     #gameover-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 45%, rgba(95, 25, 38, 0.46), rgba(3, 7, 12, 0.94) 52%); backdrop-filter: blur(8px); justify-content: center; align-items: center; flex-direction: column; z-index: 20; }
@@ -46,9 +47,10 @@
       .upgrade-card { width: 240px; padding: 14px 18px; }
       #menu-screen h1 { font-size: 42px; }
       #menu-screen .controls { margin-top: 18px; }
+      #audio-toggle { top: 16px; right: 16px; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-DHerR-aC.js"></script>
+  <script type="module" crossorigin src="./assets/index-kTO06Bce.js"></script>
 </head>
 <body>
   <div id="game-container">
@@ -58,6 +60,7 @@
       <div class="subtitle">BUG TIDE</div>
       <div class="tagline">自动索敌 · 三选一进化 · 无尽虫潮</div>
       <button class="start-btn" onclick="window.startGame()">开始游戏</button>
+      <button id="audio-toggle" onclick="window.toggleGameAudio()">🔊</button>
       <div class="controls">
         <span>W A S D</span> 或左侧摇杆移动 · 武器自动锁定最近目标<br>
         穿过虫群，活得再久一点
