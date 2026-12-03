@@ -1,9 +1,10 @@
 # 光屿游戏厅 · Ailoong Arcade
 
-一个慢慢长大的单机游戏合集。当前驻岛作品是一座可自由观察的 3D 暮光小岛塔防：甲虫从紫色石环出发，沿火光照亮的湿石小径涌向海角城堡；种下光豆射手、烈焰花蕾和霜蓝铃兰，守住六波虫潮。
+一个慢慢长大的单机游戏合集。当前有两款驻岛作品：3D 塔防《光豆防线》和俯视角射击《守望海角》。前者守住穿过暮光小岛的虫潮，后者操控守望者抵御六关怪兽潮。
 
 - 游戏大厅：<https://game.ailoong.net.cn/>
 - 直接进入光豆防线：<https://game.ailoong.net.cn/game.html>
+- 直接进入守望海角：<https://game.ailoong.net.cn/castle/>
 
 ## 运行
 
@@ -12,7 +13,7 @@ npm install
 npm run dev
 ```
 
-打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，游戏是 `http://localhost:5174/game.html`。
+打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，游戏是 `http://localhost:5174/game.html`。守望海角使用独立端口，先执行 `npm run dev --prefix castle`，再打开 `http://localhost:5177/castle/`。
 
 ```bash
 npm test
@@ -20,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 会同时构建大厅和游戏两个入口，并生成 `dist/`。`vite.config.js` 使用相对资源路径，静态托管时不需要服务器 rewrite。
+`npm run build` 会同时构建大厅、光豆防线和守望海角三个入口，并生成 `dist/`。主项目 `vite.config.js` 使用相对资源路径；守望海角固定使用 `/castle/` 子路径，避免主入口模板混入子项目。
 
 ## 操作
 
@@ -77,7 +78,7 @@ LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
 
 树皮和岩石使用 Poly Haven 的 CC0 材质，叶片纹理来自 EZ-Tree 1.1.0（MIT），来源与许可保存在 `public/ASSET-LICENSES.txt` 并随站点发布。七张 1K WebP 贴图共约 1.36 MiB，叶片使用无损编码；全部随网站托管，游戏运行不请求外部素材站点。此次采用项目内的树木生成器，没有引入 EZ-Tree 的完整运行时或升级 Three.js。近景树的三角形预算和可复现种子由 `tests/nature.test.js` 验证。
 
-大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；游戏入口为 `game.html`。新增游戏时保留这个边界，大厅只负责导航和展示，不把所有游戏的运行时塞进首页。
+大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，守望海角入口为 `castle/index.html`。新增游戏时保留这个边界，大厅只负责导航和展示，不把所有游戏的运行时塞进首页。
 
 ## 静态部署
 

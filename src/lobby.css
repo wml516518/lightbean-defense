@@ -321,6 +321,10 @@ img {
   isolation: isolate;
 }
 
+.game-card-secondary {
+  min-height: clamp(420px, 52vh, 560px);
+}
+
 .game-card::after {
   position: absolute;
   inset: 0;
@@ -355,6 +359,12 @@ img {
     linear-gradient(110deg, rgba(3, 14, 17, 0.28), transparent 55%);
 }
 
+.game-card-wash-cold {
+  background:
+    linear-gradient(to bottom, rgba(4, 16, 24, 0.68) 0%, transparent 26%, rgba(5, 23, 32, 0.12) 44%, rgba(3, 13, 22, 0.94) 100%),
+    linear-gradient(115deg, rgba(86, 210, 194, 0.16), transparent 52%);
+}
+
 .game-card-corner {
   position: absolute;
   top: 0;
@@ -365,6 +375,10 @@ img {
   border-left: 1px solid rgba(229, 181, 113, 0.4);
   background: var(--ink);
   transform: translate(50%, -50%) rotate(45deg);
+}
+
+.game-card-corner-cold {
+  border-left-color: rgba(86, 210, 194, 0.52);
 }
 
 .game-card-top {
@@ -472,9 +486,17 @@ img {
   transition: background 180ms ease, gap 220ms ease;
 }
 
+.enter-game-cold {
+  background: #56d2c2;
+}
+
 .game-card:hover .enter-game {
   gap: 36px;
   background: var(--brass-light);
+}
+
+.game-card-secondary:hover .enter-game-cold {
+  background: #8bf1e4;
 }
 
 .enter-game b {
