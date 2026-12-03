@@ -400,29 +400,61 @@ export function createOcean(lightweight = false) {
 function createWake(length, color, opacity) {
   const wake = new THREE.Group();
   wake.name = 'surface-wake';
-  const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0.1,
-    0.18, 0, -length,
-    0.62, 0, -length * 0.92,
-    0.26, 0, 0.1,
-    0, 0, 0.1,
-    -0.18, 0, -length,
-    -0.62, 0, -length * 0.92,
-    -0.26, 0, 0.1,
-  ], 3));
-  geometry.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-  geometry.computeVertexNormals();
-  const outer = new THREE.Mesh(geometry, material);
-  outer.rotation.x = 0;
-  wake.add(outer);
-  const innerMaterial = material.clone();
-  innerMaterial.opacity = opacity * 0.38;
-  const inner = new THREE.Mesh(geometry.clone(), innerMaterial);
-  inner.scale.set(0.52, 1, 0.68);
-  wake.add(inner);
-  wake.userData = { length, opacity, materials: [material, innerMaterial], swimOffset: 0 };
+  const decalMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      opacity: { value: opacity },
+      time: { value: 0 },
+      strength: { value: 1 },
+      tint: { value: new THREE.Color(color) },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: `
+      varying vec2 surface;
+      void main() {
+        surface = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float opacity;
+      uniform float time;
+      uniform float strength;
+      uniform vec3 tint;
+      varying vec2 surface;
+      float hash21(vec2 point) {
+        return fract(sin(dot(point, vec2(127.1, 311.7))) * 43758.5453);
+      }
+      float foamNoise(vec2 point) {
+        vec2 cell = floor(point);
+        vec2 local = fract(point);
+        local = local * local * (3.0 - 2.0 * local);
+        return mix(mix(hash21(cell), hash21(cell + vec2(1.0, 0.0)), local.x),
+          mix(hash21(cell + vec2(0.0, 1.0)), hash21(cell + vec2(1.0, 1.0)), local.x), local.y);
+      }
+      void main() {
+        float forward = 1.0 - surface.y;
+        float center = 1.0 - abs(surface.x - 0.5) * 2.0;
+        float wakeFoam = smoothstep(0.18, 0.84, center * (0.72 + forward * 0.28));
+        float streak = foamNoise(vec2(surface.x * 4.2, surface.y * 5.5 - time * 0.45));
+        float breakers = foamNoise(vec2(surface.x * 8.5, surface.y * 12.0 - time * 0.7));
+        float foamPattern = smoothstep(0.34, 0.82, streak * 0.68 + breakers * 0.32 + forward * 0.18);
+        float chevron = pow(max(0.0, 1.0 - abs(surface.x - 0.5) * 3.2 - forward * 0.2), 2.2);
+        float trailFade = smoothstep(0.0, 0.22, forward) * pow(1.0 - forward, 1.6);
+        float alpha = wakeFoam * foamPattern * trailFade * (0.14 + chevron * 0.22) * opacity * strength;
+        vec3 color = tint * (0.86 + foamPattern * 0.24);
+        gl_FragColor = vec4(color, clamp(alpha, 0.0, 0.58));
+      }`,
+  });
+  const geometry = new THREE.PlaneGeometry(1, length, 16, 42);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, 0, -length / 2);
+  const decal = new THREE.Mesh(geometry, decalMaterial);
+  decal.name = 'wake-decal';
+  decal.renderOrder = 2;
+  decal.frustumCulled = false;
+  wake.add(decal);
+  wake.userData = { length, opacity, decal, material: decalMaterial };
   wake.visible = false;
   return wake;
 }
@@ -870,8 +902,9 @@ function updateWake(wake, animal, scale = 1, clock = 0) {
   if (!visible) return;
   wake.position.set(animal.position.x, -1.55, animal.position.z);
   wake.rotation.y = animal.rotation.y;
-  wake.scale.set(1.3 + scale * 0.55, 1, 1.5 + scale);
-  wake.userData.materials[0].opacity = wake.userData.opacity * (0.8 + Math.sin(clock * 1.1) * 0.08);
+  wake.scale.set(1.25 + scale * 0.45, 1, 1.45 + scale * 0.7);
+  wake.userData.material.uniforms.time.value = clock;
+  wake.userData.material.uniforms.strength.value = 0.8 + Math.sin(clock * 1.1) * 0.08;
 }
 
 function updateWhaleSpout(spout, whale, clock) {

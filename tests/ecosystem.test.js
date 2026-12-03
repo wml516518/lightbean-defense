@@ -57,6 +57,19 @@ test('seabirds fly as a flock with articulated wings',()=>{
   assert.notEqual(birds[0].userData.wings[0].rotation.z,0);
 });
 
+test('surface wakes are soft animated shader decals instead of hard fins',()=>{
+  const ecosystem=createEcosystem();
+  assert.ok(ecosystem.wakes.length>=5);
+  for(const wake of ecosystem.wakes) {
+    assert.equal(wake.children.length,1);
+    const decal=wake.getObjectByName('wake-decal');
+    assert.ok(decal.isMesh && decal.geometry.type==='PlaneGeometry');
+    assert.ok(decal.material.isShaderMaterial);
+    assert.ok(decal.material.transparent && !decal.material.depthWrite);
+    for(const token of ['wakeFoam','trailFade','foamNoise']) assert.match(decal.material.fragmentShader,new RegExp(token,'i'));
+  }
+});
+
 test('shore visitors have playable poses, limbs and picnic details',()=>{
   const shore=createShoreVisitors(false);
   const people=shore.children.filter(child=>child.userData.person);
