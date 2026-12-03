@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>虫潮 - Bug Tide</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a0a; }
+    #game-container { width: 100%; height: 100%; position: relative; }
+    #game-container canvas { display: block; }
+    #hud { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; font-family: 'Segoe UI', system-ui, sans-serif; }
+    #hp-bar-bg { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 300px; height: 14px; background: rgba(255,255,255,0.1); border-radius: 7px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); }
+    #hp-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff4444, #44ff44); border-radius: 7px; transition: width 0.15s; }
+    #hp-text { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); color: white; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+    #top-info { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 24px; align-items: center; }
+    #xp-boost-button { position: absolute; top: 76px; right: 12px; pointer-events: auto; border: 0; color: #052e16; font-weight: 800; font-size: 12px; padding: 9px 12px; border-radius: 20px; background: linear-gradient(135deg, #86efac, #38bdf8); box-shadow: 0 4px 16px rgba(56,189,248,0.25); }
+    #xp-boost-button:disabled { filter: grayscale(0.7); }
+    .stat-badge { background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); color: white; padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.08); letter-spacing: 0.3px; }
+    .stat-badge.level { color: #fbbf24; }
+    .stat-badge.kills { color: #f87171; }
+    .stat-badge.time { color: #a78bfa; }
+    #levelup-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); pointer-events: auto; z-index: 10; justify-content: center; align-items: center; flex-direction: column; }
+    #levelup-overlay.show { display: flex; }
+    #levelup-title { color: #fbbf24; font-size: 28px; font-weight: 800; margin-bottom: 8px; text-shadow: 0 2px 8px rgba(251,191,36,0.3); }
+    #levelup-subtitle { color: rgba(255,255,255,0.5); font-size: 14px; margin-bottom: 28px; }
+    #upgrade-choices { display: flex; gap: 16px; pointer-events: auto; }
+    .upgrade-card { background: linear-gradient(145deg, rgba(30,30,40,0.95), rgba(20,20,30,0.95)); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 20px 24px; width: 180px; cursor: pointer; text-align: center; transition: all 0.2s; pointer-events: auto; }
+    .upgrade-card:hover { border-color: #fbbf24; transform: translateY(-4px); box-shadow: 0 8px 24px rgba(251,191,36,0.15); }
+    .upgrade-card .upgrade-icon { font-size: 36px; margin-bottom: 8px; }
+    .upgrade-card .upgrade-name { color: white; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .upgrade-card .upgrade-desc { color: rgba(255,255,255,0.5); font-size: 12px; line-height: 1.4; }
+    .upgrade-card .upgrade-level { color: #fbbf24; font-size: 11px; margin-top: 6px; font-weight: 600; }
+    #menu-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0a0a0f, #1a0a2e); display: flex; justify-content: center; align-items: center; flex-direction: column; z-index: 20; }
+    #menu-screen h1 { color: white; font-size: 48px; font-weight: 900; letter-spacing: 2px; margin-bottom: 4px; }
+    #menu-screen .subtitle { color: rgba(255,255,255,0.4); font-size: 16px; margin-bottom: 40px; letter-spacing: 4px; }
+    #menu-screen .start-btn { background: linear-gradient(135deg, #fbbf24, #f59e0b); border: none; color: #0a0a0f; font-size: 18px; font-weight: 700; padding: 14px 48px; border-radius: 30px; cursor: pointer; transition: all 0.2s; pointer-events: auto; letter-spacing: 1px; }
+    #menu-screen .start-btn:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(251,191,36,0.3); }
+    #menu-screen .controls { color: rgba(255,255,255,0.3); font-size: 13px; margin-top: 32px; text-align: center; line-height: 1.6; }
+    #menu-screen .controls span { color: rgba(255,255,255,0.6); }
+    #gameover-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); justify-content: center; align-items: center; flex-direction: column; z-index: 20; }
+    #gameover-screen.show { display: flex; }
+    #gameover-screen h1 { color: #f87171; font-size: 36px; font-weight: 900; margin-bottom: 4px; }
+    #gameover-screen .subtitle { color: rgba(255,255,255,0.4); font-size: 14px; margin-bottom: 24px; }
+    #gameover-screen .stats { display: flex; gap: 32px; margin-bottom: 32px; }
+    #gameover-screen .stat { text-align: center; }
+    #gameover-screen .stat-value { color: white; font-size: 28px; font-weight: 800; }
+    #gameover-screen .stat-label { color: rgba(255,255,255,0.4); font-size: 12px; margin-top: 2px; }
+    #gameover-screen .restart-btn { background: linear-gradient(135deg, #f87171, #ef4444); border: none; color: white; font-size: 16px; font-weight: 700; padding: 12px 40px; border-radius: 30px; cursor: pointer; transition: all 0.2s; pointer-events: auto; letter-spacing: 1px; }
+    #gameover-screen .restart-btn:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(239,68,68,0.3); }
+    #gameover-screen .double-xp-btn { background: linear-gradient(135deg, #34d399, #0ea5e9); margin-bottom: 16px; }
+    @media (max-width: 600px) {
+      #upgrade-choices { flex-direction: column; gap: 10px; }
+      .upgrade-card { width: 240px; padding: 14px 18px; }
+      #hp-bar-bg { width: 200px; }
+      #menu-screen h1 { font-size: 32px; }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-L9tVJMJK.js"></script>
+</head>
+<body>
+  <div id="game-container">
+    <div id="menu-screen">
+      <h1>🐝 虫潮</h1>
+      <div class="subtitle">BUG TIDE</div>
+      <button class="start-btn" onclick="window.startGame()">开始游戏</button>
+      <div class="controls">
+        <span>W A S D</span> 或左侧摇杆移动 · 自动攻击<br>
+        在虫群中活下去！
+      </div>
+    </div>
+    <div id="gameover-screen">
+      <h1>💀 陨落</h1>
+      <div class="subtitle">你被虫群吞没了</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" id="final-time">0:00</div>
+          <div class="stat-label">生存时间</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="final-kills">0</div>
+          <div class="stat-label">击杀数</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="final-level">1</div>
+          <div class="stat-label">等级</div>
+        </div>
+      </div>
+      <button class="restart-btn" onclick="window.restartGame()">再来一局</button>
+    </div>
+    <div id="hud" style="display:none;">
+      <div id="top-info">
+        <div class="stat-badge level" id="level-display">Lv.1</div>
+        <div class="stat-badge kills" id="kills-display">💀 0</div>
+        <div class="stat-badge time" id="time-display">⏱ 0:00</div>
+      </div>
+      <div id="hp-text" class="hp-label">HP</div>
+      <div id="hp-bar-bg"><div id="hp-bar"></div></div>
+      <button id="xp-boost-button" onclick="window.showXpBoostAd()">看广告 · 双倍经验</button>
+    </div>
+    <div id="levelup-overlay">
+      <div id="levelup-title">⬆ 升级!</div>
+      <div id="levelup-subtitle">选择一个强化</div>
+      <div id="upgrade-choices"></div>
+    </div>
+  </div>
+</body>
+</html>
