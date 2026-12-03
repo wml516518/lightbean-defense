@@ -102,7 +102,7 @@ class BrowserCompatibility(unittest.TestCase):
         expect(self.page.locator('[data-weather="rain"]')).to_have_attribute('aria-pressed', 'true')
         self.page.get_by_role('button', name='观察场景细节').click()
         expect(self.page.locator('#toast')).to_contain_text('岩石')
-        for detail in ['城堡', '蘑菇', '火焰', '枝叶']:
+        for detail in ['城堡', '蘑菇', '火焰', '海岸近景', '环岛鲨影', '海面剧场', '飞鸟近景', '枝叶']:
             self.page.get_by_role('button', name='观察场景细节').click()
             expect(self.page.locator('#toast')).to_contain_text(detail)
         self.page.get_by_role('button', name='返回全景', exact=True).click()

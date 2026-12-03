@@ -9,6 +9,7 @@ import { SLOTS } from './rules.js';
 import { createGameRenderer } from './graphics.js';
 import { detailedRock, updateNature } from './nature.js';
 import { mesh, ball, cylinder, material, tree, castle, stoneLantern, brazier, updateBrazier, ruinPillar, mushroom } from './models.js';
+import { createEcosystem, createOcean, updateEcosystem, updateOcean } from './ecosystem.js';
 
 export const WEATHER = {
   sun: { label: '暮色', sky: 0x101722, fog: 0x162029, sun: 1.8, ambient: 1.3, rain: 0, wind: 0.45, sea: 0x173e49 },
@@ -199,6 +200,8 @@ export class World {
     this.wetness = 0;
     this.makeIsland();
     this.makeSea();
+    this.ecosystem=createEcosystem(graphics.profile==='low');
+    this.scene.add(this.ecosystem.marine,this.ecosystem.flock,this.ecosystem.shore);
     this.makeRain();
     this.weather = 'sun';
     this.weatherMix = { ...WEATHER.sun };
@@ -323,7 +326,7 @@ export class World {
     this.range=mesh(new THREE.RingGeometry(0.98,1,96),new THREE.MeshBasicMaterial({color:0xffc66f,transparent:true,opacity:0.32,side:THREE.DoubleSide,depthWrite:false}),this.scene,[0,0.14,0]);
     this.range.rotation.x=-Math.PI/2;
     this.range.visible=false;
-    for(const [x,z,height] of [[-10.5,-6.7,2.6],[-8,-8,3],[-4,-8,2.4],[0,-8,3.1],[9,-7,2.6],[12,0,2.2],[11,5,3],[8,7,2.6],[3,8,2.8],[-3,8,2.4],[-6.6,7.8,2.4]]) {
+    for(const [x,z,height] of [[-10.5,-6.7,2.6],[-8,-8,3],[-4,-8,2.4],[0,-8,3.1],[9,-7,2.6],[12,0,2.2],[11,5,3],[3,8,2.8],[-3,8,2.4],[-6.6,7.8,2.4]]) {
       const item=tree(height,this.trees.length*113+29);
       item.position.set(x,0,z);
       this.scene.add(item);
@@ -335,6 +338,7 @@ export class World {
       const x=Math.cos(angle)*radius;
       const z=Math.sin(angle)*(radius*0.73);
       if(x<-6.8 && z>3.3) continue;
+      if(Math.hypot(x-8.8,z-5.92)<3.25) continue;
       if(this.path.getSpacedPoints(60).some(point=>Math.hypot(point.x-x,point.z-z)<1.35)) continue;
       const cluster=new THREE.Group();
       cluster.position.set(x,0.06,z);
@@ -426,7 +430,7 @@ export class World {
     wall.rotation.y=0.2;
     const brokenWall=mesh(new THREE.DodecahedronGeometry(0.72,0),0x4b493f,this.scene,[-3.25,0.45,-7.2],[1.2,0.8,0.55]);
     brokenWall.rotation.set(0.2,0.4,0.35);
-    for(const [x,z,size,seed] of [[9.7,6.5,.85,3],[10.9,6.1,.5,5],[-11.7,-5.1,.9,7],[-11.3,-4.3,.4,8],[2.2,8.5,.65,2]]) {
+    for(const [x,z,size,seed] of [[-11.7,-5.1,.9,7],[-11.3,-4.3,.4,8],[2.2,8.5,.65,2]]) {
       const rock=detailedRock(size,seed);
       rock.position.set(x,.15,z);
       rock.rotation.y=seed*1.7;
@@ -478,26 +482,11 @@ export class World {
   }
 
   makeSea() {
-    this.waterMaterial=new THREE.ShaderMaterial({
-      uniforms:{time:{value:0},tint:{value:new THREE.Color(WEATHER.sun.sea)}},
-      vertexShader:`varying vec3 vWorld; uniform float time; void main(){vec3 p=position; p.z+=sin(p.x*.35+time*.65)*.055+sin(p.y*.6+time*.8)*.035; vec4 world=modelMatrix*vec4(p,1.);vWorld=world.xyz;gl_Position=projectionMatrix*viewMatrix*world;}`,
-      fragmentShader:`varying vec3 vWorld;uniform float time;uniform vec3 tint;void main(){float waves=sin(vWorld.x*.9+vWorld.z*.4+time*.7)*sin(vWorld.z*1.4-time*.6);float glitter=pow(max(0.,waves),36.);float bands=sin(vWorld.x*.23+vWorld.z*.47+time*.25)*.005;float depth=smoothstep(12.,34.,length(vWorld.xz));vec3 col=tint*(1.-depth*.22)+bands+glitter*vec3(.022,.018,.012);gl_FragColor=vec4(col,1.);}`,
-    });
-    this.sea=mesh(new THREE.PlaneGeometry(350,350,90,90),this.waterMaterial,this.scene,[0,-1.58,0]);
-    this.sea.rotation.x=-Math.PI/2;
-    this.sea.castShadow=false;
-    this.foam=[];
-    for(let layer=0;layer<3;layer++) {
-      const points=[];
-      for(let index=0;index<=128;index++) {
-        const angle=index/128*Math.PI*2;
-        const wobble=1+0.035*Math.sin(angle*5)+0.027*Math.cos(angle*7);
-        points.push(new THREE.Vector3(Math.cos(angle)*(15+layer*0.35)*wobble,-1.43,Math.sin(angle)*(10.9+layer*0.35)*wobble));
-      }
-      const foam=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xaecbc9,transparent:true,opacity:0.14}));
-      this.scene.add(foam);
-      this.foam.push(foam);
-    }
+    this.ocean=createOcean(this.graphicsProfile==='low');
+    this.scene.add(this.ocean);
+    this.sea=this.ocean.getObjectByName('sea');
+    this.waterMaterial=this.ocean.material;
+    this.foam=this.ocean.foam;
   }
 
   makeRain() {
@@ -545,6 +534,10 @@ export class World {
       {target:[-9.3,2.5,5.6],offset:[6.6,4,-8],mobileOffset:[8.4,5.1,-12.7],label:'城堡近景 · 拱形城门、砖石双塔与暖色窗灯'},
       {target:[10.15,.32,1.95],offset:[-3.1,1.35,2.1],mobileOffset:[-4.5,1.9,3],label:'蘑菇近景 · 菌盖斑纹、菌褶与弯曲菌柄'},
       {target:[5.6,1.45,4.3],offset:[-.4,1.05,-3.3],label:'火焰近景 · 流动火舌、炭木与上升火星'},
+      {target:[8.55,.72,5.72],offset:[-2.9,4.1,-5.2],mobileOffset:[-4.2,5.6,-6.8],label:'海岸近景 · 野餐、风筝与追球的小狗'},
+      {target:[20,-1.2,-13],offset:[-7,5.4,7],mobileOffset:[-10,7.5,9],label:'环岛鲨影 · 背鳍划开月光下的水面'},
+      {target:[24,-1,12],offset:[-6,5.2,-7.4],mobileOffset:[-9,7,-10],label:'海面剧场 · 留意海豚跃水和远处鲸群'},
+      {target:[2,8.2,-2],offset:[16,5.2,17],mobileOffset:[20,7,20],label:'飞鸟近景 · 海鸟编队掠过小岛上空'},
     ];
     const index=this.sceneryIndex??0;
     const view=views[index];
@@ -594,7 +587,10 @@ export class World {
     this.ambient.intensity=THREE.MathUtils.lerp(this.ambient.intensity,settings.ambient,mix);
     this.scene.environmentIntensity=THREE.MathUtils.lerp(this.scene.environmentIntensity,this.weather==='sun'?0.8:0.58,mix);
     this.waterMaterial.uniforms.tint.value.lerp(new THREE.Color(settings.sea),mix);
-    this.waterMaterial.uniforms.time.value=this.clock*settings.wind;
+    this.waterMaterial.uniforms.deep.value.lerp(new THREE.Color(settings.sea).multiplyScalar(.33),mix);
+    this.waterMaterial.uniforms.sky.value.lerp(this.scene.background,mix*.25);
+    updateOcean(this.ocean,this.clock,settings.wind,this.weather);
+    this.sea.updateMatrixWorld(true);
     this.rain.visible=settings.rain>0;
     if(this.rain.visible) {
       const buffer=this.rain.geometry.attributes.position;
@@ -612,7 +608,7 @@ export class World {
     this.wetness=THREE.MathUtils.lerp(this.wetness,this.weather==='sun'?0:1,mix*.4);
     updateNature(this.clock,settings.wind,this.wetness);
     for(const cloud of this.clouds) {cloud.position.x+=delta*0.16*settings.wind;if(cloud.position.x>52)cloud.position.x=-52;}
-    for(const [index,foam] of this.foam.entries()) {foam.material.opacity=(0.14+Math.sin(this.clock*1.2-index)*0.09);foam.scale.setScalar(1+Math.sin(this.clock*.6-index)*.012);}
+    updateEcosystem(this.ecosystem,delta,this.clock,settings.wind,this.camera);
     for(const fire of this.fires) {
       updateBrazier(fire.model,this.clock+fire.phase,settings.wind);
     }

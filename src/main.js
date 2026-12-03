@@ -115,7 +115,7 @@ try {
   byId('help').addEventListener('click',()=>{
     helpPaused=game.state.paused;
     game.state.paused=true;
-    showModal(`<div class="eyebrow">欢迎来到暮光小岛</div><h2>守住海风中的城堡。</h2><p>虫群从紫色石环奔向城门。六波攻势逐渐加入疾行虫、重甲虫与飞翼虫，最后迎战虫王；每秒获得 4 点能量，击退敌人也会获得能量。</p><p>光豆射手与霜蓝铃兰可以对空，烈焰花蕾只轰炸地面。第 3 波起注意天空，混搭火力并及时升级。</p><ul><li><span>种植植物</span><span>选卡片 → 点空位</span></li><li><span>升级 / 观察</span><span>点已种植的植物</span></li><li><span>环绕 / 缩放</span><span>拖动 / 滚轮或双指</span></li><li><span>开始 / 暂停</span><span>空格</span></li><li><span>选择植物 / 返回全景</span><span>1 2 3 / F</span></li></ul><button class="modal-action" id="help-done">去守护小岛</button>`);
+    showModal(`<div class="eyebrow">欢迎来到暮光小岛</div><h2>守住海风中的城堡。</h2><p>虫群从紫色石环奔向城门。六波攻势逐渐加入疾行虫、重甲虫与飞翼虫，最后迎战虫王；每秒获得 4 点能量，击退敌人也会获得能量。</p><p>光豆射手与霜蓝铃兰可以对空，烈焰花蕾只轰炸地面。第 3 波起注意天空，混搭火力并及时升级。岛边有游人和野餐区，海上还有海豚、鲨鱼、鲸鱼和飞鸟编队，用叶片按钮近看它们。</p><ul><li><span>种植植物</span><span>选卡片 → 点空位</span></li><li><span>升级 / 观察</span><span>点已种植的植物</span></li><li><span>环绕 / 缩放</span><span>拖动 / 滚轮或双指</span></li><li><span>开始 / 暂停</span><span>空格</span></li><li><span>选择植物 / 返回全景</span><span>1 2 3 / F</span></li></ul><button class="modal-action" id="help-done">去守护小岛</button>`);
     byId('help-done').addEventListener('click',closeModal);
     render();
   });
