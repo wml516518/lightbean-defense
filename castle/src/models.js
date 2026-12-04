@@ -48,6 +48,7 @@ export function castle() {
 
 export function tree(height, seed = 1) {
   const group = new THREE.Group();
+  seed = Math.abs(Math.floor(seed)) || 1;
   const bark = new THREE.MeshStandardMaterial({ color: 0x4c5344, roughness: .95 });
   const leaf = new THREE.MeshStandardMaterial({ color: [0x395c3b, 0x316248, 0x466038][seed % 3], roughness: .72, flatShading: true });
   cylinder(group, .16 + (seed % 4) * .015, height * .52, bark, [0, height * .26, 0]);

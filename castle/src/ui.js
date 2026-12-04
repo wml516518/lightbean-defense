@@ -1,6 +1,14 @@
 import { LEVELS } from './rules.js';
 
 function text(id, value) { document.getElementById(id).textContent = value; }
+const STATE_LABELS = {
+  briefing: '准备迎敌',
+  playing: '战斗中',
+  clearing: '清理余敌',
+  cleared: '本关守住',
+  failed: '守望中断',
+  finished: '全部守住',
+};
 
 export function bindHud(game) {
   const brief = document.querySelector('#brief');
@@ -9,8 +17,6 @@ export function bindHud(game) {
   const status = document.querySelector('#status');
   const start = document.querySelector('#start');
   const overlayButton = document.querySelector('#overlay-button');
-  if (matchMedia('(pointer: coarse)').matches) touch.hidden = false;
-
   function showBrief(level) {
     text('brief-title', `第 ${game.levelIndex + 1} 关 · ${level.name}`);
     document.querySelector('#brief-text').textContent = level.intro;
@@ -24,7 +30,8 @@ export function bindHud(game) {
     text('kills', `击退 ${data.kills ?? 0}`);
     document.getElementById('hp').style.width = `${data.hp ?? 100}%`;
     document.getElementById('castle').style.width = `${data.castleHp ?? 100}%`;
-    if (data.levelName) status.textContent = `${data.levelName} · ${data.state === 'playing' ? '战斗中' : data.state === 'clearing' ? '清理余敌' : data.state}`;
+    if (data.levelName) status.textContent = `${data.levelName} · ${STATE_LABELS[data.state] || data.state}`;
+    touch.hidden = !game.coarsePointer || !['playing', 'clearing'].includes(data.state);
     if (data.state === 'briefing') showBrief(data.brief || LEVELS[data.level - 1]);
     if (data.state === 'cleared') {
       overlay.hidden = false;
@@ -54,6 +61,16 @@ export function bindHud(game) {
 
   game.onStatus = update;
   game.onTick = update;
+  update({
+    state: game.state,
+    level: game.levelIndex + 1,
+    levelName: LEVELS[game.levelIndex].name,
+    hp: game.hp,
+    castleHp: game.castleHp,
+    kills: game.kills,
+    enemies: 0,
+    brief: LEVELS[game.levelIndex],
+  });
 
   start.addEventListener('click', () => {
     if (game.state === 'briefing') {

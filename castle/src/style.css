@@ -28,6 +28,9 @@ footer {
   position: absolute; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px;
   display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
 }
+.hud-heading { display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 800; letter-spacing: .12em; }
+.hud-heading a { color: var(--accent); text-decoration: none; font-size: 19px; line-height: 1; }
+.hud-heading a:hover { color: #a8fff0; }
 .hud-left, .badges, .vitals { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; backdrop-filter: blur(14px); box-shadow: 0 12px 40px rgba(0, 0, 0, .28); }
 .title { font-size: 18px; font-weight: 800; letter-spacing: .14em; }
 .subtitle { margin-top: 3px; color: var(--dim); font-size: 12px; max-width: 270px; }
@@ -68,15 +71,31 @@ footer {
   background: linear-gradient(120deg, #ffd280, #ff9f65); color: #2b1405; font-weight: 800;
 }
 
-.touch { position: absolute; inset: 0; pointer-events: auto; }
+.touch { position: absolute; inset: 0; pointer-events: none; }
 .touch[hidden] { display: none; }
 .stick-zone { position: absolute; left: 16px; bottom: 18px; width: 136px; height: 136px; border: 1px solid var(--line); background: rgba(5, 17, 27, .48); border-radius: 50%; }
+.stick-zone, .fire-zone { pointer-events: auto; touch-action: none; }
 .stick-zone span { position: absolute; left: 48px; top: 48px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .18); box-shadow: 0 0 15px rgba(86, 210, 194, .3); }
 .fire-zone { position: absolute; right: 20px; bottom: 40px; width: 108px; height: 108px; display: grid; place-items: center; border: 1px solid var(--line); background: rgba(5, 17, 27, .48); border-radius: 50%; color: var(--accent); font-size: 14px; font-weight: 700; }
 
 @media (max-width: 700px) {
+  #hud { gap: 6px; }
+  .hud-left { padding: 9px 11px; }
+  .hud-heading { font-size: 15px; }
   .vitals { width: 178px; top: 84px; padding: 9px 11px; }
   .subtitle, .hud-left { max-width: 44vw; }
   .subtitle { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badges { max-width: 49vw; padding: 8px; }
   .badges span { font-size: 10px; padding: 4px 7px; }
+  footer { display: none; }
+}
+
+@media (max-height: 560px) and (pointer: coarse) {
+  .panel { bottom: 8px; padding: 12px; }
+  .panel strong { font-size: 17px; }
+  .panel p { min-height: 0; margin: 5px 0 9px; font-size: 11px; }
+  .vitals { top: 72px; }
+  .stick-zone { width: 112px; height: 112px; }
+  .stick-zone span { left: 36px; top: 36px; }
+  .fire-zone { width: 92px; height: 92px; bottom: 22px; }
 }

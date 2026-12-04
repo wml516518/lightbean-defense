@@ -4,8 +4,17 @@ import { World, BOUNDS, SPAWN_POINTS, OBSTACLES } from './world.js';
 import { LEVELS, ENEMIES, formationFor } from './rules.js';
 
 const GATE = new THREE.Vector2(4.6, 4.9);
+const PROJECTILE_BOUNDS = { minX: -9, maxX: 24, minZ: -7, maxZ: 19 };
 
 function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+
+function segmentDistance(px, pz, ax, az, bx, bz) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const lengthSq = dx * dx + dz * dz;
+  const t = lengthSq > 0 ? clamp(((px - ax) * dx + (pz - az) * dz) / lengthSq, 0, 1) : 0;
+  return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+}
 
 export class GuardGame {
   constructor(scene, camera) {
@@ -23,12 +32,22 @@ export class GuardGame {
     this.keys = new Set();
     this.pointer = new THREE.Vector2(10, 2);
     this.pointerWorld = new THREE.Vector2(9, 4);
+    this.aimPoint = new THREE.Vector2(9, 4);
+    this.pointerActive = false;
+    this.coarsePointer = matchMedia('(pointer: coarse)').matches
+      || matchMedia('(hover: none)').matches
+      || 'ontouchstart' in window
+      || navigator.maxTouchPoints > 0;
+    this.autoAim = this.coarsePointer;
     this.firing = false;
     this.moveInput = new THREE.Vector2();
     this.enemies = [];
     this.bullets = [];
+    this.bulletPool = [];
     this.acid = [];
+    this.acidPool = [];
     this.effects = [];
+    this.effectPool = [];
     this.spawnQueue = [];
     this.spawnTimer = 0;
     this.shootCooldown = 0;
@@ -36,7 +55,9 @@ export class GuardGame {
     this.remaining = 0;
     this.roundDelay = 0;
     this.hudTimer = 0;
+    this.boss = null;
     this.createPlayer();
+    this.createAimMarker();
     this.bindInput();
     this.onTick = () => {};
     this.onStatus = () => {};
@@ -52,6 +73,18 @@ export class GuardGame {
     this.player.add(this.playerLight);
   }
 
+  createAimMarker() {
+    const marker = new THREE.Mesh(
+      new THREE.RingGeometry(.42, .54, 28),
+      new THREE.MeshBasicMaterial({ color: 0x82f5df, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    marker.rotation.x = -Math.PI / 2;
+    marker.position.y = .055;
+    marker.visible = false;
+    this.scene.add(marker);
+    this.aimMarker = marker;
+  }
+
   bindInput() {
     const canvas = document.querySelector('#scene');
     addEventListener('keydown', event => {
@@ -61,16 +94,27 @@ export class GuardGame {
     });
     addEventListener('keyup', event => this.keys.delete(event.code));
     canvas.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
       this.pointer.set(event.clientX, event.clientY);
       this.pointerWorld.copy(this.projectPointer(this.pointer));
+      this.pointerActive = true;
+      this.autoAim = false;
     });
     canvas.addEventListener('pointerdown', event => {
       if (event.pointerType === 'touch') return;
       this.pointer.set(event.clientX, event.clientY);
       this.pointerWorld.copy(this.projectPointer(this.pointer));
+      this.pointerActive = true;
+      this.autoAim = false;
       this.firing = true;
     });
     addEventListener('pointerup', () => { this.firing = false; });
+    addEventListener('pointercancel', () => { this.firing = false; });
+    addEventListener('blur', () => {
+      this.keys.clear();
+      this.firing = false;
+      this.moveInput.set(0, 0);
+    });
     this.bindTouch();
   }
 
@@ -85,7 +129,11 @@ export class GuardGame {
       moveId = event.pointerId;
       const rect = moveZone.getBoundingClientRect();
       center.set(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      moveZone.setPointerCapture(event.pointerId);
+      try {
+        moveZone.setPointerCapture(event.pointerId);
+      } catch {
+        moveId = event.pointerId;
+      }
     };
     const moveChange = event => {
       if (event.pointerId !== moveId) return;
@@ -105,7 +153,11 @@ export class GuardGame {
     moveZone.addEventListener('pointermove', moveChange);
     moveZone.addEventListener('pointerup', moveEnd);
     moveZone.addEventListener('pointercancel', moveEnd);
-    fireZone.addEventListener('pointerdown', event => { this.firing = true; event.preventDefault(); });
+    fireZone.addEventListener('pointerdown', event => {
+      this.firing = true;
+      this.autoAim = true;
+      event.preventDefault();
+    });
     fireZone.addEventListener('pointerup', () => { this.firing = false; });
     fireZone.addEventListener('pointercancel', () => { this.firing = false; });
   }
@@ -114,8 +166,9 @@ export class GuardGame {
     const ndc = new THREE.Vector2((screen.x / innerWidth) * 2 - 1, -(screen.y / innerHeight) * 2 + 1);
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(ndc, this.camera);
-    const distance = -raycaster.ray.origin.y / raycaster.ray.direction.y;
-    const hit = raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, Math.max(0, distance));
+    if (Math.abs(raycaster.ray.direction.y) < 0.0002) return this.pointerWorld.clone();
+    const distance = Math.max(0, -raycaster.ray.origin.y / raycaster.ray.direction.y);
+    const hit = raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, distance);
     return new THREE.Vector2(hit.x, hit.z);
   }
 
@@ -134,6 +187,12 @@ export class GuardGame {
     this.kills = 0;
     this.elapsed = 0;
     this.roundDelay = 0;
+    this.shootCooldown = 0;
+    this.invulnerable = 0;
+    this.firing = false;
+    this.moveInput.set(0, 0);
+    this.dash.cooldown = 0;
+    this.dash.time = 0;
     this.player.position.set(7.2, 0, 5.7);
     this.state = 'briefing';
     this.onStatus({ state: this.state, level: index + 1, levelName: LEVELS[index].name, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: 0, brief: LEVELS[index] });
@@ -151,9 +210,9 @@ export class GuardGame {
 
   clearActors() {
     for (const enemy of this.enemies) this.scene.remove(enemy.model);
-    for (const bullet of this.bullets) this.scene.remove(bullet.model);
-    for (const shot of this.acid) this.scene.remove(shot.model);
-    for (const effect of this.effects) this.scene.remove(effect.model);
+    for (const bullet of [...this.bullets]) this.removeBullet(bullet);
+    for (const shot of [...this.acid]) this.removeAcid(shot);
+    for (const effect of [...this.effects]) this.removeEffect(effect);
     this.enemies = [];
     this.bullets = [];
     this.acid = [];
@@ -180,24 +239,74 @@ export class GuardGame {
     this.boss = { kind: 'boss', config, hp: config.hp, maxHp: config.hp, model, x: 16, z: 3, cooldown: 1.5, flying: false, hitFlash: 0, summon: 5, material: model.userData.shellMaterial };
   }
 
+  nearestThreat() {
+    let nearest = null;
+    let nearestDistance = Infinity;
+    for (const enemy of [...this.enemies, ...(this.boss ? [this.boss] : [])]) {
+      if (enemy.hp <= 0) continue;
+      const distance = Math.hypot(enemy.x - this.player.position.x, enemy.z - this.player.position.z);
+      if (distance < nearestDistance) {
+        nearest = enemy;
+        nearestDistance = distance;
+      }
+    }
+    return nearest;
+  }
+
+  aimAtThreat() {
+    const target = this.nearestThreat();
+    const useAutoAim = target && (this.autoAim || !this.pointerActive || !this.firing);
+    if (!useAutoAim) {
+      this.aimPoint.copy(this.pointerWorld);
+      this.aimMarker.visible = false;
+      return null;
+    }
+    const travel = Math.hypot(target.x - this.player.position.x, target.z - this.player.position.z) / 20;
+    this.aimPoint.set(target.x + (target.vx || 0) * travel, target.z + (target.vz || 0) * travel);
+    this.aimMarker.visible = true;
+    this.aimMarker.position.set(this.aimPoint.x, .055, this.aimPoint.y);
+    return target;
+  }
+
   shoot() {
-    const angle = Math.atan2(this.pointerWorld.y - this.player.position.z, this.pointerWorld.x - this.player.position.x);
+    const target = this.aimAtThreat();
+    const angle = Math.atan2(this.aimPoint.y - this.player.position.z, this.aimPoint.x - this.player.position.x);
     this.player.rotation.y = -angle;
     const muzzle = this.player.position.clone().add(new THREE.Vector3(Math.cos(angle) * .75, 1, Math.sin(angle) * .75));
-    const geometry = new THREE.SphereGeometry(.075, 8, 6);
-    const material = new THREE.MeshBasicMaterial({ color: 0xa8f7e8 });
-    const model = new THREE.Mesh(geometry, material);
+    const pooled = this.bulletPool.pop() || this.createProjectile();
+    const model = pooled.model;
     model.position.copy(muzzle);
+    model.visible = true;
+    this.bullets.push({ ...pooled, x: muzzle.x, z: muzzle.z, vx: Math.cos(angle) * 20, vz: Math.sin(angle) * 20, life: 1.35, target, homing: target ? 4.2 : 0 });
+  }
+
+  createProjectile() {
+    const model = new THREE.Mesh(
+      new THREE.SphereGeometry(.075, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0xa8f7e8 }),
+    );
+    model.visible = false;
     this.scene.add(model);
-    this.bullets.push({ model, x: muzzle.x, z: muzzle.z, vx: Math.cos(angle) * 20, vz: Math.sin(angle) * 20, life: 1.25 });
+    return { model };
   }
 
   spawnAcid(enemy) {
-    const model = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0x8bd77f }));
+    const pooled = this.acidPool.pop() || this.createAcidShot();
+    const model = pooled.model;
     model.position.set(enemy.x, .75, enemy.z);
     const angle = Math.atan2(this.player.position.z - enemy.z, this.player.position.x - enemy.x);
+    model.visible = true;
+    this.acid.push({ ...pooled, x: enemy.x, z: enemy.z, vx: Math.cos(angle) * 8, vz: Math.sin(angle) * 8, life: 1.5 });
+  }
+
+  createAcidShot() {
+    const model = new THREE.Mesh(
+      new THREE.SphereGeometry(.12, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0x8bd77f }),
+    );
+    model.visible = false;
     this.scene.add(model);
-    this.acid.push({ model, x: enemy.x, z: enemy.z, vx: Math.cos(angle) * 8, vz: Math.sin(angle) * 8, life: 1.5 });
+    return { model };
   }
 
   damageEnemy(enemy, amount) {
@@ -212,10 +321,28 @@ export class GuardGame {
     this.remaining = Math.max(0, this.remaining - 1);
     this.scene.remove(enemy.model);
     this.enemies = this.enemies.filter(item => item !== enemy);
-    const effect = new THREE.Mesh(new THREE.SphereGeometry(enemy.config.radius, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd5a1, transparent: true, opacity: .5 }));
-    effect.position.copy(enemy.model.position);
-    this.scene.add(effect);
-    this.effects.push({ model: effect, life: .3, initial: enemy.config.radius });
+    if (enemy === this.boss) this.boss = null;
+    this.spawnEffect(enemy.model.position, enemy.config.radius);
+  }
+
+  spawnEffect(position, radius) {
+    const pooled = this.effectPool.pop() || this.createImpact();
+    pooled.radius = radius;
+    pooled.model.position.copy(position);
+    pooled.model.scale.setScalar(radius);
+    pooled.model.visible = true;
+    pooled.life = .3;
+    this.effects.push(pooled);
+  }
+
+  createImpact() {
+    const model = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffd5a1, transparent: true, opacity: .5 }),
+    );
+    model.visible = false;
+    this.scene.add(model);
+    return { model };
   }
 
   damagePlayer(amount) {
@@ -239,10 +366,10 @@ export class GuardGame {
   finishLevel() {
     if (this.levelIndex >= LEVELS.length - 1) {
       this.state = 'finished';
-      this.onStatus({ state: this.state, level: this.levelIndex + 1, kills: this.kills });
+      this.onStatus({ state: this.state, level: this.levelIndex + 1, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: 0 });
     } else {
       this.state = 'cleared';
-      this.onStatus({ state: this.state, level: this.levelIndex + 1, kills: this.kills });
+      this.onStatus({ state: this.state, level: this.levelIndex + 1, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: 0 });
     }
   }
 
@@ -253,32 +380,43 @@ export class GuardGame {
   updateEffects(delta) {
     for (const effect of [...this.effects]) {
       effect.life -= delta;
-      effect.model.scale.setScalar(1 + (1 - Math.max(0, effect.life) / .3) * 1.8);
+      effect.model.scale.setScalar(effect.radius * (1 + (1 - Math.max(0, effect.life) / .3) * 1.8));
       effect.model.material.opacity = Math.max(0, effect.life / .3 * .5);
-      if (effect.life <= 0) { this.scene.remove(effect.model); this.effects = this.effects.filter(item => item !== effect); }
+      if (effect.life <= 0) {
+        this.removeEffect(effect);
+        this.effects = this.effects.filter(item => item !== effect);
+      }
     }
   }
 
   updateBullets(delta) {
     for (const bullet of [...this.bullets]) {
+      const previousX = bullet.x;
+      const previousZ = bullet.z;
+      if (bullet.target && bullet.target.hp > 0 && (bullet.target === this.boss || this.enemies.includes(bullet.target))) {
+        const desiredAngle = Math.atan2(bullet.target.z - bullet.z, bullet.target.x - bullet.x);
+        const currentAngle = Math.atan2(bullet.vz, bullet.vx);
+        const turn = Math.atan2(Math.sin(desiredAngle - currentAngle), Math.cos(desiredAngle - currentAngle));
+        const nextAngle = currentAngle + clamp(turn, -bullet.homing * delta, bullet.homing * delta);
+        bullet.vx = Math.cos(nextAngle) * 20;
+        bullet.vz = Math.sin(nextAngle) * 20;
+      }
       bullet.x += bullet.vx * delta;
       bullet.z += bullet.vz * delta;
       bullet.life -= delta;
       bullet.model.position.set(bullet.x, 1, bullet.z);
       let hit = null;
       for (const enemy of [...this.enemies, ...(this.boss ? [this.boss] : [])]) {
-        const y = enemy.flying ? 1.7 : .8;
-        if (bullet.model.position.distanceTo(new THREE.Vector3(enemy.x, y, enemy.z)) < enemy.config.radius + .2) { hit = enemy; break; }
+        if (segmentDistance(enemy.x, enemy.z, previousX, previousZ, bullet.x, bullet.z) < enemy.config.radius + .2) { hit = enemy; break; }
       }
       if (hit) { this.damageEnemy(hit, 17); this.removeBullet(bullet); continue; }
-      if (bullet.life <= 0 || bullet.x < BOUNDS.x || bullet.x > BOUNDS.x + BOUNDS.w || bullet.z < BOUNDS.z || bullet.z > BOUNDS.z + BOUNDS.d) this.removeBullet(bullet);
+      if (bullet.life <= 0 || bullet.x < PROJECTILE_BOUNDS.minX || bullet.x > PROJECTILE_BOUNDS.maxX || bullet.z < PROJECTILE_BOUNDS.minZ || bullet.z > PROJECTILE_BOUNDS.maxZ) this.removeBullet(bullet);
     }
   }
 
   removeBullet(bullet) {
-    this.scene.remove(bullet.model);
-    bullet.model.geometry.dispose();
-    bullet.model.material.dispose();
+    bullet.model.visible = false;
+    this.bulletPool.push({ model: bullet.model });
     this.bullets = this.bullets.filter(item => item !== bullet);
   }
 
@@ -298,10 +436,14 @@ export class GuardGame {
   }
 
   removeAcid(shot) {
-    this.scene.remove(shot.model);
-    shot.model.geometry.dispose();
-    shot.model.material.dispose();
+    shot.model.visible = false;
+    this.acidPool.push({ model: shot.model });
     this.acid = this.acid.filter(item => item !== shot);
+  }
+
+  removeEffect(effect) {
+    effect.model.visible = false;
+    this.effectPool.push(effect);
   }
 
   movePlayer(delta) {
@@ -329,7 +471,7 @@ export class GuardGame {
     const castleDelta = new THREE.Vector2(this.player.position.x - GATE.x, this.player.position.z - GATE.y);
     if (castleDelta.length() < 1.6) castleDelta.setLength(1.6), this.player.position.set(GATE.x + castleDelta.x, this.player.position.y, GATE.y + castleDelta.y);
     const faceAngle = input.lengthSq() > .01 ? Math.atan2(input.y, input.x) + Math.PI : this.player.rotation.y;
-    if (this.firing) this.player.rotation.y = -Math.atan2(this.pointerWorld.y - this.player.position.z, this.pointerWorld.x - this.player.position.x);
+    if (this.firing) this.player.rotation.y = -Math.atan2(this.aimPoint.y - this.player.position.z, this.aimPoint.x - this.player.position.x);
     else this.player.rotation.y = -faceAngle;
     this.playerLight.intensity = this.dash.time > 0 ? 9 : 5;
     this.dash.time = Math.max(0, this.dash.time - delta);
@@ -346,6 +488,8 @@ export class GuardGame {
       if (config.ranged && distance < config.ranged * .7) desired.multiplyScalar(-.7);
       enemy.x += desired.x * config.speed * delta;
       enemy.z += desired.y * config.speed * delta;
+      enemy.vx = desired.x * config.speed;
+      enemy.vz = desired.y * config.speed;
       enemy.cooldown -= delta;
       if (config.ranged) {
         if (distance < config.ranged && enemy.cooldown <= 0) { this.spawnAcid(enemy); enemy.cooldown = config.attack; }
@@ -400,12 +544,15 @@ export class GuardGame {
       if (this.state === 'playing') {
         this.updateSpawn(delta);
         this.updateEnemies(delta);
-        const active = this.enemies.length + (this.boss ? 1 : 0);
-        if (this.levelIndex === LEVELS.length - 1 && this.roundIndex === 0 && active === 0 && this.spawnQueue.length === 0) {
+        let active = this.enemies.length + (this.boss ? 1 : 0);
+        if (this.state === 'playing' && this.levelIndex === LEVELS.length - 1 && this.roundIndex === 0 && active === 0 && this.spawnQueue.length === 0 && !this.boss) {
           this.spawnBoss();
           this.remaining++;
+          active = 1;
+          this.state = 'clearing';
+          this.roundDelay = 1.8;
         }
-        if (active === 0 && this.spawnQueue.length === 0) {
+        if (this.state === 'playing' && active === 0 && this.spawnQueue.length === 0) {
           if (this.roundIndex < LEVELS[this.levelIndex].rounds.length - 1) {
             this.state = 'clearing';
             this.roundDelay = 1.8;
@@ -414,13 +561,16 @@ export class GuardGame {
       }
       if (this.state === 'clearing') {
         this.updateEnemies(delta);
-        this.roundDelay -= delta;
-        if (this.roundDelay <= 0) { this.roundIndex++; this.beginRound(); }
+        if (this.state === 'clearing') {
+          this.roundDelay -= delta;
+          if (this.roundDelay <= 0) { this.roundIndex++; this.beginRound(); }
+        }
       }
       this.updateBullets(delta);
       this.updateAcid(delta);
     }
     this.updateEffects(delta);
+    if (!this.nearestThreat()) this.aimMarker.visible = false;
     this.hudTimer -= delta;
     if (this.hudTimer <= 0) {
       this.hudTimer = .08;
