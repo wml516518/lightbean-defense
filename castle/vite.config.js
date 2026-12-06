@@ -12,7 +12,10 @@ export default defineConfig({
     outDir: relativeOutDir,
     emptyOutDir: true,
     rollupOptions: {
-      input: fileURLToPath(new URL('./index.html', configUrl)),
+      input: {
+        castle: fileURLToPath(new URL('./index.html', configUrl)),
+        tidePrototype: fileURLToPath(new URL('./tide-prototype/index.html', configUrl)),
+      },
     },
   },
   server: { host: '0.0.0.0', port: 5177 },

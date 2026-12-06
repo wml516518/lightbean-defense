@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101c25" />
+    <title>守望海角 · 潮汐换防原型</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23101c25'/%3E%3Cpath d='M16 4 28 16 16 28 4 16Z' fill='%23f3c27d'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23101c25'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./preview.js"></script>
+  </head>
+  <body>
+    <main class="station">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow"><span class="seal">✦</span> 海角守备档案 <span class="divider">/</span> PLAYTEST 01</p>
+          <h1>守望海角</h1>
+          <p class="subtitle">潮汐换防原型 <span class="divider">/</span> CAPE WATCH</p>
+        </div>
+        <a class="back" href="../">← 返回正式版</a>
+      </header>
+
+      <div class="command">
+        <section class="battle" aria-label="战况">
+          <div class="instruments">
+            <div class="instrument hull">
+              <span class="caption">城门耐久</span>
+              <output id="gate" aria-live="off">100<span>%</span></output>
+              <div class="meter" aria-hidden="true"><span id="gate-meter"></span></div>
+            </div>
+            <div class="instrument">
+              <span class="caption">离守备结束</span>
+              <output id="clock" aria-live="off">02:00</output>
+            </div>
+            <button id="pause" class="quiet" type="button" disabled>暂停</button>
+          </div>
+
+          <div class="chart" id="chart">
+            <svg class="map" id="map" viewBox="0 0 720 430" role="img" aria-labelledby="map-title">
+              <title id="map-title">从暗礁、水道、石堤抵达城门的三条潮汐路线</title>
+              <defs>
+                <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#809eac" opacity=".12"/></pattern>
+                <radialGradient id="water" cx="79%" cy="36%" r="85%"><stop stop-color="#203e4d"/><stop offset="1" stop-color="#10232f"/></radialGradient>
+                <linearGradient id="land" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#465250"/><stop offset="1" stop-color="#26393c"/></linearGradient>
+                <symbol id="signal-mark" viewBox="-20 -20 40 40"><circle class="halo" r="17"/><path class="diamond" d="M0-9 9 0 0 9-9 0Z"/><circle class="center" r="2.2"/></symbol>
+              </defs>
+              <rect width="720" height="430" fill="url(#water)"/>
+              <rect width="720" height="430" fill="url(#grid)"/>
+              <g class="contours" fill="none">
+                <path d="M-18 183 Q33 117 119 94 T225 3 M-24 157Q27 101 103 83T193-1 M-20 133Q18 91 81 75T166-8 M-14 114Q22 76 67 64T131-14"/>
+                <path d="M-17 371C89 341 121 399 231 396S328 383 408 428 M-21 391C78 362 123 418 234 416S324 407 367 437 M-20 411C75 385 119 439 214 435"/>
+                <path d="M466 0 464 38 427 62 422 102 467 138 450 171 504 210 482 251 448 271 480 308 473 362 521 402 538 430"/>
+                <path d="M486 0 480 46 443 71 440 97 487 135 470 168 523 207 499 260 467 276 501 308 496 357 539 391 559 430"/>
+              </g>
+              <path class="shore" fill="url(#land)" d="M506-2 501 48 470 71 459 94 509 135 488 167 545 205 519 266 490 279 521 309 517 354 560 386 578 430H722V-2Z"/>
+              <path class="ridge" d="M594 0 570 43 587 75 550 95 572 125 546 163 568 186 M596 243 570 279 583 309 610 323 594 357 630 395 639 430 M634 0 616 71 644 107 599 150 M648 259 623 303 655 333 634 369 670 409 669 430"/>
+              <path class="islets" d="M179 78 201 60 231 68 242 86 221 91 190 88Z M102 139 126 123 146 132 151 150 124 156Z M266 349 290 328 327 335 343 357 325 369 284 371Z M385 79 405 63 420 74 417 88 395 91Z"/>
+              <g class="route" data-map-route="reef">
+                <path data-path d="M88 110 C176 113 243 110 316 133 S470 129 517 170 Q562 200 595 212"/>
+                <use href="#signal-mark" x="301" y="110" width="40" height="40"/>
+                <text x="66" y="86">01 · 暗礁</text>
+              </g>
+              <g class="route" data-map-route="channel">
+                <path data-path d="M88 219 C193 213 233 244 328 229 S475 193 595 212"/>
+                <use href="#signal-mark" x="317" y="209" width="40" height="40"/>
+                <text x="66" y="194">02 · 水道</text>
+              </g>
+              <g class="route" data-map-route="causeway">
+                <path data-path d="M88 324 C165 319 228 298 316 306 S466 276 523 250 Q559 229 595 212"/>
+                <use href="#signal-mark" x="301" y="286" width="40" height="40"/>
+                <text x="66" y="299">03 · 石堤</text>
+              </g>
+              <g id="contacts"></g>
+              <g class="fort" transform="translate(595 212)">
+                <circle r="32" class="fort-pulse"/>
+                <path d="M-17 14V-13h6v5h6v-5h10v5h6v-5h6v27zm12 0V6a5 5 0 0 1 10 0v8"/>
+                <text y="61" text-anchor="middle">海角城门</text>
+              </g>
+              <g class="compass" transform="translate(656 63)"><circle r="22"/><path d="M0-17 5 0 0 17-5 0Z"/><text y="-30" text-anchor="middle">N</text></g>
+              <text class="map-label" x="31" y="402">CAPE WATCH / 东海岸测绘图</text>
+            </svg>
+
+            <div class="brief" id="brief">
+              <div class="brief-copy">
+                <p class="eyebrow" id="brief-kicker">第一夜 / 守备简报</p>
+                <h2 id="brief-title">守住最后一道门</h2>
+                <p id="brief-note">三条来路，两盏灯。新潮优先走没亮灯的路；怪潮抵门时，亮着的灯能拦截它。撑过两分钟就能守住海角。</p>
+                <button id="deploy" class="primary" type="button">开始守备 <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tide-line">
+            <div class="waves" aria-label="潮汐进度">
+              <div class="wave" data-wave="0" aria-current="step"><span>Ⅰ</span> 夜潮</div>
+              <div class="wave" data-wave="1"><span>Ⅱ</span> 回涌</div>
+              <div class="wave" data-wave="2"><span>Ⅲ</span> 风暴潮</div>
+            </div>
+            <p id="wave-note">夜潮主攻暗礁、水道。</p>
+          </div>
+        </section>
+
+        <aside class="signals" aria-labelledby="signals-title">
+          <header class="signals-head">
+            <p class="eyebrow">SIGNAL STATION / 信标控制台</p>
+            <h2 id="signals-title">灯火调度</h2>
+            <p>亮灯可减慢在途潮；怪潮抵门时灯还亮着，就能拦截。</p>
+          </header>
+          <div class="capacity"><span>亮灯席位</span><span id="slots">0 / 2</span></div>
+          <div class="lane-list" id="lanes"></div>
+          <template id="lane-template">
+            <button class="lane" type="button" disabled>
+              <span class="lane-row"><kbd></kbd><strong></strong><span class="lane-state"></span></span>
+              <span class="lane-detail"></span>
+              <span class="lane-meter" aria-hidden="true"></span>
+            </button>
+          </template>
+          <div class="forecast"><span class="eyebrow">下一股潮 · 预计入口</span><strong id="forecast">待开始</strong></div>
+          <div class="intercepts"><span>已拦截</span><strong id="intercepted">0</strong></div>
+        </aside>
+      </div>
+
+      <footer>
+        <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 点亮或熄灭对应信标，也可点按。亮灯 24 秒，熄灭后冷却 6 秒。</p>
+        <p>本页只测试换防；移动和射击仍在正式版。</p>
+      </footer>
+      <p id="announcer" class="sr-only" role="status"></p>
+    </main>
+  </body>
+</html>

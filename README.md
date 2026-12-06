@@ -15,6 +15,8 @@ npm run dev
 
 打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，游戏是 `http://localhost:5174/game.html`。守望海角使用独立端口，先执行 `npm run dev --prefix castle`，再打开 `http://localhost:5177/castle/`。
 
+守望海角的潮汐换防原型另开在 `/castle/tide-prototype/`（[线上试玩](https://game.ailoong.net.cn/castle/tide-prototype/)）。用 `1`、`2`、`3` 或点按信标换防，最多同时点亮两盏，守住城门两分钟。它只验证换防玩法，不替换 `/castle/` 的移动射击正式版。
+
 ```bash
 npm test
 npm run build
