@@ -81,6 +81,8 @@ progress::-moz-progress-bar { background: var(--progress, var(--amber)); }
 .mission .eyebrow { margin: 0 0 3px; letter-spacing: 0.08em; font-size: 10px; }
 .mission strong { font-size: 16px; }
 .mission p:not(.eyebrow) { color: var(--muted); font-size: 12px; line-height: 1.4; margin: 4px 0 0; }
+.mission #supply-note { color: #9be5ed; }
+#score { color: var(--amber); }
 .mission progress { margin-top: 8px; }
 #boss { --progress: #fc987d; }
 .hud-right { right: max(15px, env(safe-area-inset-right)); display: grid; justify-items: end; gap: 8px; }
@@ -89,6 +91,7 @@ progress::-moz-progress-bar { background: var(--progress, var(--amber)); }
 #radar::before, #radar::after { content: ''; position: absolute; inset: 50% 11%; border-top: 1px solid #a3c6bb33; }
 #radar::after { transform: rotate(90deg); }
 #radar i { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); background: var(--signal); z-index: 1; border-radius: 50%; }
+#radar #radar-enemies i { width: 4px; height: 4px; background: #ff8876; z-index: 0; }
 #radar #radar-goal { background: var(--amber); border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); }
 .waypoint { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; gap: 3px; color: var(--amber); white-space: nowrap; }
 .waypoint span { width: 11px; height: 11px; background: var(--amber); clip-path: polygon(0 0, 100% 0, 50% 100%); }
@@ -112,10 +115,30 @@ progress::-moz-progress-bar { background: var(--progress, var(--amber)); }
   .field-note { display: none; }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 680px) and (orientation: portrait) {
   #cover { background-position: 60% center; }
   .mission { left: max(15px, env(safe-area-inset-left)); top: calc(max(15px, env(safe-area-inset-top)) + 80px); width: min(240px, calc(100% - 110px)); transform: none; }
   #radar { width: 68px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .telemetry, .mission, .hud-right { top: max(7px, env(safe-area-inset-top)); }
+  .telemetry { width: min(28vw, 190px); }
+  .telemetry, .mission { padding: 6px 9px; }
+  .mission { width: min(50vw, 310px); }
+  .mission strong { font-size: 14px; }
+  #radar { width: 60px; }
+  .joystick { width: 96px; height: 96px; bottom: max(14px, env(safe-area-inset-bottom)); }
+  .front-copy { padding-block: 8px; }
+  .front h1 { font-size: clamp(54px, 11vh, 78px); }
+  .front h1 span { margin: 6px 0 10px; }
+  .front .lead { margin: 7px 0 11px; line-height: 1.55; }
+  .nav { padding-bottom: 7px; }
+  .front-footer { padding-top: 7px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #cover { background-position: 58% 39%; }
 }
 
 @media (max-width: 410px) {

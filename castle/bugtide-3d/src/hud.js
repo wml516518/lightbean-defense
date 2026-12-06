@@ -15,7 +15,7 @@ export function createHud({ start, resume, menu }) {
   const fields = Object.fromEntries([
     'front', 'menu-screen', 'cover', 'prologue', 'story-count', 'story-title', 'story-text', 'story-next', 'story-back',
     'story-skip', 'campaign-start', 'endless-start', 'hud', 'health', 'health-number', 'experience', 'level', 'timer', 'kills',
-    'mission-tag', 'mission-title', 'mission-text', 'repair', 'boss', 'radar-player', 'radar-goal', 'waypoint', 'waypoint-arrow',
+    'mission-tag', 'mission-title', 'mission-text', 'repair', 'boss', 'score', 'event-note', 'supply-note', 'radar-player', 'radar-goal', 'radar-enemies', 'waypoint', 'waypoint-arrow',
     'waypoint-label', 'pause', 'overlay', 'panel-tag', 'panel-title', 'panel-text', 'panel-actions', 'panel-primary',
     'panel-menu', 'upgrade-options', 'webgl-error',
   ].map(id => [id, byId(id)]));
@@ -25,6 +25,7 @@ export function createHud({ start, resume, menu }) {
   const visible = (id, show) => { fields[id].hidden = !show; };
   let storyIndex = 0;
   let panel = '';
+  const radarEnemies = new Map();
 
   function episode(index) {
     storyIndex = index;
@@ -59,11 +60,19 @@ export function createHud({ start, resume, menu }) {
     fields['webgl-error'].querySelector('a').focus();
   }
 
-  function radarDot(id, position) {
+  function radarDot(dot, position) {
     const horizontal = (position.x - WORLD_BOUNDS.minX) / (WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX);
     const vertical = (position.z - WORLD_BOUNDS.minZ) / (WORLD_BOUNDS.maxZ - WORLD_BOUNDS.minZ);
-    fields[id].style.left = `${(16 + horizontal * 68).toFixed(1)}%`;
-    fields[id].style.top = `${(16 + vertical * 68).toFixed(1)}%`;
+    dot.style.left = `${(16 + horizontal * 68).toFixed(1)}%`;
+    dot.style.top = `${(16 + vertical * 68).toFixed(1)}%`;
+  }
+
+  function supplyTarget(state) {
+    if (!state.carryingSalt) return state.saltCharges[0];
+    return RELAYS.reduce((nearest, relay) => {
+      const distance = point => Math.hypot(point.x - state.player.x, point.z - state.player.z);
+      return distance(relay) < distance(nearest) ? relay : nearest;
+    });
   }
 
   function update(state) {
@@ -75,10 +84,19 @@ export function createHud({ start, resume, menu }) {
     text('timer', time(state.elapsed));
     text('kills', String(state.kills));
 
+    const endless = state.mode === 'endless';
     const relay = state.mode === 'campaign' && state.mission.phase === 'repair' ? RELAYS[state.mission.repaired] : null;
     const boss = state.enemies.find(enemy => enemy.kind === 'boss');
+    const supply = endless ? supplyTarget(state) : null;
     visible('repair', Boolean(relay));
     visible('boss', Boolean(boss));
+    visible('score', endless);
+    visible('event-note', endless && Boolean(state.event));
+    visible('supply-note', endless && Boolean(supply || state.boostTimer > 0));
+    if (boss) {
+      fields.boss.max = boss.maxHealth;
+      fields.boss.value = Math.max(0, boss.health);
+    }
     if (relay) {
       text('mission-tag', `当前目标 · 已修复 ${state.mission.repaired} / ${RELAYS.length}`);
       text('mission-title', relay.name);
@@ -89,24 +107,46 @@ export function createHud({ start, resume, menu }) {
       text('mission-tag', '最终目标 · 3 / 3 中继站在线');
       text('mission-title', '击退虫王');
       text('mission-text', '保持移动，靠近时会自动射击。');
-      if (boss) {
-        fields.boss.max = boss.maxHealth;
-        fields.boss.value = Math.max(0, boss.health);
-      }
     } else {
       text('mission-tag', '无尽生存');
-      text('mission-title', '撑得越久，虫群越强');
-      text('mission-text', '移动拉开距离，击退虫群获得强化。');
+      text('score', `积分 ${state.score}`);
+      text('mission-title', state.event?.title ?? '守住海角');
+      visible('mission-text', !state.event);
+      text('mission-text', '移动并击退虫群，升级时选择强化。');
+      if (state.event) text('event-note', `${Math.ceil(state.event.remaining)} 秒 · ${state.event.text}`);
+      const instruction = state.carryingSalt ? '把盐晶送入任意中继站光圈' : supply ? '拾取蓝色盐晶' : '';
+      const boost = state.boostTimer > 0 ? `增伤 50% · ${Math.ceil(state.boostTimer)} 秒` : '';
+      text('supply-note', [instruction, boost].filter(Boolean).join('　'));
     }
-    radarDot('radar-player', state.player);
-    visible('radar-goal', Boolean(relay || boss));
-    if (relay || boss) radarDot('radar-goal', relay || boss);
+    if (!endless) visible('mission-text', true);
+    radarDot(fields['radar-player'], state.player);
+    const goal = relay || supply || boss;
+    visible('radar-goal', Boolean(goal));
+    if (goal) radarDot(fields['radar-goal'], goal);
+    const enemies = new Set();
+    if (endless) {
+      for (const enemy of state.enemies) {
+        enemies.add(enemy.id);
+        if (!radarEnemies.has(enemy.id)) {
+          const dot = document.createElement('i');
+          fields['radar-enemies'].append(dot);
+          radarEnemies.set(enemy.id, dot);
+        }
+        radarDot(radarEnemies.get(enemy.id), enemy);
+      }
+    }
+    for (const [id, dot] of radarEnemies) {
+      if (enemies.has(id)) continue;
+      dot.remove();
+      radarEnemies.delete(id);
+    }
   }
 
   function markTarget(state, view) {
     const relay = state.mode === 'campaign' && state.mission.phase === 'repair' ? RELAYS[state.mission.repaired] : null;
     const boss = state.enemies.find(enemy => enemy.kind === 'boss');
-    const target = relay || boss;
+    const supply = state.mode === 'endless' ? supplyTarget(state) : null;
+    const target = relay || boss || supply;
     visible('waypoint', Boolean(target));
     if (!target) return;
     const { x, y } = view.project(target.x, relay ? 2.65 : 2.1, target.z);
@@ -118,7 +158,7 @@ export function createHud({ start, resume, menu }) {
     fields.waypoint.style.left = `${screenX * 100}%`;
     fields.waypoint.style.top = `${screenY * 100}%`;
     fields['waypoint-arrow'].style.transform = `rotate(${rotation}rad)`;
-    text('waypoint-label', relay ? `${pad(state.mission.repaired + 1)} · ${relay.name}` : '虫王');
+    text('waypoint-label', relay ? `${pad(state.mission.repaired + 1)} · ${relay.name}` : boss ? '虫王' : supply.name ?? '盐晶');
   }
 
   function showPanel(kind, state) {
@@ -148,10 +188,14 @@ export function createHud({ start, resume, menu }) {
       options[0].focus();
       return;
     }
+    const report = state.report;
+    const defeatText = report
+      ? `存活 ${time(report.time)} · 击退 ${report.kills} 只 · 等级 ${report.level} · ${report.score} 分。历史最高 ${report.bestScore} 分，最长存活 ${time(report.bestTime)}。`
+      : `坚持了 ${time(state.elapsed)}，击退 ${state.kills} 只虫。保持移动，射击由守望者自动完成。`;
     const content = {
       paused: ['战斗暂停', '信号待命', '虫群和修复进度已暂停。', '继续战斗'],
       victory: ['任务完成', '灯塔重新亮起。', '三座中继站已恢复，虫王被击退。外海的撤离船终于看见了航标。', '再次部署'],
-      defeat: ['作战结束', '信号中断。', `坚持了 ${time(state.elapsed)}，击退 ${state.kills} 只虫。保持移动，射击由守望者自动完成。`, '再试一次'],
+      defeat: ['作战结束', '信号中断。', defeatText, '再试一次'],
     }[kind];
     for (const [index, id] of ['panel-tag', 'panel-title', 'panel-text', 'panel-primary'].entries()) text(id, content[index]);
     fields['panel-primary'].focus();

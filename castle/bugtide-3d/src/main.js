@@ -87,6 +87,12 @@ function start(mode = state?.mode ?? 'campaign') {
   cancelAnimationFrame(frame);
   clearInput();
   state = createBattleState({ mode });
+  if (mode === 'endless') {
+    state.storage = {
+      getItem: key => window.localStorage.getItem(key),
+      setItem: (key, value) => window.localStorage.setItem(key, value),
+    };
+  }
   try {
     if (view) view.reset(state);
     else view = createThreeDView(canvas, state);
@@ -134,6 +140,7 @@ function menu() {
 byId('pause').addEventListener('click', pause);
 window.addEventListener('resize', resize);
 window.addEventListener('blur', clearInput);
+joystick.addEventListener('contextmenu', event => event.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 canvas.addEventListener('webglcontextlost', event => {
   event.preventDefault();

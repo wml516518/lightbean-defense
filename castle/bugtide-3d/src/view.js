@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { RELAYS, RELAY_RADIUS } from './rules.js';
-import { createBossModel, createBugModel, createBulletModel, createEffectModel, createHeroModel } from './models.js';
+import { crystalInCover, RELAYS, RELAY_RADIUS, WORLD_BOUNDS } from './rules.js';
+import { createBossModel, createBugModel, createBulletModel, createEffectModel, createHeroModel, createSaltChargeModel } from './models.js';
 import { createIsland } from './island.js';
 
 function webGLRenderer(canvas) {
@@ -28,13 +28,13 @@ function disposeObject(root) {
 export function createThreeDView(canvas, initialState, renderer = webGLRenderer(canvas)) {
   let state = initialState;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x315b6a);
-  scene.fog = new THREE.Fog(0x315b6a, 35, 111);
+  scene.background = new THREE.Color(0x3d6d7d);
+  scene.fog = new THREE.Fog(0x3d6d7d, 44, 126);
   const camera = new THREE.PerspectiveCamera(49, 1, 0.1, 175);
   const focus = new THREE.Vector3();
   const projected = new THREE.Vector3();
 
-  const sun = new THREE.DirectionalLight(0xffdabc, 2.65);
+  const sun = new THREE.DirectionalLight(0xfde8cb, 3.15);
   sun.position.set(-23, 28, -11);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1536, 1536);
@@ -42,8 +42,8 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.041;
   sun.shadow.bias = -0.0002;
-  scene.add(sun, new THREE.HemisphereLight(0xaee0fc, 0x58605b, 1.48));
-  const rim = new THREE.DirectionalLight(0x87cbf0, 0.58);
+  scene.add(sun, new THREE.HemisphereLight(0xb5dff1, 0x637368, 1.82));
+  const rim = new THREE.DirectionalLight(0x8dd0f2, 0.72);
   rim.position.set(16, 9, 15);
   scene.add(rim);
 
@@ -68,7 +68,7 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
     return { station, ring, lamp };
   });
 
-  const actors = { player: { model: createHeroModel() }, enemies: new Map(), bullets: new Map(), effects: new Map() };
+  const actors = { player: { model: createHeroModel() }, enemies: new Map(), bullets: new Map(), effects: new Map(), charges: new Map() };
   const locator = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.71, 36), new THREE.MeshBasicMaterial({ color: 0xf9dc9a, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
   locator.rotation.x = -Math.PI / 2;
   scene.add(actors.player.model, locator);
@@ -99,7 +99,7 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
     hero.rotation.y = state.player.heading;
     hero.scale.setScalar(0.58);
     locator.position.set(state.player.x, 0.04, state.player.z);
-    locator.material.color.setHex(state.player.invulnerableFor > 0 ? 0xff8a75 : 0xffe4ae);
+    locator.material.color.setHex(state.player.invulnerableFor > 0 ? 0xff8a75 : state.carryingSalt || state.boostTimer > 0 ? 0x8eeeff : 0xffe4ae);
     for (const [index, leg] of hero.userData.legs.entries()) {
       leg.rotation.x = state.player.moving ? Math.sin(state.elapsed * 17 + index * Math.PI) * 0.54 : 0;
     }
@@ -107,8 +107,9 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
 
     updateActors(actors.enemies, state.enemies, enemy => enemy.kind === 'boss' ? createBossModel(enemy.color) : createBugModel(enemy.color, enemy.kind), (model, enemy) => {
       const stride = state.elapsed * 14 + enemy.id;
-      model.position.set(enemy.x, 0.045 + Math.sin(stride * 2) * 0.022, enemy.z);
-      model.rotation.y = Math.atan2(state.player.x - enemy.x, state.player.z - enemy.z);
+      model.position.set(enemy.x, enemy.buried > 0 ? -0.62 : 0.045 + Math.sin(stride * 2) * 0.022, enemy.z);
+      model.rotation.y = enemy.sweepTimer > 0 ? enemy.sweepDirection * Math.PI / 2 : Math.atan2(state.player.x - enemy.x, state.player.z - enemy.z);
+      if (model.userData.shield) model.userData.shield.visible = crystalInCover(enemy);
       model.userData.shell.emissiveIntensity = enemy.hitFlash > 0 ? 1.35 : 0.05;
       for (const [index, leg] of model.userData.legs.entries()) leg.rotation.y = Math.sin(stride + index * 2) * 0.32;
     });
@@ -122,41 +123,69 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
     });
     updateActors(actors.effects, state.effects, createEffectModel, (model, effect) => {
       const life = effect.life / effect.maxLife;
+      if (effect.warning || effect.impact || effect.arrival) {
+        model.position.set(effect.x, 0.07, effect.z);
+        model.scale.setScalar(effect.radius * (effect.arrival ? 1.8 - life * 0.8 : 1));
+        model.material.opacity = effect.warning ? 0.68 + Math.sin(state.elapsed * 22) * 0.23 : life * 0.85;
+        return;
+      }
       model.position.set(effect.x, 0.34, effect.z);
       model.scale.setScalar(effect.radius * (1 + (1 - life) * 2));
       model.material.opacity = life * 0.4;
+    });
+    updateActors(actors.charges, state.saltCharges, createSaltChargeModel, (model, charge) => {
+      model.position.set(charge.x, 0, charge.z);
+      model.userData.crystal.rotation.y = state.elapsed * 1.7;
+      model.userData.crystal.position.y = 0.75 + Math.sin(state.elapsed * 3) * 0.16;
     });
 
     for (const [index, { station, ring, lamp }] of stations.entries()) {
       const active = state.mode === 'campaign' && state.mission.phase === 'repair' && state.mission.repaired === index;
       const repaired = state.mode === 'campaign' && index < state.mission.repaired;
-      station.visible = state.mode === 'campaign';
-      ring.visible = active;
+      const delivery = state.mode === 'endless' && state.carryingSalt;
+      station.visible = true;
+      ring.visible = active || delivery;
+      ring.material.color.setHex(delivery ? 0x8eeeff : 0xffc17e);
       ring.material.opacity = 0.62 + Math.sin(state.elapsed * 3) * 0.12;
-      lamp.material.color.setHex(repaired ? 0x83ead2 : active ? 0xffcb87 : 0x8c9b9d);
+      lamp.material.color.setHex(delivery ? 0x8eeeff : repaired ? 0x83ead2 : active ? 0xffcb87 : 0x8c9b9d);
       lamp.rotation.y = state.elapsed;
     }
   }
 
   function updateCamera(blend) {
-    const portrait = camera.aspect < 0.95;
-    const follow = portrait ? 0.96 : 0.77;
-    focus.x += (state.player.x * follow - focus.x) * blend;
-    focus.z += (state.player.z * 0.83 - 4.5 - focus.z) * blend;
-    camera.position.set(focus.x, portrait ? 20 : 19, focus.z + (portrait ? 21 : 19.7));
+    const midpointX = (WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) / 2;
+    const midpointZ = (WORLD_BOUNDS.minZ + WORLD_BOUNDS.maxZ) / 2;
+    if (camera.aspect < 1) {
+      focus.x += (state.player.x - focus.x) * blend * 0.96;
+      focus.z += (state.player.z - 0.5 - focus.z) * blend * 0.96;
+      camera.position.set(focus.x, 31, focus.z + 41);
+    } else {
+      focus.set(midpointX, 0.1, midpointZ - 0.5);
+      const back = 44.5;
+      const rise = 31.3;
+      const baseDistance = Math.hypot(back, rise);
+      const frontDepth = baseDistance - (WORLD_BOUNDS.maxZ - focus.z) * back / baseDistance + focus.y * rise / baseDistance;
+      const halfWidth = (WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX) / 2;
+      const requiredDepth = halfWidth / (0.85 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+      const scale = 1 + Math.max(0, requiredDepth - frontDepth) / baseDistance;
+      camera.position.set(focus.x, focus.y + rise * scale, focus.z + back * scale);
+    }
     camera.lookAt(focus.x, 0.1, focus.z);
     camera.updateMatrixWorld();
   }
 
   function render(delta, elapsed = state.elapsed) {
-    updateCamera(1 - Math.exp(-Math.max(0, delta) * 5));
+    const blend = 1 - Math.exp(-Math.max(0, delta) * 5);
+    if (camera.aspect < 1) updateCamera(blend);
+    scene.fog.near += ((state.event?.name === 'fog' ? 39 : 44) - scene.fog.near) * blend;
+    scene.fog.far += ((state.event?.name === 'fog' ? 105 : 126) - scene.fog.far) * blend;
     terrain.animate(elapsed, state.status === 'victory');
     renderer.render(scene, camera);
   }
 
   function resize(width, height) {
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
+    camera.aspect = Math.max(1, width) / Math.max(1, height);
     camera.updateProjectionMatrix();
     updateCamera(1);
   }
@@ -167,8 +196,10 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   }
 
   function reset(nextState) {
-    for (const collection of [actors.enemies, actors.bullets, actors.effects]) updateActors(collection, []);
+    for (const collection of [actors.enemies, actors.bullets, actors.effects, actors.charges]) updateActors(collection, []);
     state = nextState;
+    scene.fog.near = 44;
+    scene.fog.far = 126;
     updateCamera(1);
     sync();
   }

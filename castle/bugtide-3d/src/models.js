@@ -20,20 +20,24 @@ export function createHeroModel() {
   const group = new THREE.Group();
   group.scale.setScalar(2.45);
   root.add(group);
-  const navy = material(0x273846);
-  const uniform = material(0x407977, { roughness: 0.8 });
-  const jacket = material(0xf0a24f, { roughness: 0.68 });
-  const visor = material(0x114b60, { metalness: 0.36, roughness: 0.26, emissive: 0x2b9aaf, emissiveIntensity: 0.65 });
+  const navy = material(0x243640, { roughness: 0.8 });
+  const uniform = material(0x1f6a68, { roughness: 0.84 });
+  const jacket = material(0xe2b76d, { roughness: 0.7 });
+  const beacon = material(0xffb862, { roughness: 0.42, emissive: 0xff9423, emissiveIntensity: 1.35 });
+  const visor = material(0x134e5f, { metalness: 0.42, roughness: 0.24, emissive: 0x48c5bb, emissiveIntensity: 0.8 });
   addMesh(group, new THREE.CapsuleGeometry(0.205, 0.20, 5, 10), uniform, [0, 0.53, 0]);
-  addMesh(group, new THREE.BoxGeometry(0.33, 0.29, 0.15), jacket, [0, 0.58, 0.15]);
-  addMesh(group, new THREE.BoxGeometry(0.27, 0.34, 0.16), navy, [0, 0.58, -0.22]);
-  addMesh(group, new THREE.BoxGeometry(0.20, 0.055, 0.02), visor, [0, 0.65, -0.31]);
-  addMesh(group, new THREE.SphereGeometry(0.194, 12, 8), jacket, [0, 0.88, 0.01], [1, 0.96, 1.12]);
+  addMesh(group, new THREE.BoxGeometry(0.34, 0.3, 0.16), jacket, [0, 0.58, 0.16]);
+  addMesh(group, new THREE.BoxGeometry(0.17, 0.2, 0.16), navy, [0, 0.75, 0.3]);
+  addMesh(group, new THREE.SphereGeometry(0.06, 10, 7), beacon, [0, 0.83, 0.35]);
+  addMesh(group, new THREE.BoxGeometry(0.04, 0.035, 0.24), beacon, [0, 0.7, 0.24]);
+  addMesh(group, new THREE.BoxGeometry(0.30, 0.35, 0.17), navy, [0, 0.58, -0.22]);
+  addMesh(group, new THREE.BoxGeometry(0.23, 0.14, 0.04), beacon, [0, 0.63, -0.32]);
+  addMesh(group, new THREE.SphereGeometry(0.194, 12, 8), uniform, [0, 0.88, 0.01], [1, 0.96, 1.12]);
   addMesh(group, new THREE.SphereGeometry(0.159, 12, 6), visor, [0, 0.88, 0.148], [1, 0.55, 0.54]);
   const legs = [];
   for (const side of [-1, 1]) {
     addMesh(group, new THREE.CapsuleGeometry(0.069, 0.18, 4, 8), uniform, [side * 0.24, 0.62, 0.1], [1, 1, 1], [-0.85, 0, 0]);
-    addMesh(group, new THREE.SphereGeometry(0.091, 10, 7), jacket, [side * 0.225, 0.69, 0]);
+    addMesh(group, new THREE.SphereGeometry(0.088, 10, 7), beacon, [side * 0.225, 0.69, 0]);
     const leg = new THREE.Group();
     leg.position.set(side * 0.105, 0.37, 0);
     addMesh(leg, new THREE.CapsuleGeometry(0.076, 0.19, 4, 8), uniform, [0, -0.14, 0]);
@@ -43,8 +47,8 @@ export function createHeroModel() {
   }
   const weapon = new THREE.Group();
   addMesh(weapon, new THREE.BoxGeometry(0.105, 0.115, 0.43), navy, [0, 0, 0.16]);
-  addMesh(weapon, new THREE.CylinderGeometry(0.043, 0.043, 0.22, 8), jacket, [0, 0, 0.42], [1, 1, 1], [Math.PI / 2, 0, 0]);
-  addMesh(weapon, new THREE.SphereGeometry(0.042, 8, 6), visor, [0, 0, 0.54]);
+  addMesh(weapon, new THREE.CylinderGeometry(0.04, 0.04, 0.22, 8), jacket, [0, 0, 0.42], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  addMesh(weapon, new THREE.SphereGeometry(0.048, 8, 6), beacon, [0, 0, 0.55]);
   weapon.position.set(0.22, 0.55, 0.12);
   group.add(weapon);
   root.userData = { weapon, legs };
@@ -54,16 +58,17 @@ export function createHeroModel() {
 export function createBugModel(color, kind) {
   const group = new THREE.Group();
   const shell = material(color, { metalness: 0.24, roughness: 0.40, flatShading: true, emissive: color, emissiveIntensity: 0.05 });
-  const dark = material(0x262332);
-  const eyes = material(0xffbb5a, { emissive: 0xd4651e, emissiveIntensity: 1.8 });
+  const dark = material(0x1e222c, { roughness: 0.68 });
+  const edge = material(0xc9885a, { roughness: 0.42, metalness: 0.42 });
+  const eyes = material(0xffc96d, { emissive: 0xff8a25, emissiveIntensity: 2.2 });
   const legs = [];
   const body = addMesh(group, new THREE.SphereGeometry(0.4, 12, 8), shell, [0, 0.38, -0.1], [1, 0.84, 1.35]);
   body.receiveShadow = false;
   addMesh(group, new THREE.SphereGeometry(0.235, 10, 7), dark, [0, 0.29, 0.35], [0.95, 0.8, 1]);
-  addMesh(group, new THREE.CapsuleGeometry(0.041, 0.46, 4, 7), dark, [0, 0.658, -0.12], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  addMesh(group, new THREE.CapsuleGeometry(0.041, 0.46, 4, 7), kind === 'armor' ? edge : dark, [0, 0.658, -0.12], [1, 1, 1], [Math.PI / 2, 0, 0]);
   for (const side of [-1, 1]) {
     addMesh(group, new THREE.SphereGeometry(0.083, 8, 6), eyes, [side * 0.146, 0.39, 0.49], [0.9, 0.72, 0.92]);
-    addMesh(group, new THREE.ConeGeometry(0.071, 0.27, 7), shell, [side * 0.12, 0.22, 0.64], [1, 1, 1], [Math.PI / 2, 0, -side * 0.24]);
+    addMesh(group, new THREE.ConeGeometry(0.073, 0.29, 7), kind === 'worker' ? edge : shell, [side * 0.12, 0.22, 0.66], [1, 1, 1], [Math.PI / 2, 0, -side * 0.24]);
     for (let leg = 0; leg < 3; leg += 1) {
       const joint = new THREE.Group();
       joint.position.set(side * 0.24, 0.28, -0.3 + leg * 0.24);
@@ -72,30 +77,73 @@ export function createBugModel(color, kind) {
       group.add(joint);
       legs.push(joint);
     }
-    if (kind === 'swift' || kind === 'swarm') {
-      addMesh(group, new THREE.SphereGeometry(0.29, 8, 6), material(0xc1f3e8, { transparent: true, opacity: 0.55 }), [side * 0.4, 0.54, -0.13], [0.56, 0.14, 1.4], [0, side * 0.8, 0.24]);
+    if (['swift', 'swarm', 'racer'].includes(kind)) {
+      addMesh(group, new THREE.SphereGeometry(0.29, 9, 6), material(0xdff7ea, { transparent: true, opacity: 0.55, roughness: 0.18, metalness: 0.08 }), [side * 0.42, 0.58, -0.16], [0.5, 0.11, 1.62], [0.12, side * 0.82, side * 0.29]);
+    }
+    if (kind === 'tunneler') {
+      addMesh(group, new THREE.ConeGeometry(0.15, 0.49, 5), edge, [side * 0.17, 0.29, 0.61], [1, 1, 1], [Math.PI / 2, 0, side * 0.22]);
+    }
+    if (kind === 'crystal') {
+      addMesh(group, new THREE.OctahedronGeometry(0.29), shell, [side * 0.23, 0.64, -0.13], [0.77, 1.55, 0.88], [0.18, 0, side * -0.38]);
+    }
+    if (kind === 'weaver') {
+      addMesh(group, new THREE.SphereGeometry(0.19, 8, 6), eyes, [side * 0.27, 0.45, -0.38], [0.75, 1.28, 1.25]);
     }
   }
   if (kind === 'armor' || kind === 'boss') {
+    const plate = kind === 'armor' ? material(0x43345d, { roughness: 0.54, metalness: 0.26 }) : shell;
     for (const side of [-1, 0, 1]) {
-      addMesh(group, new THREE.ConeGeometry(0.16, 0.51, 6), shell, [side * 0.25, 0.62, -0.33], [1, 1, 1], [-0.52, 0, -side * 0.36]);
+      addMesh(group, new THREE.ConeGeometry(0.18, kind === 'armor' ? 0.54 : 0.62, 6), plate, [side * 0.25, 0.65, -0.36], [1, 1, 1], [-0.55, 0, -side * 0.36]);
     }
   }
-  group.scale.setScalar(kind === 'swarm' ? 0.77 : kind === 'armor' ? 1.22 : 1);
-  group.userData = { shell, legs };
+  if (kind === 'swarm' || kind === 'mite') {
+    for (const side of [-1, 1]) {
+      addMesh(group, new THREE.SphereGeometry(0.075, 8, 6), material(0xffd37a, { emissive: 0xffa238, emissiveIntensity: 2.8 }), [side * 0.2, 0.49, 0.05], [1, 1.25, 1]);
+    }
+  }
+  if (kind === 'crystal') {
+    const shield = new THREE.Mesh(new THREE.IcosahedronGeometry(0.89, 1), new THREE.MeshBasicMaterial({ color: 0x9eeaff, transparent: true, opacity: 0.44, wireframe: true }));
+    shield.position.y = 0.3;
+    group.add(shield);
+    group.userData.shield = shield;
+  }
+  const scales = { swarm: 0.77, armor: 1.22, mite: 0.64, weaver: 1.25 };
+  if (kind === 'racer') group.scale.set(0.78, 0.83, 1.32);
+  else group.scale.setScalar(scales[kind] ?? 1);
+  Object.assign(group.userData, { shell, legs });
   return group;
 }
 
 export function createBossModel(color) {
   const group = createBugModel(color, 'boss');
-  group.scale.setScalar(2.48);
+  const horn = material(0x572d2d, { roughness: 0.6, metalness: 0.18 });
+  for (const [x, z, size, height] of [[-0.45, -0.28, 0.22, 0.85], [-0.2, -0.42, 0.25, 1.05], [0, -0.5, 0.27, 1.22], [0.2, -0.42, 0.25, 1.05], [0.45, -0.28, 0.22, 0.85]]) {
+    addMesh(group, new THREE.ConeGeometry(size, height, 6), horn, [x, 0.65, z], [1, 1, 1], [-0.38, 0, 0]);
+  }
+  for (const [x, z] of [[-0.31, -0.04], [0.31, -0.04], [0, -0.62]]) {
+    addMesh(group, new THREE.SphereGeometry(0.17, 10, 8), material(0xffb765, { emissive: 0xff9027, emissiveIntensity: 2.1 }), [x, 0.38, z], [1.25, 0.8, 1.25]);
+  }
+  group.scale.setScalar(2.58);
   return group;
 }
 
 export function createBulletModel() {
-  return new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.35, 3, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfaf3ad }));
+  return new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 3, 7).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe08d }));
 }
 
-export function createEffectModel() {
+export function createEffectModel(effect) {
+  if (effect.warning || effect.arrival || effect.impact) {
+    const color = effect.warning ? 0xff5545 : effect.impact ? 0xff9560 : 0xfac487;
+    const ring = new THREE.RingGeometry(effect.impact ? 0.26 : 0.89, 1, 40).rotateX(-Math.PI / 2);
+    return new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false }));
+  }
   return new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd5a1, transparent: true, opacity: 0.5 }));
+}
+
+export function createSaltChargeModel() {
+  const group = new THREE.Group();
+  const crystal = addMesh(group, new THREE.OctahedronGeometry(0.42), material(0x64bedf, { emissive: 0x38d8ff, emissiveIntensity: 1.6, flatShading: true }), [0, 0.75, 0], [0.7, 1.45, 0.7]);
+  addMesh(group, new THREE.RingGeometry(0.9, 1.02, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x9af1ff, side: THREE.DoubleSide }), [0, 0.045, 0]);
+  group.userData.crystal = crystal;
+  return group;
 }

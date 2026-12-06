@@ -46,18 +46,20 @@
       <div class="stat-head"><span>守望者 <span id="level">LV. 01</span></span><strong id="health-number">100 / 100</strong></div>
       <progress id="health" aria-label="生命" max="100" value="100"></progress>
       <progress id="experience" aria-label="强化经验" max="1" value="0"></progress>
-      <div class="stat-foot"><span id="timer">00:00</span><span>击退 <b id="kills">0</b></span></div>
+      <div class="stat-foot"><span id="timer">00:00</span><span id="score" hidden></span><span>击退 <b id="kills">0</b></span></div>
     </div>
     <div class="mission" id="mission-hud">
       <p class="eyebrow" id="mission-tag"></p>
       <strong id="mission-title"></strong>
       <p id="mission-text"></p>
+      <p id="event-note" hidden></p>
+      <p id="supply-note" hidden></p>
       <progress id="repair" aria-label="中继站修复进度" max="4" value="0" hidden></progress>
       <progress id="boss" aria-label="虫王生命" max="1" value="0" hidden></progress>
     </div>
     <div class="hud-right">
       <button type="button" id="pause" class="secondary" aria-label="暂停游戏">Ⅱ <span>暂停</span></button>
-      <div id="radar" aria-hidden="true"><i id="radar-player"></i><i id="radar-goal"></i></div>
+      <div id="radar" aria-hidden="true"><div id="radar-enemies"></div><i id="radar-player"></i><i id="radar-goal"></i></div>
     </div>
     <div id="waypoint" class="waypoint" aria-hidden="true" hidden><span id="waypoint-arrow"></span><b id="waypoint-label"></b></div>
     <div class="joystick" id="joystick" aria-label="触屏移动摇杆"><span></span></div>
