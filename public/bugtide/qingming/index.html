@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#9b855f" />
+    <title>清明上河 · 汴河可行走画卷</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%239b3c2f'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='38' fill='%23f3e4bf'%3E%E6%B1%B4%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="../assets/qingming-D0mUxOj9.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/phaser-BIx6GGDc.js">
+    <link rel="stylesheet" crossorigin href="../assets/qingming-CqBgs3S5.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-container" aria-label="清明上河汴河长卷可行走场景"></div>
+
+      <div class="silk-glow" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="title-block outdoor-only">
+        <span class="seal" aria-hidden="true">汴</span>
+        <div class="title-copy">
+          <h1>清明上河</h1>
+          <p>汴河 · 可行走画卷</p>
+        </div>
+      </header>
+
+      <div class="zone-tag outdoor-only">
+        <span>行至</span>
+        <strong id="zone-name" aria-live="polite">河埠头</strong>
+      </div>
+
+      <button
+        id="map-toggle"
+        class="map-toggle outdoor-only"
+        type="button"
+        aria-controls="map-overlay"
+        aria-expanded="false"
+      >
+        <span class="map-toggle-mark" aria-hidden="true">图</span>
+        <span>舆图</span>
+        <kbd>M</kbd>
+      </button>
+
+      <div class="controls-hint outdoor-only">
+        <span><b>WASD</b> / 方向键 行走</span>
+        <i></i>
+        <span><b>E</b> 互动</span>
+      </div>
+
+      <section
+        id="map-overlay"
+        class="map-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="map-title"
+        aria-hidden="true"
+      >
+        <div class="map-sheet">
+          <header class="map-heading">
+            <div>
+              <small id="map-region">汴河行迹 · 全图</small>
+              <h2 id="map-title">清明上河舆图</h2>
+            </div>
+            <div class="map-current">
+              <span>此刻</span>
+              <strong id="map-current-area">河埠头</strong>
+            </div>
+            <button id="map-close" type="button" aria-label="收起舆图">
+              <span>收卷</span>
+              <kbd>M</kbd>
+            </button>
+          </header>
+
+          <div class="map-frame">
+            <img id="map-image" src="assets/qingming-scroll.jpg" alt="清明上河全图" />
+            <svg
+              id="map-route-canvas"
+              viewBox="0 0 4274 1472"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path id="map-route-branch-shadow" class="map-route-shadow" />
+              <polyline id="map-route-trail-shadow" class="map-route-shadow" />
+              <path id="map-route-branch" class="map-route-line is-branch" />
+              <polyline id="map-route-trail" class="map-route-line" />
+            </svg>
+            <span class="map-label" data-map-stop="west-bank">河埠头</span>
+            <span class="map-label is-minor" data-map-stop="willow-bank">柳岸</span>
+            <span class="map-label" data-map-stop="bridge-center">虹桥</span>
+            <span class="map-label is-minor" data-map-stop="market">市集</span>
+            <span class="map-label" data-map-stop="teahouse">茶肆</span>
+            <span class="map-label is-minor" data-map-stop="east-market">东市</span>
+            <span class="map-label" data-map-stop="east-end">城门</span>
+            <span class="map-label" data-map-stop="east-district">新坊入口</span>
+            <span id="map-player" class="map-player" aria-hidden="true"></span>
+          </div>
+
+          <footer class="map-legend">
+            <span><i class="map-legend-dot"></i>朱点 · 当前位置</span>
+            <span><i class="map-legend-line"></i>游览指引</span>
+            <span id="map-directions">东市沿河岔路通往东市新坊</span>
+          </footer>
+        </div>
+      </section>
+
+      <div id="door-prompt" class="door-prompt" aria-hidden="true">
+        <span class="prompt-rule"></span>
+        <div>
+          <small>门前</small>
+          <strong>临河茶肆</strong>
+        </div>
+        <button type="button" aria-label="进入临河茶肆">
+          <kbd>E</kbd>
+          <span>入内</span>
+        </button>
+      </div>
+
+      <div id="gate-prompt" class="door-prompt" aria-hidden="true">
+        <span class="prompt-rule"></span>
+        <div>
+          <small>城门</small>
+          <strong>北门官道</strong>
+        </div>
+        <button type="button" aria-label="出城远眺">
+          <kbd>E</kbd>
+          <span>出城</span>
+        </button>
+      </div>
+
+      <section class="gate-only gate-scene-hud" aria-label="北门官道">
+        <div class="gate-scene-title">
+          <span class="seal small" aria-hidden="true">野</span>
+          <div>
+            <small>北门外</small>
+            <h2>官道远眺</h2>
+            <p>青山连汴水，官道入云烟。</p>
+          </div>
+        </div>
+        <div class="gate-scene-zone">
+          <span>行至</span>
+          <strong id="gate-area" aria-live="polite">城门外</strong>
+        </div>
+        <div id="gate-objective" class="gate-objective">
+          <small>行囊旧闻</small>
+          <strong id="gate-objective-text">0 / 3</strong>
+        </div>
+        <button id="gate-return" class="gate-return" type="button">
+          <kbd>Esc</kbd>
+          <span id="gate-return-label">回城</span>
+        </button>
+        <p class="gate-scene-controls">WASD / 方向键 行走 · 近处 E 细看</p>
+      </section>
+
+      <div id="gate-memory-prompt" class="door-prompt gate-memory-prompt" aria-hidden="true">
+        <span class="prompt-rule"></span>
+        <span id="gate-memory-glyph" class="gate-memory-glyph" aria-hidden="true">碑</span>
+        <div>
+          <small id="gate-memory-eyebrow">北门 · 题记</small>
+          <strong id="gate-memory-title">城门题记</strong>
+        </div>
+        <button type="button" aria-label="细看旧闻">
+          <kbd>E</kbd>
+          <span>细看</span>
+        </button>
+      </div>
+
+      <section
+        id="gate-note"
+        class="gate-note"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-note-title"
+        aria-hidden="true"
+      >
+        <header class="gate-note-heading">
+          <span class="seal small" aria-hidden="true">闻</span>
+          <div>
+            <small id="gate-note-eyebrow">北门 · 题记</small>
+            <h2 id="gate-note-title">城门题记</h2>
+          </div>
+          <span id="gate-note-progress" class="gate-note-progress">旧闻 1 / 3</span>
+        </header>
+        <p id="gate-note-text" class="gate-note-text"></p>
+        <p id="gate-note-complete" class="gate-note-complete" hidden>
+          三则旧闻已收入行囊。回城门，把这一卷慢慢收好。
+        </p>
+        <footer class="gate-note-footer">
+          <span>官道风物，皆入行囊</span>
+          <button id="gate-note-close" type="button">
+            <kbd>Esc</kbd>
+            <span>收笺</span>
+          </button>
+        </footer>
+      </section>
+
+      <section class="interior-only interior-hud" aria-label="临河茶肆">
+        <div class="interior-title">
+          <span class="seal small" aria-hidden="true">茶</span>
+          <div>
+            <p>临河</p>
+            <h2>茶肆</h2>
+          </div>
+        </div>
+        <div id="tea-objective" class="tea-objective is-todo" aria-live="polite">
+          <span class="objective-mark" aria-hidden="true"></span>
+          <div>
+            <small>茶博士所托</small>
+            <strong id="tea-objective-text">点一盏茶</strong>
+          </div>
+        </div>
+        <p class="interior-poem">茶烟袅袅，河声入窗。</p>
+        <button id="exit-teahouse" type="button" class="exit-button">
+          <kbd>Esc</kbd>
+          <span>回到街市</span>
+        </button>
+        <div class="interior-controls">摇杆 / 方向键 行走 · 近茶博士 E 交谈</div>
+      </section>
+
+      <div id="npc-prompt" class="npc-prompt" aria-hidden="true">
+        <span class="prompt-rule"></span>
+        <div>
+          <small>茶肆掌柜</small>
+          <strong>茶博士</strong>
+        </div>
+        <button id="talk-to-tea-master" type="button" aria-label="与茶博士交谈">
+          <kbd>E</kbd>
+          <span>交谈</span>
+        </button>
+      </div>
+
+      <div id="seat-prompt" class="npc-prompt seat-prompt" aria-hidden="true">
+        <span class="prompt-rule"></span>
+        <div>
+          <small>临窗茶席</small>
+          <strong>虹桥在望</strong>
+        </div>
+        <button id="take-tea-seat" type="button" aria-label="临窗落座饮茶">
+          <kbd>E</kbd>
+          <span>落座</span>
+        </button>
+      </div>
+
+      <section
+        id="dialogue"
+        class="dialogue"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialogue-speaker"
+        aria-hidden="true"
+      >
+        <div class="dialogue-heading">
+          <span class="seal small" aria-hidden="true">谈</span>
+          <div>
+            <small id="dialogue-place">临河茶肆</small>
+            <strong id="dialogue-speaker">茶博士</strong>
+          </div>
+        </div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <div id="dialogue-choices" class="dialogue-choices"></div>
+      </section>
+
+      <section id="tea-rest" class="tea-rest" aria-label="临窗饮茶" aria-hidden="true">
+        <div class="tea-rest-poem">
+          <span class="seal small" aria-hidden="true">饮</span>
+          <div>
+            <small>临窗 · 一盏</small>
+            <p id="tea-rest-text">茶汤澄明，虹桥人影落在水上。</p>
+          </div>
+        </div>
+        <div class="rest-actions">
+          <button id="refill-tea" type="button" class="rest-action">续水</button>
+          <button id="taste-snack" type="button" class="rest-action">尝茶点</button>
+          <button id="stand-up" type="button" class="rest-button">
+            <kbd>Esc</kbd>
+            <span>起身</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" aria-live="polite"></div>
+
+      <div id="loading" class="loading">
+        <div class="loading-mark">展</div>
+        <p>展卷中 <span id="loading-progress">0%</span></p>
+      </div>
+
+    </div>
+  </body>
+</html>
