@@ -4,7 +4,7 @@
 
 - 游戏大厅：<https://game.ailoong.net.cn/>
 - 直接进入光豆防线：<https://game.ailoong.net.cn/game.html>
-- 直接进入虫潮：<https://game.ailoong.net.cn/bugtide/>
+- 直接进入虫潮 3D：<https://game.ailoong.net.cn/bugtide-3d/>（[经典版](https://game.ailoong.net.cn/bugtide/)仍可玩）
 - 守望海角旧链接会进入第一章序章：<https://game.ailoong.net.cn/castle/>
 
 ## 运行
@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，光豆防线是 `http://localhost:5174/game.html`，虫潮是 `http://localhost:5174/bugtide/`。
+打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，光豆防线是 `http://localhost:5174/game.html`，虫潮 3D 是 `http://localhost:5174/bugtide-3d/`。虫潮 3D 需要 WebGL 2；可用 WASD、方向键或触屏摇杆移动，靠近敌虫时自动射击。剧情模式依次在三座中继站的光圈内停留四秒，然后击退虫王。
 
 潮汐换防原型保留在 `/castle/tide-prototype/` 作为开发档案，不是首章的玩法。
 
@@ -24,7 +24,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 将大厅、光豆防线、《虫潮》的静态发行版和海角旧入口生成到 `dist/`。`public/bugtide/` 是 Phaser 项目构建后同步的发行目录；其 `qingming/` 子路径独立于虫潮，不随虫潮章节更新替换。
+`npm run build` 将大厅、光豆防线、《虫潮》3D 与经典版和海角旧入口生成到 `dist/`。`public/bugtide/` 是经典 Phaser 版的静态发行目录；其 `qingming/` 子路径独立于虫潮，不随虫潮章节更新替换。
 
 ## 操作
 
@@ -81,7 +81,7 @@ LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
 
 树皮和岩石使用 Poly Haven 的 CC0 材质，叶片纹理来自 EZ-Tree 1.1.0（MIT），来源与许可保存在 `public/ASSET-LICENSES.txt` 并随站点发布。七张 1K WebP 贴图共约 1.36 MiB，叶片使用无损编码；全部随网站托管，游戏运行不请求外部素材站点。此次采用项目内的树木生成器，没有引入 EZ-Tree 的完整运行时或升级 Three.js。近景树的三角形预算和可复现种子由 `tests/nature.test.js` 验证。
 
-大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，虫潮发行入口为 `public/bugtide/index.html`。大厅只负责导航和展示，不加载游戏运行时。
+大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，虫潮 3D 入口为 `bugtide-3d/index.html`。3D 版的战斗规则和程序化模型在 `castle/bugtide-3d/src/`。大厅只负责导航和展示，不加载游戏运行时。
 
 ## 静态部署
 

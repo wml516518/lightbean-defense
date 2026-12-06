@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10272d" />
+  <meta name="description" content="虫灾切断了大陆的通讯。前往守望海角，修复三座中继站，重启撤离航标。" />
+  <title>虫潮：最后的防线 · 3D</title>
+  <link rel="icon" href="../bugtide/favicon.svg" />
+</head>
+<body>
+  <canvas id="scene" aria-label="守望海角 3D 战场"></canvas>
+  <div id="cover" aria-hidden="true"></div>
+
+  <main class="front" id="front">
+    <header class="nav">
+      <a href="../">← 光屿游戏厅</a>
+      <span>海岸救援频段 <i></i> 86.03 MHz</span>
+    </header>
+    <section class="front-copy" id="menu-screen" aria-labelledby="game-title">
+      <div class="eyebrow">最后的防线 <span></span> 3D 版</div>
+      <h1 id="game-title">虫潮<span>BUG TIDE</span></h1>
+      <p class="chapter">第一章 <b>守望海角</b></p>
+      <p class="lead">撤离船还在外海等候。三座中继站失联，只有你能让灯塔重新亮起来。</p>
+      <div class="action-row">
+        <button type="button" id="campaign-start" class="primary">开始剧情 <span aria-hidden="true">↗</span></button>
+        <button type="button" id="endless-start" class="secondary">无尽生存</button>
+      </div>
+      <p class="input-note">WASD / 方向键或触屏摇杆移动 · 靠近虫群自动射击</p>
+    </section>
+    <section class="front-copy" id="prologue" aria-labelledby="story-title" hidden>
+      <p class="eyebrow" id="story-count"></p>
+      <h2 id="story-title"></h2>
+      <p class="lead story-text" id="story-text"></p>
+      <div class="action-row">
+        <button type="button" id="story-next" class="primary"></button>
+        <button type="button" id="story-skip" class="secondary">跳过剧情</button>
+      </div>
+      <button type="button" id="story-back" class="text-button">← 返回菜单</button>
+    </section>
+    <footer class="front-footer"><span>守望海角 / 撤离航线 01</span><a href="../bugtide/">打开经典版 ↗</a></footer>
+  </main>
+
+  <section class="hud" id="hud" aria-label="战场信息" hidden>
+    <div class="telemetry">
+      <div class="stat-head"><span>守望者 <span id="level">LV. 01</span></span><strong id="health-number">100 / 100</strong></div>
+      <progress id="health" aria-label="生命" max="100" value="100"></progress>
+      <progress id="experience" aria-label="强化经验" max="1" value="0"></progress>
+      <div class="stat-foot"><span id="timer">00:00</span><span>击退 <b id="kills">0</b></span></div>
+    </div>
+    <div class="mission" id="mission-hud">
+      <p class="eyebrow" id="mission-tag"></p>
+      <strong id="mission-title"></strong>
+      <p id="mission-text"></p>
+      <progress id="repair" aria-label="中继站修复进度" max="4" value="0" hidden></progress>
+      <progress id="boss" aria-label="虫王生命" max="1" value="0" hidden></progress>
+    </div>
+    <div class="hud-right">
+      <button type="button" id="pause" class="secondary" aria-label="暂停游戏">Ⅱ <span>暂停</span></button>
+      <div id="radar" aria-hidden="true"><i id="radar-player"></i><i id="radar-goal"></i></div>
+    </div>
+    <div id="waypoint" class="waypoint" aria-hidden="true" hidden><span id="waypoint-arrow"></span><b id="waypoint-label"></b></div>
+    <div class="joystick" id="joystick" aria-label="触屏移动摇杆"><span></span></div>
+    <p class="field-note">WASD / 方向键移动 <span>·</span> 自动射击 <span>·</span> ESC 暂停</p>
+  </section>
+
+  <div id="overlay" class="scrim" hidden>
+    <section class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+      <p class="eyebrow" id="panel-tag"></p>
+      <h2 id="panel-title"></h2>
+      <p class="lead" id="panel-text"></p>
+      <div class="options" id="upgrade-options" hidden></div>
+      <div class="action-row" id="panel-actions">
+        <button type="button" class="primary" id="panel-primary"></button>
+        <button type="button" class="secondary" id="panel-menu">返回主菜单</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="webgl-error" class="scrim" hidden>
+    <section class="panel" role="alert">
+      <p class="eyebrow">3D 渲染不可用</p>
+      <h2>这台设备未能启动 3D。</h2>
+      <p class="lead">请尝试启用浏览器的图形加速，或进入经典版继续游戏。</p>
+      <a class="primary" href="../bugtide/">打开经典版 ↗</a>
+    </section>
+  </div>
+  <script type="module" src="/castle/bugtide-3d/src/main.js"></script>
+</body>
+</html>

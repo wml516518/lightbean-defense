@@ -1,0 +1,184 @@
+import * as THREE from 'three';
+import { RELAYS, RELAY_RADIUS } from './rules.js';
+import { createBossModel, createBugModel, createBulletModel, createEffectModel, createHeroModel } from './models.js';
+import { createIsland } from './island.js';
+
+function webGLRenderer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 1.65));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.16;
+  return renderer;
+}
+
+function disposeObject(root) {
+  const resources = new Set();
+  root.traverse(object => {
+    if (object.geometry) resources.add(object.geometry);
+    if (Array.isArray(object.material)) object.material.forEach(material => resources.add(material));
+    else if (object.material) resources.add(object.material);
+    if (object.isLight && object.shadow) resources.add(object.shadow);
+    if (object.isInstancedMesh) resources.add(object);
+  });
+  resources.forEach(resource => resource.dispose());
+}
+
+export function createThreeDView(canvas, initialState, renderer = webGLRenderer(canvas)) {
+  let state = initialState;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x315b6a);
+  scene.fog = new THREE.Fog(0x315b6a, 35, 111);
+  const camera = new THREE.PerspectiveCamera(49, 1, 0.1, 175);
+  const focus = new THREE.Vector3();
+  const projected = new THREE.Vector3();
+
+  const sun = new THREE.DirectionalLight(0xffdabc, 2.65);
+  sun.position.set(-23, 28, -11);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1536, 1536);
+  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 31, bottom: -31, near: 1, far: 78 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.041;
+  sun.shadow.bias = -0.0002;
+  scene.add(sun, new THREE.HemisphereLight(0xaee0fc, 0x58605b, 1.48));
+  const rim = new THREE.DirectionalLight(0x87cbf0, 0.58);
+  rim.position.set(16, 9, 15);
+  scene.add(rim);
+
+  const terrain = createIsland();
+  scene.add(terrain.island);
+  const stations = RELAYS.map(relay => {
+    const station = new THREE.Group();
+    station.position.set(relay.x, 0, relay.z);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(RELAY_RADIUS - 0.16, RELAY_RADIUS, 64), new THREE.MeshBasicMaterial({ color: 0xffc17e, side: THREE.DoubleSide, transparent: true, opacity: 0.7, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.023;
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.56, 0.23, 8), new THREE.MeshStandardMaterial({ color: 0x43545a }));
+    foot.position.y = 0.115;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.2, 1.85, 8), new THREE.MeshStandardMaterial({ color: 0x77817e, roughness: 0.65, metalness: 0.25 }));
+    post.position.y = 1.02;
+    const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0xffbd6c }));
+    lamp.position.y = 2.03;
+    foot.castShadow = true;
+    post.castShadow = true;
+    station.add(ring, foot, post, lamp);
+    scene.add(station);
+    return { station, ring, lamp };
+  });
+
+  const actors = { player: { model: createHeroModel() }, enemies: new Map(), bullets: new Map(), effects: new Map() };
+  const locator = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.71, 36), new THREE.MeshBasicMaterial({ color: 0xf9dc9a, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+  locator.rotation.x = -Math.PI / 2;
+  scene.add(actors.player.model, locator);
+
+  function updateActors(collection, entries, create, update) {
+    const active = new Set();
+    for (const entry of entries) {
+      active.add(entry.id);
+      let actor = collection.get(entry.id);
+      if (!actor) {
+        actor = { model: create(entry) };
+        collection.set(entry.id, actor);
+        scene.add(actor.model);
+      }
+      update(actor.model, entry);
+    }
+    for (const [id, actor] of collection) {
+      if (active.has(id)) continue;
+      scene.remove(actor.model);
+      disposeObject(actor.model);
+      collection.delete(id);
+    }
+  }
+
+  function sync() {
+    const hero = actors.player.model;
+    hero.position.set(state.player.x, 0, state.player.z);
+    hero.rotation.y = state.player.heading;
+    hero.scale.setScalar(0.58);
+    locator.position.set(state.player.x, 0.04, state.player.z);
+    locator.material.color.setHex(state.player.invulnerableFor > 0 ? 0xff8a75 : 0xffe4ae);
+    for (const [index, leg] of hero.userData.legs.entries()) {
+      leg.rotation.x = state.player.moving ? Math.sin(state.elapsed * 17 + index * Math.PI) * 0.54 : 0;
+    }
+    hero.userData.weapon.position.z = state.fireTimer > 0.23 ? 0.09 : 0.12;
+
+    updateActors(actors.enemies, state.enemies, enemy => enemy.kind === 'boss' ? createBossModel(enemy.color) : createBugModel(enemy.color, enemy.kind), (model, enemy) => {
+      const stride = state.elapsed * 14 + enemy.id;
+      model.position.set(enemy.x, 0.045 + Math.sin(stride * 2) * 0.022, enemy.z);
+      model.rotation.y = Math.atan2(state.player.x - enemy.x, state.player.z - enemy.z);
+      model.userData.shell.emissiveIntensity = enemy.hitFlash > 0 ? 1.35 : 0.05;
+      for (const [index, leg] of model.userData.legs.entries()) leg.rotation.y = Math.sin(stride + index * 2) * 0.32;
+    });
+    updateActors(actors.bullets, state.bullets, bullet => {
+      const model = createBulletModel();
+      if (bullet.hostile) model.material.color.setHex(0xff784c);
+      return model;
+    }, (model, bullet) => {
+      model.position.set(bullet.x, 0.61, bullet.z);
+      model.rotation.y = Math.atan2(bullet.vx, bullet.vz);
+    });
+    updateActors(actors.effects, state.effects, createEffectModel, (model, effect) => {
+      const life = effect.life / effect.maxLife;
+      model.position.set(effect.x, 0.34, effect.z);
+      model.scale.setScalar(effect.radius * (1 + (1 - life) * 2));
+      model.material.opacity = life * 0.4;
+    });
+
+    for (const [index, { station, ring, lamp }] of stations.entries()) {
+      const active = state.mode === 'campaign' && state.mission.phase === 'repair' && state.mission.repaired === index;
+      const repaired = state.mode === 'campaign' && index < state.mission.repaired;
+      station.visible = state.mode === 'campaign';
+      ring.visible = active;
+      ring.material.opacity = 0.62 + Math.sin(state.elapsed * 3) * 0.12;
+      lamp.material.color.setHex(repaired ? 0x83ead2 : active ? 0xffcb87 : 0x8c9b9d);
+      lamp.rotation.y = state.elapsed;
+    }
+  }
+
+  function updateCamera(blend) {
+    const portrait = camera.aspect < 0.95;
+    const follow = portrait ? 0.96 : 0.77;
+    focus.x += (state.player.x * follow - focus.x) * blend;
+    focus.z += (state.player.z * 0.83 - 4.5 - focus.z) * blend;
+    camera.position.set(focus.x, portrait ? 20 : 19, focus.z + (portrait ? 21 : 19.7));
+    camera.lookAt(focus.x, 0.1, focus.z);
+    camera.updateMatrixWorld();
+  }
+
+  function render(delta, elapsed = state.elapsed) {
+    updateCamera(1 - Math.exp(-Math.max(0, delta) * 5));
+    terrain.animate(elapsed, state.status === 'victory');
+    renderer.render(scene, camera);
+  }
+
+  function resize(width, height) {
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    updateCamera(1);
+  }
+
+  function project(x, y, z) {
+    projected.set(x, y, z).project(camera);
+    return { x: (projected.x + 1) / 2, y: (1 - projected.y) / 2 };
+  }
+
+  function reset(nextState) {
+    for (const collection of [actors.enemies, actors.bullets, actors.effects]) updateActors(collection, []);
+    state = nextState;
+    updateCamera(1);
+    sync();
+  }
+
+  function dispose() {
+    disposeObject(scene);
+    renderer.dispose();
+  }
+
+  resize(canvas?.clientWidth || 1280, canvas?.clientHeight || 720);
+  sync();
+  return { scene, camera, renderer, actors, sync, render, resize, reset, project, dispose };
+}

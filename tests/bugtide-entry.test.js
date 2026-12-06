@@ -9,7 +9,7 @@ const bugtide = new URL('../public/bugtide/index.html', import.meta.url);
 test('the lobby exposes one Bug Tide card, while old Cape links open its first chapter', () => {
   assert.equal([...lobby.matchAll(/aria-label="进入《虫潮》"/g)].length, 1);
   assert.doesNotMatch(lobby, /href="\.\/castle\/"/);
-  assert.match(legacy, /url=\.\.\/bugtide\/\?chapter=cape/);
+  assert.match(legacy, /url=\.\.\/bugtide-3d\/\?chapter=cape/);
 });
 
 test('the packaged Bug Tide entry includes both modes and its referenced bundles', () => {

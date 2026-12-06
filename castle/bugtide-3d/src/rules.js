@@ -1,4 +1,4 @@
-import { createMission, advanceMission } from './mission.js';
+import { createMission } from './mission.js';
 
 export const WORLD_BOUNDS = { minX: -21, minZ: -19, maxX: 21, maxZ: 19 };
 export const RELAY_RADIUS = 4.5;
@@ -18,6 +18,13 @@ const ENEMY_KINDS = [
 ];
 
 export const ENEMY_CONFIG = Object.fromEntries(ENEMY_KINDS.map(config => [config.kind, config]));
+export const UPGRADES = {
+  damage: { name: '过载弹芯', description: '子弹伤害 +35%' },
+  fireRate: { name: '快循环机匣', description: '射击速度 +25%' },
+  multishot: { name: '分流弹匣', description: '额外发射一枚偏向弹' },
+  speed: { name: '轻量护靴', description: '移动速度 +12%' },
+  repair: { name: '应急补给', description: '回复 35 点生命' },
+};
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -33,11 +40,11 @@ function spawnPosition(random) {
 function initialDifficulty(elapsed) {
   const minutes = elapsed / 60;
   const easing = clamp(minutes / 2.2, 0, 1);
-  const healthMultiplier = 1 + minutes * 0.68 + minutes * minutes * 0.16;
+  const healthMultiplier = 1 + minutes * 0.56 + minutes * minutes * 0.09;
   return {
-    enemySpeedMultiplier: 0.70 + easing * 0.35 + minutes * 0.08,
-    spawnIntervalMultiplier: 2.45 - easing * 0.75 + minutes * 0.05,
-    damageMultiplier: 0.72 + easing * 0.3 + minutes * 0.04,
+    enemySpeedMultiplier: 0.70 + easing * 0.32 + clamp((minutes - 2.2) * 0.09, 0, 0.48),
+    spawnIntervalMultiplier: Math.max(0.46, 1.32 - easing * 0.33 - Math.max(0, minutes - 2.2) * 0.09),
+    damageMultiplier: 0.72 + easing * 0.28 + Math.max(0, minutes - 2.2) * 0.08,
     healthMultiplier,
   };
 }
@@ -62,11 +69,10 @@ function makeEnemy(kind, position, id, difficulty) {
     maxHealth: Math.max(1, Math.round(config.health * difficulty.healthMultiplier)),
     speed: config.speed * difficulty.enemySpeedMultiplier,
     damage: config.damage * difficulty.damageMultiplier,
-    score: config.score,
     reward: config.reward,
     color: config.color,
     fireInterval: config.interval,
-    fireTimer: 0.7 + Math.random() * config.interval,
+    fireTimer: 1.2,
     hitFlash: 0,
     visualId: `enemy-${id}`,
   };
@@ -93,7 +99,7 @@ function makeBullet(state, x, z, angle, extra = {}) {
 
 function targetEnemy(state) {
   let nearest = null;
-  let nearestDistance = 13;
+  let nearestDistance = 14;
   for (const enemy of state.enemies) {
     const distance = Math.hypot(enemy.x - state.player.x, enemy.z - state.player.z);
     if (distance < nearestDistance) {
@@ -109,14 +115,18 @@ function damageEnemy(state, enemy, amount) {
   enemy.health -= amount;
   enemy.hitFlash = 0.16;
   if (enemy.health > 0) return;
-  state.kills += enemy.score;
+  state.kills += 1;
   state.experience += enemy.reward;
-  state.effects.push({ id: `effect-${state.nextBulletId}`, x: enemy.x, z: enemy.z, radius: enemy.radius, life: 0.28, maxLife: 0.28 });
+  state.effects.push({ id: enemy.id, x: enemy.x, z: enemy.z, radius: enemy.radius, life: 0.28, maxLife: 0.28 });
   state.enemies = state.enemies.filter(candidate => candidate !== enemy);
-  if (enemy.kind === 'boss') {
-    if (state.mode === 'campaign') state.status = 'victory';
-    else state.status = 'endless-boss-down';
-  }
+  if (enemy.kind === 'boss' && state.mode === 'campaign') state.status = 'victory';
+}
+
+function damagePlayer(state, amount) {
+  if (state.player.invulnerableFor > 0) return;
+  state.player.health = Math.max(0, state.player.health - amount);
+  state.player.invulnerableFor = 0.7;
+  if (state.player.health === 0) state.status = 'defeat';
 }
 
 function updatePlayer(state, input, delta) {
@@ -126,6 +136,8 @@ function updatePlayer(state, input, delta) {
     move.x /= length;
     move.y /= length;
   }
+  state.player.moving = length > 0.1;
+  if (state.player.moving) state.player.heading = Math.atan2(move.x, move.y);
   state.player.x = clamp(state.player.x + move.x * state.player.speed * delta, WORLD_BOUNDS.minX + 1, WORLD_BOUNDS.maxX - 1);
   state.player.z = clamp(state.player.z + move.y * state.player.speed * delta, WORLD_BOUNDS.minZ + 1, WORLD_BOUNDS.maxZ - 1);
   state.player.invulnerableFor = Math.max(0, state.player.invulnerableFor - delta);
@@ -133,15 +145,24 @@ function updatePlayer(state, input, delta) {
 
 function updateShooting(state, delta) {
   state.fireTimer = (state.fireTimer ?? 0) - delta;
-  if (state.fireTimer > 0) return;
   const target = targetEnemy(state);
   if (!target) return;
-  state.fireTimer = 0.36;
   const baseAngle = Math.atan2(target.z - state.player.z, target.x - state.player.x);
-  state.bullets.push(makeBullet(state, state.player.x, state.player.z, baseAngle, { damage: 9 * state.upgrades.damage }));
-  if (state.upgrades.multishot > 1) {
-    state.bullets.push(makeBullet(state, state.player.x, state.player.z, baseAngle + 0.16, { damage: 9 * state.upgrades.damage }));
+  state.player.heading = Math.PI / 2 - baseAngle;
+  if (state.fireTimer > 0) return;
+  state.fireTimer = 0.32 / state.upgrades.fireRate;
+  for (let shot = 0; shot < state.upgrades.multishot; shot += 1) {
+    const angle = baseAngle + (shot === 0 ? 0 : (shot % 2 ? 1 : -1) * Math.ceil(shot / 2) * 0.14);
+    state.bullets.push(makeBullet(state, state.player.x, state.player.z, angle, { damage: 12 * state.upgrades.damage }));
   }
+}
+
+function hitsAlongPath(bullet, target, padding) {
+  const dx = bullet.x - bullet.previousX;
+  const dz = bullet.z - bullet.previousZ;
+  const lengthSquared = dx * dx + dz * dz;
+  const progress = lengthSquared === 0 ? 0 : clamp(((target.x - bullet.previousX) * dx + (target.z - bullet.previousZ) * dz) / lengthSquared, 0, 1);
+  return Math.hypot(bullet.previousX + progress * dx - target.x, bullet.previousZ + progress * dz - target.z) < target.radius + padding;
 }
 
 function updateBullets(state, delta) {
@@ -151,23 +172,22 @@ function updateBullets(state, delta) {
     bullet.x += bullet.vx * delta;
     bullet.z += bullet.vz * delta;
     bullet.life -= delta;
-    let hit = null;
-    for (const enemy of state.enemies) {
-      if (bullet.hits.has(enemy.id)) continue;
-      const x = bullet.x - enemy.x;
-      const z = bullet.z - enemy.z;
-      if (x * x + z * z < (enemy.radius + 0.18) ** 2) {
-        hit = enemy;
-        break;
+    if (bullet.hostile) {
+      if (hitsAlongPath(bullet, state.player, 0.15)) {
+        damagePlayer(state, bullet.damage);
+        bullet.life = 0;
+      }
+    } else {
+      const hit = state.enemies.find(enemy => !bullet.hits.has(enemy.id) && hitsAlongPath(bullet, enemy, 0.18));
+      if (hit) {
+        bullet.hits.add(hit.id);
+        damageEnemy(state, hit, bullet.damage);
+        if (bullet.pierce > 0) bullet.pierce -= 1;
+        else bullet.life = 0;
       }
     }
-    if (hit) {
-      bullet.hits.add(hit.id);
-      damageEnemy(state, hit, bullet.damage);
-      if (bullet.pierce > 0) bullet.pierce -= 1;
-      else bullet.life = 0;
-    }
     if (bullet.life <= 0) state.bullets = state.bullets.filter(candidate => candidate !== bullet);
+    if (state.status !== 'playing') break;
   }
 }
 
@@ -180,8 +200,8 @@ function updateEnemies(state, delta) {
     let desiredX = toPlayerX / distance;
     let desiredZ = toPlayerZ / distance;
     if (enemy.kind === 'swarm') {
-      desiredX = (desiredX - desiredZ * 0.7) / 1.22;
-      desiredZ = (desiredZ + desiredX * 0.7) / 1.22;
+      const turn = Math.sin(state.elapsed * 6 + enemy.id) * 0.45;
+      [desiredX, desiredZ] = [desiredX - desiredZ * turn, desiredZ + desiredX * turn];
     }
     enemy.x += desiredX * enemy.speed * delta;
     enemy.z += desiredZ * enemy.speed * delta;
@@ -192,13 +212,10 @@ function updateEnemies(state, delta) {
     const contactDistance = enemy.radius + state.player.radius;
     if (distance < contactDistance && enemy.fireTimer <= 0) {
       enemy.fireTimer = enemy.fireInterval;
-      if (state.player.invulnerableFor <= 0) {
-        state.player.health = Math.max(0, state.player.health - enemy.damage);
-        state.player.invulnerableFor = 0.55;
-        if (state.player.health <= 0) state.status = 'defeat';
-      }
-    } else if (enemy.kind !== 'boss' && enemy.kind !== 'swarm' && enemy.fireTimer <= 0) {
-      enemy.fireTimer = enemy.fireInterval;
+      damagePlayer(state, enemy.damage);
+      if (state.status === 'defeat') return;
+    } else if ((enemy.kind === 'armor' || enemy.kind === 'boss') && distance < 12 && enemy.fireTimer <= 0) {
+      enemy.fireTimer = 2.4;
       const bullet = makeBullet(state, enemy.x, enemy.z, Math.atan2(toPlayerZ, toPlayerX), { damage: enemy.damage * 0.55 });
       bullet.hostile = true;
       bullet.vx *= 0.68;
@@ -213,19 +230,24 @@ function updateSpawning(state, delta) {
   if (state.mission.phase === 'boss') {
     state.enemies = state.enemies.filter(enemy => enemy.kind === 'boss' && enemy.health > 0);
     if (state.enemies.length === 0) {
-      state.enemies.push(makeEnemy('boss', { x: WORLD_BOUNDS.maxX - 2, z: 2 }, state.nextEnemyId += 1, state.difficulty));
+      state.bullets = state.bullets.filter(bullet => !bullet.hostile);
+      const bossDifficulty = { ...state.difficulty, healthMultiplier: Math.min(1.2, state.difficulty.healthMultiplier), enemySpeedMultiplier: Math.min(1, state.difficulty.enemySpeedMultiplier) };
+      state.enemies.push(makeEnemy('boss', { x: WORLD_BOUNDS.maxX - 2, z: 2 }, state.nextEnemyId += 1, bossDifficulty));
     }
     return;
   }
   state.spawnTimer += delta;
   if (state.spawnTimer < state.nextSpawnAfter) return;
   state.spawnTimer = 0;
-  state.nextSpawnAfter = 2.3 + Math.random() * 0.5;
-  const maximum = state.elapsed < 30 ? 3 : 10;
+  state.nextSpawnAfter = (1.84 + state.random() * 0.26) * state.difficulty.spawnIntervalMultiplier;
+  const maximum = state.elapsed < 30 ? 3 : Math.min(22, 6 + Math.floor(state.elapsed / 20));
   if (state.enemies.length >= maximum) return;
   const pool = state.elapsed < 45 ? ['worker', 'worker', 'swarm'] : state.elapsed < 100 ? ['worker', 'swarm', 'swift', 'armor'] : ['worker', 'swift', 'armor', 'swarm'];
-  const kind = pool[Math.floor(Math.random() * pool.length)];
-  state.enemies.push(makeEnemy(kind, spawnPosition(Math.random), state.nextEnemyId += 1, state.difficulty));
+  const kind = pool[Math.floor(state.random() * pool.length)];
+  const options = Array.from({ length: 4 }, () => spawnPosition(state.random));
+  const distance = point => Math.hypot(point.x - state.player.x, point.z - state.player.z);
+  const position = options.find(point => distance(point) >= 12) ?? options.sort((left, right) => distance(right) - distance(left))[0];
+  state.enemies.push(makeEnemy(kind, position, state.nextEnemyId += 1, state.difficulty));
 }
 
 function updateMission(state, delta) {
@@ -233,7 +255,7 @@ function updateMission(state, delta) {
   const relay = RELAYS[state.mission.repaired];
   const close = Math.hypot(relay.x - state.player.x, relay.z - state.player.z) <= RELAY_RADIUS;
   state.mission.charge = close ? state.mission.charge + delta : 0;
-  if (state.mission.charge >= REPAIR_SECONDS) {
+  if (state.mission.charge + 1e-9 >= REPAIR_SECONDS) {
     state.mission.repaired = Math.min(RELAYS.length, state.mission.repaired + 1);
     state.mission.charge = 0;
     state.mission.phase = state.mission.repaired === RELAYS.length ? 'boss' : 'repair';
@@ -251,14 +273,38 @@ function updateDifficulty(state) {
   state.difficulty = initialDifficulty(state.elapsed);
 }
 
+function offerUpgrade(state) {
+  if (state.experience < state.experienceToNext) return;
+  const choices = Object.keys(UPGRADES).filter(key => key !== 'multishot' || state.upgrades.multishot < 5);
+  state.choices = [];
+  while (state.choices.length < 3) {
+    state.choices.push(choices.splice(Math.floor(state.random() * choices.length), 1)[0]);
+  }
+  state.status = 'upgrade';
+}
+
+function chooseUpgrade(state, key) {
+  if (state.status !== 'upgrade' || !state.choices.includes(key)) return false;
+  if (key === 'repair') state.player.health = Math.min(state.player.maxHealth, state.player.health + 35);
+  else if (key === 'speed') state.player.speed *= 1.12;
+  else if (key === 'multishot') state.upgrades.multishot += 1;
+  else state.upgrades[key] *= key === 'damage' ? 1.35 : 1.25;
+  state.experience -= state.experienceToNext;
+  state.experienceToNext = Math.round(state.experienceToNext * 1.23 + 3);
+  state.level += 1;
+  state.choices = [];
+  state.status = 'playing';
+  return true;
+}
+
 export function createBattleState({ mode = 'endless', seed = 'bugtide-3d' } = {}) {
   const difficulty = initialDifficulty(0);
   const state = {
     mode,
-    seed,
+    random: randomFactory(seed),
     elapsed: 0,
     status: 'playing',
-    player: { x: 0, z: 7, radius: 0.5, health: 100, maxHealth: 100, speed: 7.2, invulnerableFor: 0 },
+    player: { x: 0, z: 7, heading: Math.PI, moving: false, radius: 0.5, health: 100, maxHealth: 100, speed: 7.2, invulnerableFor: 0 },
     bullets: [],
     enemies: [],
     effects: [],
@@ -271,11 +317,13 @@ export function createBattleState({ mode = 'endless', seed = 'bugtide-3d' } = {}
     kills: 0,
     level: 1,
     experience: 0,
-    experienceToNext: 18,
-    upgrades: { damage: 1, fireRate: 1, multishot: 1, speed: 1 },
+    experienceToNext: 12,
+    upgrades: { damage: 1, fireRate: 1, multishot: 1 },
+    choices: [],
+    chooseUpgrade: key => chooseUpgrade(state, key),
     fireTimer: 0,
   };
-  if (mode === 'endless') state.enemies.push(makeEnemy('worker', spawnPosition(randomFactory(seed)), state.nextEnemyId += 1, difficulty));
+  if (mode === 'endless') state.enemies.push(makeEnemy('worker', spawnPosition(state.random), state.nextEnemyId += 1, difficulty));
   return state;
 }
 
@@ -287,9 +335,12 @@ export function stepBattle(state, input, deltaSeconds) {
   updatePlayer(state, input, delta);
   updateShooting(state, delta);
   updateBullets(state, delta);
+  if (state.status !== 'playing') return state;
   updateEnemies(state, delta);
-  updateSpawning(state, delta);
+  if (state.status !== 'playing') return state;
   updateMission(state, delta);
+  updateSpawning(state, delta);
   updateEffects(state, delta);
+  offerUpgrade(state);
   return state;
 }

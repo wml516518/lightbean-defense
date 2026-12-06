@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         lobby: fileURLToPath(new URL('./index.html', import.meta.url)),
         game: fileURLToPath(new URL('./game.html', import.meta.url)),
+        bugtide3d: fileURLToPath(new URL('./bugtide-3d/index.html', import.meta.url)),
       },
     },
   },
