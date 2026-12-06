@@ -46,6 +46,14 @@ export const ENEMIES = {
   boss: { name: '潮汐虫王', hp: 1350, speed: 1.35, damage: 14, radius: 1.65, attack: 1.2, height: 1.2, color: 0x844040, score: 30 },
 };
 
+export const ENHANCEMENTS = [
+  { id: 'multishot', name: '双弩齐发', detail: '第二支弩箭从侧翼射出。', icon: '⌖' },
+  { id: 'pierce', name: '破潮矢', detail: '每箭可贯穿 1 名怪兽。', icon: '➤' },
+  { id: 'quickreload', name: '迅捷装填', detail: '射击间隔缩短 18%。', icon: '↻' },
+  { id: 'damage', name: '潮钢箭头', detail: '箭矢伤害提升 22%。', icon: '✦' },
+  { id: 'magnet', name: '战果磁石', detail: '扩大战果吸收范围。', icon: '◎' },
+];
+
 export function levelStatus(level, round, enemies) {
   return { level, round, alive: enemies.length };
 }
@@ -59,4 +67,9 @@ export function formationFor(levelIndex, roundIndex) {
 export function totalLevelEnemies(levelIndex) {
   const level = LEVELS[Math.min(levelIndex, LEVELS.length - 1)];
   return level.rounds.reduce((sum, round) => sum + Object.values(round).reduce((a, b) => a + b, 0), 0);
+}
+
+export function stageProgress(levelIndex, defeated) {
+  const total = totalLevelEnemies(levelIndex) + Number(Boolean(LEVELS[levelIndex].boss));
+  return Math.min(100, Math.max(0, Math.floor(defeated / total * 100)));
 }

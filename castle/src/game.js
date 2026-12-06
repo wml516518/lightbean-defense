@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { guard, monster } from './models.js';
 import { World, BOUNDS, SPAWN_POINTS, OBSTACLES } from './world.js';
-import { LEVELS, ENEMIES, formationFor } from './rules.js';
+import { LEVELS, ENEMIES, ENHANCEMENTS, formationFor } from './rules.js';
 
-const GATE = new THREE.Vector2(4.6, 4.9);
+const GATE = new THREE.Vector2(2.1, 5.2);
 const PROJECTILE_BOUNDS = { minX: -9, maxX: 24, minZ: -7, maxZ: 19 };
 
 function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
@@ -26,6 +26,9 @@ export class GuardGame {
     this.roundIndex = 0;
     this.elapsed = 0;
     this.kills = 0;
+    this.defeated = 0;
+    this.shardsCollected = 0;
+    this.bossSpawned = false;
     this.hp = 100;
     this.castleHp = 100;
     this.dash = { cooldown: 0, time: 0 };
@@ -49,6 +52,16 @@ export class GuardGame {
     this.effects = [];
     this.effectPool = [];
     this.spawnQueue = [];
+    this.boosts = { multishot: 0, pierce: 0, quickreload: 0, damage: 0, magnet: 0 };
+    this.shards = [];
+    this.shardPool = [];
+    this.pendingRewards = [];
+    this.enhancements = [];
+    this.paused = false;
+    this.comboCharge = 0;
+    this.multiplier = 1;
+    this.multikillWindow = 0;
+    this.hurtFlash = 0;
     this.spawnTimer = 0;
     this.shootCooldown = 0;
     this.invulnerable = 0;
@@ -71,6 +84,10 @@ export class GuardGame {
     this.playerLight = new THREE.PointLight(0x9de5ff, 5, 5.2, 2);
     this.playerLight.position.set(0, 1.2, .2);
     this.player.add(this.playerLight);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.57, .66, 48), new THREE.MeshBasicMaterial({ color: 0x9ef5e6, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = .06;
+    this.player.add(ring);
   }
 
   createAimMarker() {
@@ -90,7 +107,7 @@ export class GuardGame {
     addEventListener('keydown', event => {
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ShiftLeft', 'Space'].includes(event.code)) event.preventDefault();
       this.keys.add(event.code);
-      if (event.code === 'Space') this.start();
+      if (event.code === 'Escape' && !event.repeat) this.togglePause();
     });
     addEventListener('keyup', event => this.keys.delete(event.code));
     canvas.addEventListener('pointermove', event => {
@@ -178,6 +195,19 @@ export class GuardGame {
     this.loadLevel(this.levelIndex);
   }
 
+  setPaused(next) {
+    this.paused = next;
+    if (next) this.firing = false;
+  }
+
+  togglePause() {
+    if (['playing', 'clearing'].includes(this.state) && !this.pendingRewards.length) this.setPaused(!this.paused);
+  }
+
+  requestDash() {
+    this.dashRequested = true;
+  }
+
   loadLevel(index) {
     this.levelIndex = index;
     this.roundIndex = 0;
@@ -185,6 +215,8 @@ export class GuardGame {
     this.hp = 100;
     this.castleHp = 100;
     this.kills = 0;
+    this.defeated = 0;
+    this.bossSpawned = false;
     this.elapsed = 0;
     this.roundDelay = 0;
     this.shootCooldown = 0;
@@ -193,16 +225,29 @@ export class GuardGame {
     this.moveInput.set(0, 0);
     this.dash.cooldown = 0;
     this.dash.time = 0;
+    this.resetProgression();
     this.player.position.set(7.2, 0, 5.7);
     this.state = 'briefing';
     this.onStatus({ state: this.state, level: index + 1, levelName: LEVELS[index].name, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: 0, brief: LEVELS[index] });
+  }
+
+  resetProgression() {
+    this.boosts = { multishot: 0, pierce: 0, quickreload: 0, damage: 0, magnet: 0 };
+    this.enhancements = [];
+    this.pendingRewards = [];
+    this.paused = false;
+    this.comboCharge = 0;
+    this.multiplier = 1;
+    this.multikillWindow = 0;
+    this.shardsCollected = 0;
+    this.dashRequested = false;
   }
 
   beginRound() {
     this.state = 'playing';
     const formation = formationFor(this.levelIndex, this.roundIndex);
     this.remaining = formation.list.length;
-    this.spawnQueue = formation.list.map((kind, index) => ({ kind, at: index * Math.max(.85, 1.45 - this.levelIndex * .08) }));
+    this.spawnQueue = formation.list.map((kind, index) => ({ kind, at: index * Math.max(.38, .85 - this.levelIndex * .07) }));
     this.spawnTimer = 0;
     this.elapsed = 0;
     this.onStatus({ state: this.state, level: this.levelIndex + 1, levelName: LEVELS[this.levelIndex].name, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: 0, round: this.roundIndex + 1 });
@@ -219,6 +264,8 @@ export class GuardGame {
     this.effects = [];
     this.spawnQueue = [];
     if (this.boss) { this.scene.remove(this.boss.model); this.boss = null; }
+    for (const shard of [...this.shards]) this.removeShard(shard);
+    this.shards = [];
   }
 
   spawnEnemy(kind, position) {
@@ -231,12 +278,86 @@ export class GuardGame {
     return enemy;
   }
 
+  createShardPool() {
+    const model = new THREE.Mesh(new THREE.IcosahedronGeometry(.16, 0), new THREE.MeshBasicMaterial({ color: 0xffd78d }));
+    model.visible = false;
+    this.scene.add(model);
+    return { model };
+  }
+  dropShard(position, value) {
+    if (!position) return;
+    const pooled = this.shardPool.pop() || this.createShardPool();
+    pooled.model.position.set(position.x, .5, position.z);
+    pooled.model.visible = true;
+    this.shards.push({ ...pooled, x: position.x, z: position.z, value, life: 12 });
+  }
+
+  removeShard(shard) {
+    shard.model.visible = false;
+    this.shardPool.push({ model: shard.model });
+    this.shards = this.shards.filter(item => item !== shard);
+  }
+
+  updateShards(delta) {
+    for (const shard of [...this.shards]) {
+      shard.life -= delta;
+      const distance = Math.max(.01, Math.hypot(this.player.position.x - shard.x, this.player.position.z - shard.z));
+      if (distance < 3.4 + this.boosts.magnet * 1.2) {
+        const pull = 9 * delta;
+        shard.x += (this.player.position.x - shard.x) / distance * pull;
+        shard.z += (this.player.position.z - shard.z) / distance * pull;
+      }
+      if (distance < .7) {
+        this.collectShard(shard.value);
+        this.removeShard(shard);
+        continue;
+      }
+      shard.model.position.set(shard.x, .42 + Math.sin(performance.now() * .004 + shard.x) * .07, shard.z);
+      shard.model.rotation.y += delta * 1.4;
+      if (shard.life <= 0) this.removeShard(shard);
+    }
+  }
+
+  collectShard(value) {
+    this.shardsCollected = (this.shardsCollected ?? 0) + value;
+    while (this.shardsCollected >= 8 && this.pendingRewards.length < 1) {
+      this.shardsCollected -= 8;
+      this.pendingRewards.push(...this.rewardChoices());
+      this.setPaused(true);
+    }
+  }
+
+  rewardChoices() {
+    const owned = Object.entries(this.boosts).filter(([, level]) => level > 0).map(([id]) => id);
+    const available = ENHANCEMENTS.filter(item => !owned.includes(item.id));
+    const fresh = available.length ? available : ENHANCEMENTS.filter(item => item.id !== 'multishot');
+    const first = Math.floor(Math.random() * fresh.length);
+    let second = Math.floor(Math.random() * fresh.length);
+    if (fresh.length > 1) while (second === first) second = Math.floor(Math.random() * fresh.length);
+    return fresh.filter((item, index) => index === first || index === second);
+  }
+
+  chooseEnhancement(id) {
+    if (!this.pendingRewards.some(item => item.id === id)) return false;
+    const reward = this.pendingRewards.find(item => item.id === id);
+    this.boosts[id] = ['pierce', 'multishot'].includes(id) ? 1 : this.boosts[id] + 1;
+    this.enhancements.push(reward);
+    this.pendingRewards = [];
+    this.paused = false;
+    return true;
+  }
+
+  get upgradeReady() {
+    return this.paused && ['playing', 'clearing'].includes(this.state) && this.pendingRewards.length > 0;
+  }
+
   spawnBoss() {
+    this.bossSpawned = true;
     const config = ENEMIES.boss;
     const model = monster('boss');
     model.position.set(16, config.height * .3, 3);
     this.scene.add(model);
-    this.boss = { kind: 'boss', config, hp: config.hp, maxHp: config.hp, model, x: 16, z: 3, cooldown: 1.5, flying: false, hitFlash: 0, summon: 5, material: model.userData.shellMaterial };
+    this.boss = { kind: 'boss', config, hp: config.hp, maxHp: config.hp, model, x: 16, z: 3, cooldown: 1.5, flying: false, hitFlash: 0, summon: 5, material: model.userData.shellMaterial, damageTaken: 0 };
   }
 
   nearestThreat() {
@@ -270,14 +391,22 @@ export class GuardGame {
 
   shoot() {
     const target = this.aimAtThreat();
+    if (!this.firing && (!target || Math.hypot(target.x - this.player.position.x, target.z - this.player.position.z) > 9.5)) return;
     const angle = Math.atan2(this.aimPoint.y - this.player.position.z, this.aimPoint.x - this.player.position.x);
     this.player.rotation.y = -angle;
-    const muzzle = this.player.position.clone().add(new THREE.Vector3(Math.cos(angle) * .75, 1, Math.sin(angle) * .75));
-    const pooled = this.bulletPool.pop() || this.createProjectile();
-    const model = pooled.model;
-    model.position.copy(muzzle);
-    model.visible = true;
-    this.bullets.push({ ...pooled, x: muzzle.x, z: muzzle.z, vx: Math.cos(angle) * 20, vz: Math.sin(angle) * 20, life: 1.35, target, homing: target ? 4.2 : 0 });
+    const angles = this.boosts.multishot ? [angle, angle + .12] : [angle];
+    for (const projectileAngle of angles) {
+      const lateral = projectileAngle === angle ? 0 : .18;
+      const muzzle = this.player.position.clone().add(new THREE.Vector3(
+        Math.cos(projectileAngle) * .75 - Math.sin(projectileAngle) * lateral,
+        1,
+        Math.sin(projectileAngle) * .75 + Math.cos(projectileAngle) * lateral,
+      ));
+      const pooled = this.bulletPool.pop() || this.createProjectile();
+      pooled.model.position.copy(muzzle);
+      pooled.model.visible = true;
+      this.bullets.push({ ...pooled, x: muzzle.x, z: muzzle.z, vx: Math.cos(projectileAngle) * 21, vz: Math.sin(projectileAngle) * 21, life: 1.35, target, homing: target ? 4.5 : 0, pierce: this.boosts.pierce, hits: new Set() });
+    }
   }
 
   createProjectile() {
@@ -310,6 +439,8 @@ export class GuardGame {
   }
 
   damageEnemy(enemy, amount) {
+    if (!enemy || enemy.hp <= 0) return;
+    if (enemy === this.boss) enemy.damageTaken += amount;
     enemy.hp -= amount;
     enemy.hitFlash = .16;
     enemy.model.position.x += (Math.random() - .5) * .06;
@@ -317,12 +448,26 @@ export class GuardGame {
   }
 
   killEnemy(enemy) {
-    this.kills += enemy.config.score;
+    if (!enemy || enemy.hp > 0) return;
+    const position = enemy.model.position;
+    this.kills += enemy.config.score * this.multiplier;
+    if (!enemy.summoned) this.defeated++;
+    this.registerKill();
+    this.dropShard(position, Math.max(2, Math.ceil(enemy.config.score / 2)));
     this.remaining = Math.max(0, this.remaining - 1);
     this.scene.remove(enemy.model);
     this.enemies = this.enemies.filter(item => item !== enemy);
     if (enemy === this.boss) this.boss = null;
     this.spawnEffect(enemy.model.position, enemy.config.radius);
+  }
+
+  registerKill() {
+    this.multikillWindow = 2.4;
+    this.comboCharge = (this.comboCharge ?? 0) + 1;
+    if (this.comboCharge >= 8) {
+      this.multiplier = Math.min(4, this.multiplier + 1);
+      this.comboCharge = 0;
+    }
   }
 
   spawnEffect(position, radius) {
@@ -346,12 +491,14 @@ export class GuardGame {
   }
 
   damagePlayer(amount) {
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - Math.max(3, amount - this.boosts.magnet * .5));
+    this.hurtFlash = .35;
     this.checkFailure();
   }
 
   damageCastle(amount) {
     this.castleHp = Math.max(0, this.castleHp - amount);
+    this.hurtFlash = .5;
     this.checkFailure();
   }
 
@@ -407,9 +554,20 @@ export class GuardGame {
       bullet.model.position.set(bullet.x, 1, bullet.z);
       let hit = null;
       for (const enemy of [...this.enemies, ...(this.boss ? [this.boss] : [])]) {
+        if (bullet.hits.has(enemy)) continue;
         if (segmentDistance(enemy.x, enemy.z, previousX, previousZ, bullet.x, bullet.z) < enemy.config.radius + .2) { hit = enemy; break; }
       }
-      if (hit) { this.damageEnemy(hit, 17); this.removeBullet(bullet); continue; }
+      if (hit) {
+        bullet.hits.add(hit);
+        this.damageEnemy(hit, 17 * (1 + this.boosts.damage * .22));
+        if (hit === this.boss && this.boss.hp / this.boss.maxHp <= .5 && this.boss.damageTaken > 600 && !this.boss.rewarded && this.pendingRewards.length === 0) {
+          this.boss.rewarded = true;
+          this.collectShard(6);
+        }
+        if (bullet.pierce > 0) { bullet.pierce--; bullet.target = null; }
+        else this.removeBullet(bullet);
+        continue;
+      }
       if (bullet.life <= 0 || bullet.x < PROJECTILE_BOUNDS.minX || bullet.x > PROJECTILE_BOUNDS.maxX || bullet.z < PROJECTILE_BOUNDS.minZ || bullet.z > PROJECTILE_BOUNDS.maxZ) this.removeBullet(bullet);
     }
   }
@@ -456,13 +614,16 @@ export class GuardGame {
     if (input.lengthSq() > 1) input.normalize();
     let speed = 6.8;
     this.dash.cooldown = Math.max(0, this.dash.cooldown - delta);
-    if ((this.keys.has('ShiftLeft') || this.keys.has('Space')) && this.dash.cooldown <= 0 && input.lengthSq() > .05) {
-      speed = 13;
+    if ((this.dashRequested || this.keys.has('ShiftLeft') || this.keys.has('Space')) && this.dash.cooldown <= 0 && input.lengthSq() > .05) {
       this.dash.cooldown = 1.2;
       this.dash.time = .16;
     }
+    this.dashRequested = false;
+    if (this.dash.time > 0) speed = 13;
     this.player.position.x = clamp(this.player.position.x + input.x * speed * delta, BOUNDS.x + .5, BOUNDS.x + BOUNDS.w - .5);
     this.player.position.z = clamp(this.player.position.z + input.y * speed * delta, BOUNDS.z + .5, BOUNDS.z + BOUNDS.d - .5);
+    const islandOffset = new THREE.Vector2(this.player.position.x - 6.5, this.player.position.z - 6).clampLength(0, 14);
+    this.player.position.set(6.5 + islandOffset.x, 0, 6 + islandOffset.y);
     for (const obstacle of OBSTACLES) {
       const delta2 = new THREE.Vector2(this.player.position.x - obstacle.x, this.player.position.z - obstacle.z);
       const min = obstacle.r + .42;
@@ -484,6 +645,7 @@ export class GuardGame {
       const distance = toPlayer.length();
       enemy.hitFlash = Math.max(0, enemy.hitFlash - delta);
       let desired = toPlayer.clone().normalize();
+      if (enemy.kind === 'beetle' && distance > 3.2) desired = new THREE.Vector2(GATE.x - enemy.x, GATE.y - enemy.z).normalize();
       if (enemy.kind === 'runner' && distance < 4) desired.set(-toPlayer.y, toPlayer.x).normalize();
       if (config.ranged && distance < config.ranged * .7) desired.multiplyScalar(-.7);
       enemy.x += desired.x * config.speed * delta;
@@ -504,9 +666,9 @@ export class GuardGame {
       else enemy.model.position.set(enemy.x, config.height * .4, enemy.z);
       enemy.model.rotation.y = Math.atan2(desired.x, desired.y) + Math.PI;
       enemy.material.emissive.setScalar(enemy.hitFlash > 0 ? .5 : 0);
-      if (!config.ranged && Math.hypot(enemy.x - GATE.x, enemy.z - GATE.y) < config.radius + 1.2) {
+      if (!config.ranged && Math.hypot(enemy.x - GATE.x, enemy.z - GATE.y) < config.radius + 1.2 && enemy.cooldown <= 0) {
         this.damageCastle(config.damage);
-        this.killEnemy(enemy);
+        enemy.cooldown = config.attack;
         continue;
       }
     }
@@ -517,7 +679,7 @@ export class GuardGame {
         const kinds = ['beetle', 'runner', 'flyer'];
         for (let index = 0; index < 3; index++) {
           const angle = Math.random() * Math.PI * 2;
-          this.spawnEnemy(kinds[index], { x: this.boss.x + Math.cos(angle) * 2.2, y: this.boss.z + Math.sin(angle) * 2.2 });
+          this.spawnEnemy(kinds[index], { x: this.boss.x + Math.cos(angle) * 2.2, y: this.boss.z + Math.sin(angle) * 2.2 }).summoned = true;
           this.remaining++;
         }
       }
@@ -535,22 +697,27 @@ export class GuardGame {
 
   update(delta, time) {
     this.world.update(time, LEVELS[this.levelIndex].weather);
-    if (['playing', 'clearing'].includes(this.state)) {
+    const activeBattle = !this.paused && ['playing', 'clearing'].includes(this.state);
+    if (activeBattle) {
       this.elapsed += delta;
       this.invulnerable = Math.max(0, this.invulnerable - delta);
+      this.multikillWindow = Math.max(0, this.multikillWindow - delta);
+      if (this.multikillWindow <= 0) {
+        this.multiplier = 1;
+        this.comboCharge = 0;
+      }
       this.movePlayer(delta);
       this.shootCooldown -= delta;
-      if ((this.firing || this.enemies.length > 0 || this.boss) && this.shootCooldown <= 0) { this.shoot(); this.shootCooldown = .17; }
+      if ((this.firing || this.enemies.length > 0 || this.boss) && this.shootCooldown <= 0) { this.shoot(); this.shootCooldown = .22 * Math.max(.45, 1 - this.boosts.quickreload * .18); }
+      this.updateShards(delta);
       if (this.state === 'playing') {
         this.updateSpawn(delta);
         this.updateEnemies(delta);
         let active = this.enemies.length + (this.boss ? 1 : 0);
-        if (this.state === 'playing' && this.levelIndex === LEVELS.length - 1 && this.roundIndex === 0 && active === 0 && this.spawnQueue.length === 0 && !this.boss) {
+        if (this.state === 'playing' && LEVELS[this.levelIndex].boss && this.roundIndex === LEVELS[this.levelIndex].rounds.length - 1 && active === 0 && this.spawnQueue.length === 0 && !this.bossSpawned) {
           this.spawnBoss();
           this.remaining++;
           active = 1;
-          this.state = 'clearing';
-          this.roundDelay = 1.8;
         }
         if (this.state === 'playing' && active === 0 && this.spawnQueue.length === 0) {
           if (this.roundIndex < LEVELS[this.levelIndex].rounds.length - 1) {
@@ -560,7 +727,6 @@ export class GuardGame {
         }
       }
       if (this.state === 'clearing') {
-        this.updateEnemies(delta);
         if (this.state === 'clearing') {
           this.roundDelay -= delta;
           if (this.roundDelay <= 0) { this.roundIndex++; this.beginRound(); }
@@ -571,10 +737,16 @@ export class GuardGame {
     }
     this.updateEffects(delta);
     if (!this.nearestThreat()) this.aimMarker.visible = false;
+    if (this.upgradeReady) {
+      this.onStatus({ state: 'upgrade', level: this.levelIndex + 1, levelName: LEVELS[this.levelIndex].name, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: this.enemies.length + (this.boss ? 1 : 0), round: this.roundIndex + 1 });
+      this.hudTimer = .2;
+      return;
+    }
     this.hudTimer -= delta;
+    this.hurtFlash = Math.max(0, this.hurtFlash - delta);
     if (this.hudTimer <= 0) {
       this.hudTimer = .08;
-      this.onTick({ state: this.state, level: this.levelIndex + 1, levelName: LEVELS[this.levelIndex].name, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: this.enemies.length + (this.boss ? 1 : 0) });
+      this.onTick({ state: this.paused && ['playing', 'clearing'].includes(this.state) ? 'paused' : this.state, level: this.levelIndex + 1, levelName: LEVELS[this.levelIndex].name, hp: this.hp, castleHp: this.castleHp, kills: this.kills, enemies: this.enemies.length + (this.boss ? 1 : 0) });
     }
     this.player.userData.crossbow.rotation.z = Math.sin(time * 8) * .05;
   }
