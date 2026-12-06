@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#081420" />
+    <meta name="description" content="守望海角：海岛城堡俯视角射击游戏，抵御六关怪兽潮，打开即玩。" />
+    <title>守望海角 · Castle Watch</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23081420'/%3E%3Cpath d='M13 48V29h8v-8h7v8h8v-8h7v8h8v19Z' fill='none' stroke='%2356d2c2' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div id="ui" class="ui">
+        <header id="hud">
+          <div class="hud-left">
+            <div class="hud-heading"><a href="../" aria-label="返回光屿游戏厅">←</a><span>守望海角</span></div>
+            <div class="subtitle" id="status">潮水正逼近城堡</div>
+          </div>
+          <div class="badges" id="badges">
+            <span id="level" class="badge level">Ⅰ <b id="level-value">1</b><i>/6</i></span>
+            <span id="enemy" class="badge">场上怪兽 <b>0</b></span>
+            <span id="kills" class="badge">得分 <b>0</b></span>
+            <span id="combo" class="badge combo"><b>×1</b> 连击倍率</span>
+            <button id="pause" type="button" hidden>Ⅱ 暂停</button>
+          </div>
+          <div class="vitals">
+            <div class="vital">
+              <span class="label">守望者 <b id="hp-text">100</b></span>
+              <div class="bar health"><i id="hp" style="width:100%"></i><u id="hp-ghost" style="width:100%"></u></div>
+            </div>
+            <div class="vital">
+              <span class="label">城门 <b id="castle-text">100</b></span>
+              <div class="bar gate"><i id="castle" style="width:100%"></i><u id="castle-ghost" style="width:100%"></u></div>
+            </div>
+            <div class="vital">
+              <span class="label">冲刺 <b id="dash-text">就绪</b></span>
+              <div class="bar dash"><i id="dash" style="width:100%"></i></div>
+            </div>
+          </div>
+          <div id="tide" class="tide"><p class="label"><span id="wave-label">第 1 / 2 波</span><b id="tide-text">0%</b></p><div class="meter"><i id="tide-fill" style="width:0%"></i></div><p class="label xp-label"><span>强化能量</span><b id="xp-text">0 / 8</b></p><div class="meter xp"><i id="xp-fill" style="width:0%"></i></div></div>
+          <div id="bossbar" class="bossbar" hidden><p><span>潮汐虫王</span><b id="boss-hp">100%</b></p><div class="bar boss"><i id="boss-fill" style="width:100%"></i></div></div>
+          <div id="loadout" class="loadout" aria-label="已获得强化"></div>
+        </header>
+        <div id="brief" class="panel">
+          <p class="panel-tag" id="brief-tag">第 1 关</p>
+          <strong id="brief-title">准备迎敌</strong>
+          <p id="brief-text">WASD 或方向键移动。自动锁定最近怪兽；按住鼠标左键可手动瞄准。</p>
+          <div id="guide" class="guide">
+            <div><b>01</b><strong>移动守卫</strong><span id="move-help">WASD / 方向键</span></div>
+            <div><b>02</b><strong>自动射击</strong><span>靠近怪兽自动射击</span></div>
+            <div><b>03</b><strong>收集强化</strong><span>捡起金色碎片升级</span></div>
+          </div>
+          <p id="goal" class="goal">清除两波怪兽；守望者和城门的生命值都不能归零。</p>
+          <div class="level-grid" id="level-grid"></div>
+          <button id="start" type="button">开始战斗</button>
+        </div>
+        <div id="overlay" class="modal" hidden>
+          <div class="modal-card">
+            <p class="eyebrow" id="overlay-tag">战斗结束</p>
+            <h2 id="overlay-title">潮汐退去</h2>
+            <p id="overlay-text">胜利</p>
+            <button id="overlay-button" type="button">继续</button>
+          </div>
+        </div>
+        <div id="controls" class="touch" hidden>
+          <div class="stick-zone" id="move-zone"><span id="stick"></span></div>
+          <button class="dash-zone" id="dash-zone" type="button">冲刺</button>
+          <div class="fire-zone" id="fire-zone">射击</div>
+        </div>
+        <div id="damage" class="damage" aria-hidden="true"></div>
+        <div id="hint" class="hint" hidden>自动射击已开启 · WASD / 方向键移动 · 空格冲刺 · 靠近金色碎片升级</div>
+        <footer>独立玩法 · 隶属光屿游戏厅</footer>
+      </div>
+    </div>
+  </body>
+</html>

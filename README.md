@@ -1,10 +1,11 @@
 # 光屿游戏厅 · Ailoong Arcade
 
-一个慢慢长大的单机游戏合集。当前有两款驻岛作品：3D 塔防《光豆防线》和俯视角射击《守望海角》。前者守住穿过暮光小岛的虫潮，后者操控守望者抵御六关怪兽潮。
+一个慢慢长大的单机游戏合集。当前有 3D 塔防《光豆防线》和生存动作游戏《虫潮：最后的防线》。原《守望海角》已合并为《虫潮》的剧情首章；无尽生存仍可从《虫潮》菜单直接进入。
 
 - 游戏大厅：<https://game.ailoong.net.cn/>
 - 直接进入光豆防线：<https://game.ailoong.net.cn/game.html>
-- 直接进入守望海角：<https://game.ailoong.net.cn/castle/>
+- 直接进入虫潮：<https://game.ailoong.net.cn/bugtide/>
+- 守望海角旧链接会进入第一章序章：<https://game.ailoong.net.cn/castle/>
 
 ## 运行
 
@@ -13,9 +14,9 @@ npm install
 npm run dev
 ```
 
-打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，游戏是 `http://localhost:5174/game.html`。守望海角使用独立端口，先执行 `npm run dev --prefix castle`，再打开 `http://localhost:5177/castle/`。
+打开终端显示的本地地址，默认大厅是 `http://localhost:5174/`，光豆防线是 `http://localhost:5174/game.html`，虫潮是 `http://localhost:5174/bugtide/`。
 
-守望海角的潮汐换防原型另开在 `/castle/tide-prototype/`（[线上试玩](https://game.ailoong.net.cn/castle/tide-prototype/)）。用 `1`、`2`、`3` 或点按信标换防，最多同时点亮两盏，守住城门两分钟。它只验证换防玩法，不替换 `/castle/` 的移动射击正式版。
+潮汐换防原型保留在 `/castle/tide-prototype/` 作为开发档案，不是首章的玩法。
 
 ```bash
 npm test
@@ -23,7 +24,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 会同时构建大厅、光豆防线和守望海角三个入口，并生成 `dist/`。主项目 `vite.config.js` 使用相对资源路径；守望海角固定使用 `/castle/` 子路径，避免主入口模板混入子项目。
+`npm run build` 将大厅、光豆防线、《虫潮》的静态发行版和海角旧入口生成到 `dist/`。`public/bugtide/` 是 Phaser 项目构建后同步的发行目录；其 `qingming/` 子路径独立于虫潮，不随虫潮章节更新替换。
 
 ## 操作
 
@@ -80,7 +81,7 @@ LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
 
 树皮和岩石使用 Poly Haven 的 CC0 材质，叶片纹理来自 EZ-Tree 1.1.0（MIT），来源与许可保存在 `public/ASSET-LICENSES.txt` 并随站点发布。七张 1K WebP 贴图共约 1.36 MiB，叶片使用无损编码；全部随网站托管，游戏运行不请求外部素材站点。此次采用项目内的树木生成器，没有引入 EZ-Tree 的完整运行时或升级 Three.js。近景树的三角形预算和可复现种子由 `tests/nature.test.js` 验证。
 
-大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，守望海角入口为 `castle/index.html`。新增游戏时保留这个边界，大厅只负责导航和展示，不把所有游戏的运行时塞进首页。
+大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，虫潮发行入口为 `public/bugtide/index.html`。大厅只负责导航和展示，不加载游戏运行时。
 
 ## 静态部署
 

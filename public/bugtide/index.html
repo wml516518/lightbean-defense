@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>虫潮 - Bug Tide</title>
+  <title>虫潮：最后的防线</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -108,8 +108,9 @@
       #rotate-hint { display: flex; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-RyxCclXN.js"></script>
+  <script type="module" crossorigin src="./assets/main-DBTWETBS.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/phaser-BIx6GGDc.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-Ck6psfuA.css">
 </head>
 <body>
   <div id="game-container">
@@ -118,27 +119,46 @@
       <strong>横屏作战</strong>
       <span>旋转设备，展开完整战场视野<br>WASD 或左侧摇杆移动 · 武器自动索敌</span>
     </div>
-    <div id="menu-screen">
-      <div class="eyebrow">TAP TO DEPLOY</div>
-      <h1>虫潮</h1>
-      <div class="subtitle">BUG TIDE</div>
-      <div class="tagline">自动索敌 · 三选一进化 · 无尽虫潮</div>
-      <div class="record-strip">
-        <div class="record-kicker">BEST<br>SURVIVAL</div>
-        <strong id="menu-record-time">--:--</strong>
-        <em id="menu-record-detail">尚无记录 · 第一次出击将写入档案</em>
-      </div>
-      <button class="start-btn" onclick="window.startGame()">开始游戏</button>
-      <button id="audio-toggle" onclick="window.toggleGameAudio()">🔊</button>
-      <button id="pause-btn" onclick="window.togglePause()" style="display:none;">⏸</button>
-      <div class="controls">
-        <span>W A S D</span> 或左侧摇杆移动 · 武器自动锁定最近目标<br>
-        穿过虫群，活得再久一点
-      </div>
+    <div id="menu-screen" class="key-art">
+      <div class="dispatch-nav"><a href="../">← 光屿游戏厅</a><span>海角电台 <i></i> 信号待恢复</span></div>
+      <main class="dispatch">
+        <p class="dispatch-code">生存行动 / 2086</p>
+        <h1>虫潮</h1>
+        <p class="dispatch-title">最后的防线</p>
+        <p class="dispatch-copy">大陆失联，海角成了最后的前哨。<br>让灯塔重新亮起来，给撤离船指一条路。</p>
+        <div class="dispatch-actions">
+          <button id="campaign-start" class="field-action"><span><small>剧情战役 · 第一章</small><b>守望海角</b></span><span aria-hidden="true">↗</span></button>
+          <button id="endless-start" class="field-action field-secondary"><span><small>自由挑战</small><b>无尽生存</b></span><span aria-hidden="true">→</span></button>
+        </div>
+        <p class="dispatch-record">无尽纪录 <strong id="menu-record-time">--:--</strong> <span id="menu-record-detail">尚无记录</span></p>
+      </main>
+      <div class="dispatch-caption"><span>海角前哨 · 灾变后第七天</span><span>WASD / 摇杆移动 · 武器自动射击</span></div>
     </div>
+    <section id="prologue" class="key-art" hidden aria-labelledby="story-title">
+      <button type="button" id="story-back" class="field-link">← 返回主菜单</button>
+      <div class="transmission">
+        <p id="story-count" class="dispatch-code"></p>
+        <div aria-live="polite">
+          <h2 id="story-title"></h2>
+          <p id="story-text"></p>
+        </div>
+        <div class="story-actions">
+          <button type="button" id="story-next" class="field-action"></button>
+          <button type="button" id="story-skip" class="field-link">跳过序章</button>
+        </div>
+      </div>
+    </section>
+    <button id="audio-toggle" type="button" aria-label="切换音效" onclick="window.toggleGameAudio()">🔊</button>
+    <button id="pause-btn" type="button" aria-label="暂停战斗" onclick="window.togglePause()" style="display:none;">Ⅱ</button>
+    <aside id="mission-hud" hidden aria-label="章节任务">
+      <div><strong>01 / 守望海角</strong><span id="mission-status">已修复 0 / 3</span></div>
+      <p id="mission-objective"></p>
+      <progress id="mission-meter" aria-label="当前任务进度" max="1" value="0"></progress>
+    </aside>
     <div id="gameover-screen">
-      <h1>💀 陨落</h1>
-      <div class="subtitle">你被虫群吞没了</div>
+      <p class="dispatch-code">行动结算 / FIELD REPORT</p>
+      <h1 id="result-title">生存结束</h1>
+      <div class="subtitle" id="result-text"></div>
       <div class="stats">
         <div class="stat">
           <div class="stat-value" id="final-time">0:00</div>
@@ -161,12 +181,13 @@
         <p id="record-message">等待本局结算</p>
         <div id="record-history" class="record-history"></div>
       </div>
-      <button class="restart-btn" onclick="window.restartGame()">再来一局</button>
+      <button class="restart-btn" id="result-retry" onclick="window.restartGame()">再来一局</button>
+      <button type="button" class="field-link" data-main-menu>返回主菜单</button>
     </div>
     <div id="hud" style="display:none;"></div>
     <div id="levelup-overlay">
-      <div id="levelup-title">⬆ 升级!</div>
-      <div id="levelup-subtitle">选择一个强化</div>
+      <div id="levelup-title">选择一项强化</div>
+      <div id="levelup-subtitle">选择后继续战斗</div>
       <div id="upgrade-choices"></div>
     </div>
     <div id="death-prompt">
@@ -182,6 +203,7 @@
       <div id="pause-actions">
         <button id="resume-btn">继续游戏</button>
         <button id="pause-restart-btn">重新开始</button>
+        <button type="button" class="field-link" data-main-menu>返回主菜单</button>
       </div>
     </div>
   </div>
