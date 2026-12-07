@@ -18,15 +18,23 @@
       <span>海岸救援频段 <i></i> 86.03 MHz</span>
     </header>
     <section class="front-copy" id="menu-screen" aria-labelledby="game-title">
-      <div class="eyebrow">最后的防线 <span></span> 3D 版</div>
+      <div class="menu-eyebrow">
+        <div class="eyebrow">最后的防线 <span></span> 3D 版</div>
+        <span class="build-mark">ARCHIVE / 01—C</span>
+      </div>
       <h1 id="game-title">虫潮<span>BUG TIDE</span></h1>
       <p class="chapter">第一章 <b>守望海角</b></p>
       <p class="lead">撤离船还在外海等候。三座中继站失联，只有你能让灯塔重新亮起来。</p>
+      <div class="menu-intel" aria-label="任务情报">
+        <div><span>任务</span><strong>重启航标</strong></div>
+        <div><span>海域</span><strong>守望海角</strong></div>
+        <div><span>威胁</span><strong>虫群 / 虫王</strong></div>
+      </div>
       <div class="action-row">
         <button type="button" id="campaign-start" class="primary">开始剧情 <span aria-hidden="true">↗</span></button>
         <button type="button" id="endless-start" class="secondary">无尽生存</button>
       </div>
-      <p class="input-note">WASD / 方向键或触屏摇杆移动 · 靠近虫群自动射击</p>
+      <p class="input-note"><kbd>WASD</kbd> 方向键或触屏摇杆移动 · 靠近虫群自动锁定射击</p>
     </section>
     <section class="front-copy" id="prologue" aria-labelledby="story-title" hidden>
       <p class="eyebrow" id="story-count"></p>
@@ -38,36 +46,72 @@
       </div>
       <button type="button" id="story-back" class="text-button">← 返回菜单</button>
     </section>
-    <footer class="front-footer"><span>守望海角 / 撤离航线 01</span><a href="../bugtide/">打开经典版 ↗</a></footer>
+    <footer class="front-footer"><span><i></i> 海岸前哨在线 / 撤离航线 01</span><a href="../bugtide/">打开经典版 ↗</a></footer>
   </main>
 
   <section class="hud" id="hud" aria-label="战场信息" hidden>
-    <div class="telemetry">
-      <div class="stat-head"><span>守望者 <span id="level">LV. 01</span></span><strong id="health-number">100 / 100</strong></div>
-      <progress id="health" aria-label="生命" max="100" value="100"></progress>
-      <progress id="experience" aria-label="强化经验" max="1" value="0"></progress>
-      <div class="stat-foot"><span id="timer">00:00</span><span id="score" hidden></span><span>击退 <b id="kills">0</b></span></div>
-    </div>
+    <div class="hud-atmosphere" aria-hidden="true"></div>
+    <aside class="telemetry" aria-label="守望者状态">
+      <div class="ranger-head">
+        <span class="status-lamp" aria-hidden="true"></span>
+        <span class="callsign">WATCHER <b>01</b></span>
+        <span id="level">LV. 01</span>
+      </div>
+      <div class="telemetry-main">
+        <div class="vitae-dial" id="vitae-dial" aria-hidden="true">
+          <span class="vitae-tick"></span>
+          <div class="vitae-read"><strong id="health-value">100</strong><small>生命</small></div>
+        </div>
+        <div class="telemetry-read">
+          <span class="read-label">VITAL STATUS</span>
+          <strong id="health-number" class="health-number">100 / 100</strong>
+          <div class="stat-line"><span>生存</span><b id="timer">00:00</b></div>
+          <div class="stat-line"><span>击退</span><b id="kills">0</b></div>
+          <div class="stat-line score-line" id="score-row" hidden><span>积分</span><b id="score">0</b></div>
+        </div>
+      </div>
+      <div class="xp-line"><span>强化进度</span><progress id="experience" aria-label="强化经验" max="1" value="0"></progress></div>
+      <progress id="health" class="sr-only" aria-label="生命" max="100" value="100"></progress>
+    </aside>
     <div class="mission" id="mission-hud">
-      <p class="eyebrow" id="mission-tag"></p>
-      <strong id="mission-title"></strong>
-      <p id="mission-text"></p>
-      <p id="event-note" hidden></p>
-      <p id="supply-note" hidden></p>
+      <div class="mission-rail"><span>FIELD DIRECTIVE</span><i></i><b id="mission-tag"></b><em>CAPE / 07</em></div>
+      <div class="mission-main">
+        <span class="beacon-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="mission-copy">
+          <strong id="mission-title"></strong>
+          <p id="mission-text"></p>
+        </div>
+      </div>
+      <div id="event-note" class="event-note" hidden>
+        <span class="event-kicker">环境警报</span>
+        <strong id="event-time"></strong>
+        <span id="event-copy"></span>
+      </div>
+      <div id="supply-note" class="supply-note" hidden>
+        <span class="supply-glyph" aria-hidden="true">◇</span>
+        <span id="supply-copy"></span>
+      </div>
       <progress id="repair" aria-label="中继站修复进度" max="4" value="0" hidden></progress>
       <progress id="boss" aria-label="虫王生命" max="1" value="0" hidden></progress>
     </div>
     <div class="hud-right">
-      <button type="button" id="pause" class="secondary" aria-label="暂停游戏">Ⅱ <span>暂停</span></button>
-      <div id="radar" aria-hidden="true"><div id="radar-enemies"></div><i id="radar-player"></i><i id="radar-goal"></i></div>
+      <button type="button" id="pause" class="secondary" aria-label="暂停游戏"><span class="pause-glyph" aria-hidden="true"></span><span>暂停</span></button>
+      <div class="radar-module">
+        <div class="radar-head"><span>近岸扫描</span><b>LIVE</b></div>
+        <div id="radar" aria-hidden="true"><span class="radar-sweep"></span><span class="radar-axis"></span><div id="radar-enemies"></div><i id="radar-player"></i><i id="radar-goal"></i></div>
+        <div class="radar-foot"><span>N</span><span>1 : 42</span></div>
+      </div>
     </div>
     <div id="waypoint" class="waypoint" aria-hidden="true" hidden><span id="waypoint-arrow"></span><b id="waypoint-label"></b></div>
-    <div class="joystick" id="joystick" aria-label="触屏移动摇杆"><span></span></div>
-    <p class="field-note">WASD / 方向键移动 <span>·</span> 自动射击 <span>·</span> ESC 暂停</p>
+    <div class="joystick" id="joystick" aria-label="触屏移动摇杆"><span></span><b>移动</b></div>
+    <p class="field-note"><kbd>WASD</kbd> 移动<i></i><kbd>AUTO</kbd> 自动锁定<i></i><kbd>ESC</kbd> 暂停</p>
   </section>
 
   <div id="overlay" class="scrim" hidden>
     <section class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+      <span class="panel-corner panel-corner-a" aria-hidden="true"></span>
+      <span class="panel-corner panel-corner-b" aria-hidden="true"></span>
+      <div class="panel-code"><span>FIELD REPORT</span><b>CAPE / 07</b></div>
       <p class="eyebrow" id="panel-tag"></p>
       <h2 id="panel-title"></h2>
       <p class="lead" id="panel-text"></p>

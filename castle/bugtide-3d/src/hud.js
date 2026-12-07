@@ -14,8 +14,8 @@ const TRANSMISSIONS = [
 export function createHud({ start, resume, menu }) {
   const fields = Object.fromEntries([
     'front', 'menu-screen', 'cover', 'prologue', 'story-count', 'story-title', 'story-text', 'story-next', 'story-back',
-    'story-skip', 'campaign-start', 'endless-start', 'hud', 'health', 'health-number', 'experience', 'level', 'timer', 'kills',
-    'mission-tag', 'mission-title', 'mission-text', 'repair', 'boss', 'score', 'event-note', 'supply-note', 'radar-player', 'radar-goal', 'radar-enemies', 'waypoint', 'waypoint-arrow',
+    'story-skip', 'campaign-start', 'endless-start', 'hud', 'health', 'health-value', 'health-number', 'vitae-dial', 'experience', 'level', 'timer', 'kills',
+    'mission-tag', 'mission-title', 'mission-text', 'repair', 'boss', 'score', 'score-row', 'event-note', 'event-time', 'event-copy', 'supply-note', 'supply-copy', 'radar-player', 'radar-goal', 'radar-enemies', 'waypoint', 'waypoint-arrow',
     'waypoint-label', 'pause', 'overlay', 'panel-tag', 'panel-title', 'panel-text', 'panel-actions', 'panel-primary',
     'panel-menu', 'upgrade-options', 'webgl-error',
   ].map(id => [id, byId(id)]));
@@ -77,7 +77,10 @@ export function createHud({ start, resume, menu }) {
 
   function update(state) {
     fields.health.value = state.player.health;
+    fields['health-value'].textContent = String(Math.ceil(state.player.health));
     text('health-number', `${Math.ceil(state.player.health)} / ${state.player.maxHealth}`);
+    fields['vitae-dial'].style.setProperty('--health', `${Math.max(0, Math.min(100, state.player.health / state.player.maxHealth * 100))}%`);
+    fields['vitae-dial'].classList.toggle('is-low', state.player.health <= state.player.maxHealth * 0.3);
     fields.experience.max = state.experienceToNext;
     fields.experience.value = state.experience;
     text('level', `LV. ${pad(state.level)}`);
@@ -90,7 +93,7 @@ export function createHud({ start, resume, menu }) {
     const supply = endless ? supplyTarget(state) : null;
     visible('repair', Boolean(relay));
     visible('boss', Boolean(boss));
-    visible('score', endless);
+    visible('score-row', endless);
     visible('event-note', endless && Boolean(state.event));
     visible('supply-note', endless && Boolean(supply || state.boostTimer > 0));
     if (boss) {
@@ -109,14 +112,17 @@ export function createHud({ start, resume, menu }) {
       text('mission-text', '保持移动，靠近时会自动射击。');
     } else {
       text('mission-tag', '无尽生存');
-      text('score', `积分 ${state.score}`);
+    text('score', String(state.score));
       text('mission-title', state.event?.title ?? '守住海角');
       visible('mission-text', !state.event);
       text('mission-text', '移动并击退虫群，升级时选择强化。');
-      if (state.event) text('event-note', `${Math.ceil(state.event.remaining)} 秒 · ${state.event.text}`);
+      if (state.event) {
+        text('event-time', String(Math.max(0, Math.ceil(state.event.remaining))));
+        text('event-copy', state.event.text);
+      }
       const instruction = state.carryingSalt ? '把盐晶送入任意中继站光圈' : supply ? '拾取蓝色盐晶' : '';
       const boost = state.boostTimer > 0 ? `增伤 50% · ${Math.ceil(state.boostTimer)} 秒` : '';
-      text('supply-note', [instruction, boost].filter(Boolean).join('　'));
+      text('supply-copy', [instruction, boost].filter(Boolean).join(' · '));
     }
     if (!endless) visible('mission-text', true);
     radarDot(fields['radar-player'], state.player);
@@ -168,17 +174,24 @@ export function createHud({ start, resume, menu }) {
     visible('panel-actions', kind !== 'upgrade');
     visible('upgrade-options', kind === 'upgrade');
     if (kind === 'upgrade') {
-      text('panel-tag', '获得强化');
-      text('panel-title', '战地补给');
-      text('panel-text', '选一项强化，继续迎战。');
-      const options = state.choices.map(key => {
+      text('panel-tag', '战地补给 // REQUISITION');
+      text('panel-title', '装备升级');
+      text('panel-text', '从本次打捞的虫壳中选一项改造，继续守住海岸。');
+      const icons = { damage: '✦', fireRate: '≡', multishot: '⋔', speed: '↟', repair: '✚' };
+      const options = state.choices.map((key, index) => {
         const button = document.createElement('button');
+        const order = document.createElement('span');
+        const icon = document.createElement('i');
         const name = document.createElement('strong');
         const description = document.createElement('small');
+        order.className = 'upgrade-index';
+        order.textContent = pad(index + 1);
+        icon.className = 'upgrade-icon';
+        icon.textContent = icons[key];
         name.textContent = UPGRADES[key].name;
         description.textContent = UPGRADES[key].description;
         button.type = 'button';
-        button.append(name, description);
+        button.append(order, icon, name, description);
         button.addEventListener('click', () => {
           if (state.chooseUpgrade(key)) resume();
         });
@@ -193,9 +206,9 @@ export function createHud({ start, resume, menu }) {
       ? `存活 ${time(report.time)} · 击退 ${report.kills} 只 · 等级 ${report.level} · ${report.score} 分。历史最高 ${report.bestScore} 分，最长存活 ${time(report.bestTime)}。`
       : `坚持了 ${time(state.elapsed)}，击退 ${state.kills} 只虫。保持移动，射击由守望者自动完成。`;
     const content = {
-      paused: ['战斗暂停', '信号待命', '虫群和修复进度已暂停。', '继续战斗'],
-      victory: ['任务完成', '灯塔重新亮起。', '三座中继站已恢复，虫王被击退。外海的撤离船终于看见了航标。', '再次部署'],
-      defeat: ['作战结束', '信号中断。', defeatText, '再试一次'],
+      paused: ['通信静默 // STANDBY', '行动暂停', '虫群与中继站进度已冻结。返回时保持警戒。', '继续战斗'],
+      victory: ['航标重启 // BEACON ONLINE', '灯塔重新亮起。', '三座中继站已恢复，虫王被击退。外海的撤离船终于看见了航标。', '再次部署'],
+      defeat: ['生命信号丢失 // KIA', '海岸失守。', defeatText, '重新部署'],
     }[kind];
     for (const [index, id] of ['panel-tag', 'panel-title', 'panel-text', 'panel-primary'].entries()) text(id, content[index]);
     fields['panel-primary'].focus();

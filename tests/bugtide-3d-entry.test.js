@@ -13,7 +13,7 @@ test('the lobby and old Cape entrance point to the same 3D Bug Tide game', () =>
 test('3D entry offers both modes, the story, battle HUD and a WebGL fallback link', () => {
   const page = source('bugtide-3d/index.html');
   assert.match(page, /<canvas id="scene"/);
-  for (const id of ['campaign-start', 'endless-start', 'prologue', 'mission-hud', 'joystick', 'event-note', 'supply-note', 'score', 'webgl-error']) {
+  for (const id of ['campaign-start', 'endless-start', 'prologue', 'mission-hud', 'joystick', 'vitae-dial', 'health-value', 'score-row', 'event-note', 'event-time', 'event-copy', 'supply-note', 'supply-copy', 'webgl-error']) {
     assert.ok(page.includes(`id="${id}"`), id);
   }
   assert.match(page, /href="\.\.\/bugtide\/"/);
