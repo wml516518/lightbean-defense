@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070f" />
+    <meta
+      name="description"
+      content="人格星图：28 道情境题，约 3 分钟，基于四组人格倾向模型，生成你的 16 型人格坐标与可分享星图海报。"
+    />
+    <title>人格星图 · 16 型人格倾向测试</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon-CYWNUUOH.svg" />
+    <script type="module" crossorigin src="./assets/index-Bu_aArJe.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BepchsO8.css">
+  </head>
+  <body>
+    <div class="site-atmosphere" aria-hidden="true">
+      <div class="aurora aurora-violet"></div>
+      <div class="aurora aurora-teal"></div>
+      <div class="aurora aurora-amber"></div>
+      <canvas id="starfield"></canvas>
+      <div class="grain"></div>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="./" data-action="home" aria-label="人格星图首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <g class="brand-lines">
+            <line x1="7" y1="16" x2="17" y2="7" />
+            <line x1="17" y1="7" x2="30" y2="13" />
+            <line x1="30" y1="13" x2="27" y2="29" />
+            <line x1="27" y1="29" x2="12" y2="31" />
+            <line x1="12" y1="31" x2="7" y2="16" />
+            <line x1="17" y1="7" x2="27" y2="29" />
+          </g>
+          <g class="brand-stars">
+            <circle cx="7" cy="16" r="1.6" />
+            <circle cx="17" cy="7" r="2.1" />
+            <circle cx="30" cy="13" r="1.5" />
+            <circle cx="27" cy="29" r="1.9" />
+            <circle cx="12" cy="31" r="1.4" />
+          </g>
+        </svg>
+        <span class="brand-copy">
+          <strong>人格星图</strong>
+          <small>PERSONALITY ATLAS</small>
+        </span>
+      </a>
+      <div class="header-side" aria-hidden="true">
+        <span class="header-meta">16 TYPES</span>
+        <span class="header-rule"></span>
+        <span class="header-meta">28 QUESTIONS</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="landing-view" class="view landing-view">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> A QUIET WAY TO KNOW YOURSELF</p>
+            <h1>找到你的<br /><em>人格星图</em></h1>
+            <p class="lede">
+              28 道情境题，约 3 分钟。不是把你放进四个字母里，而是画出此刻更接近你的坐标。
+            </p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-action="start">
+                开始测试 <span class="button-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="button button-ghost" type="button" id="resume-button" hidden></button>
+            </div>
+            <div class="hero-meta">
+              <span>28 道情境题</span>
+              <i aria-hidden="true"></i>
+              <span>约 3 分钟</span>
+              <i aria-hidden="true"></i>
+              <span>结果可分享</span>
+            </div>
+            <p class="hero-note">基于四组人格倾向模型自行编写 · 非官方 MBTI · 非临床诊断</p>
+          </div>
+
+          <div class="atlas-stage" aria-hidden="true">
+            <div class="atlas-head">
+              <span>THE 16-POINT ATLAS</span>
+              <span>四组人格 · 十六种坐标</span>
+            </div>
+            <div class="type-grid" id="type-grid"></div>
+            <div class="sample-result">
+              <div class="sample-top">
+                <span class="mono">SAMPLE RESULT</span>
+                <span class="sample-dot"></span>
+              </div>
+              <div class="sample-code">INFJ</div>
+              <div class="sample-name">星语者 <span>· 示例</span></div>
+              <div class="sample-axes">
+                <div class="sample-axis">
+                  <span>I 内向</span>
+                  <div class="sample-track"><i style="width: 82%"></i></div>
+                  <b>82</b>
+                </div>
+                <div class="sample-axis">
+                  <span>N 直觉</span>
+                  <div class="sample-track"><i style="width: 74%"></i></div>
+                  <b>74</b>
+                </div>
+                <div class="sample-axis">
+                  <span>F 情感</span>
+                  <div class="sample-track"><i style="width: 68%"></i></div>
+                  <b>68</b>
+                </div>
+                <div class="sample-axis">
+                  <span>J 判断</span>
+                  <div class="sample-track"><i style="width: 61%"></i></div>
+                  <b>61</b>
+                </div>
+              </div>
+              <p>你的结果会是一张完整的星图。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="statement reveal">
+          <span class="mono">01 / WHY THIS TEST</span>
+          <p>不是把你放进四个字母里，<br />而是给你一张可以继续生长的地图。</p>
+        </div>
+
+        <div class="feature-grid reveal">
+          <article>
+            <span class="mono">01</span>
+            <h3>四维坐标</h3>
+            <p>在能量、信息、决策、节奏四组维度上，看见你更自然的偏好。</p>
+          </article>
+          <article>
+            <span class="mono">02</span>
+            <h3>优势与盲区</h3>
+            <p>不吹捧，也不吓唬。给出具体、可验证的描述，留出修正空间。</p>
+          </article>
+          <article>
+            <span class="mono">03</span>
+            <h3>关系与成长</h3>
+            <p>理解自己如何工作、如何靠近别人，以及下一步可以练习什么。</p>
+          </article>
+        </div>
+
+        <section class="method reveal">
+          <div class="method-title">
+            <span class="mono">02 / HOW IT WORKS</span>
+            <h2>安静地回答，<br />诚实地看见。</h2>
+          </div>
+          <div class="method-steps">
+            <div>
+              <span class="mono">01</span>
+              <p>凭第一反应作答，不需要反复揣摩“应该选什么”。</p>
+            </div>
+            <div>
+              <span class="mono">02</span>
+              <p>四个维度独立计分。遇到平局时，会追加一道校准题。</p>
+            </div>
+            <div>
+              <span class="mono">03</span>
+              <p>得到一张包含倾向、优势、盲区与成长提示的星图。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="disclaimer reveal">
+          <p>
+            本测试基于 MBTI 的四组人格倾向模型自行编写题目，不使用官方题目，也不属于官方 MBTI
+            认证测评。结果只用于自我探索，不构成心理诊断或专业建议。
+          </p>
+        </section>
+
+        <section class="final-cta reveal">
+          <span class="mono">READY WHEN YOU ARE</span>
+          <h2>现在，画下你的坐标。</h2>
+          <button class="button button-primary" type="button" data-action="start">
+            开始测试 <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </section>
+      </section>
+
+      <section id="test-view" class="view test-view" hidden>
+        <div class="test-shell">
+          <div class="test-top">
+            <button class="text-button" type="button" data-action="exit-test">← 退出</button>
+            <span class="mono" id="test-progress-label">QUESTION 01 / 28</span>
+            <span class="mono" id="test-percent">0%</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="test-progress-fill"></div>
+          </div>
+          <div class="question-panel" id="question-panel"></div>
+          <div class="test-footer">
+            <button class="text-button" type="button" id="prev-button" data-action="prev">← 上一题</button>
+            <span>凭第一反应选择，没有好坏之分</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="result-view" class="view result-view" hidden>
+        <div id="result-root"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>人格星图 · PERSONALITY ATLAS</span>
+      <span>用四个维度，画一张此刻的你。</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

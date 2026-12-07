@@ -601,6 +601,189 @@ img {
   text-align: right;
 }
 
+.atlas-deck {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.78fr) minmax(480px, 1.22fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  margin-top: clamp(12px, 2vh, 24px);
+  padding: clamp(42px, 6vh, 76px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.atlas-intro h2 {
+  max-width: 10em;
+  margin: 18px 0 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.2vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.16;
+}
+
+.atlas-intro h2 em {
+  color: var(--brass-light);
+  font-style: normal;
+}
+
+.atlas-intro > p:not(.eyebrow) {
+  max-width: 30em;
+  margin: 19px 0 24px;
+  color: var(--mist);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.atlas-link span {
+  color: var(--brass);
+}
+
+.atlas-ticket {
+  position: relative;
+  display: flex;
+  min-height: 338px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 26px 20px;
+  border: 1px solid rgba(184, 164, 244, 0.3);
+  background:
+    radial-gradient(circle at 80% 18%, rgba(184, 164, 244, 0.2), transparent 34%),
+    radial-gradient(circle at 18% 86%, rgba(127, 227, 202, 0.14), transparent 38%),
+    linear-gradient(145deg, #0c1324 0%, #080c18 58%, #060a13 100%);
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+  color: var(--paper);
+  text-decoration: none;
+  transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+
+.atlas-ticket::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: radial-gradient(circle, rgba(225, 234, 255, 0.8) 0.7px, transparent 1px);
+  background-size: 43px 47px;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.atlas-ticket::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.025));
+  pointer-events: none;
+}
+
+.atlas-ticket > * {
+  position: relative;
+  z-index: 1;
+}
+
+.atlas-ticket-top,
+.atlas-ticket-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #8d99b7;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.atlas-ticket-top span:first-child {
+  color: #c9b8ff;
+}
+
+.atlas-ticket-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0 18px;
+}
+
+.atlas-ticket-copyblock {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.atlas-ticket-kicker {
+  color: #7fe3ca;
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.16em;
+}
+
+.atlas-ticket-code {
+  margin-top: 7px;
+  font-family: "Baskerville", "Iowan Old Style", Georgia, serif;
+  font-size: clamp(3.2rem, 4.7vw, 5rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.atlas-ticket-name {
+  margin-top: 7px;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  letter-spacing: 0.08em;
+}
+
+.atlas-ticket-copy {
+  max-width: 20em;
+  margin-top: 12px;
+  color: #aab5cc;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.atlas-ticket-glyph {
+  width: clamp(120px, 15vw, 200px);
+  height: auto;
+  flex: 0 0 auto;
+  color: #7fe3ca;
+}
+
+.atlas-orbit {
+  fill: none;
+  stroke: rgba(127, 227, 202, 0.2);
+  stroke-dasharray: 3 7;
+  stroke-width: 1;
+}
+
+.atlas-lines {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  opacity: 0.76;
+}
+
+.atlas-stars circle {
+  fill: var(--paper);
+  filter: drop-shadow(0 0 5px rgba(127, 227, 202, 0.9));
+}
+
+.atlas-ticket-foot {
+  padding-top: 14px;
+  border-top: 1px solid rgba(184, 164, 244, 0.16);
+}
+
+.atlas-ticket-foot span:last-child {
+  color: #d9ccff;
+}
+
+.atlas-ticket:hover {
+  border-color: rgba(184, 164, 244, 0.62);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+  transform: translateY(-3px);
+}
+
+.atlas-ticket:hover .atlas-lines {
+  stroke: #b8f4e8;
+}
+
 .harbor {
   padding: clamp(35px, 5vh, 64px) 0 clamp(50px, 8vh, 100px);
   border-top: 1px solid var(--line);
@@ -907,6 +1090,15 @@ img {
     grid-template-columns: 1fr 1fr;
   }
 
+  .atlas-deck {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .atlas-intro h2 {
+    max-width: 14em;
+  }
+
   .berth-principles {
     grid-column: 1 / -1;
     padding-left: 0;
@@ -979,6 +1171,36 @@ img {
 
   .manifest {
     display: none;
+  }
+
+  .atlas-break {
+    display: none;
+  }
+
+  .atlas-ticket {
+    min-height: 306px;
+    padding: 20px 19px 17px;
+  }
+
+  .atlas-ticket-top span:last-child {
+    display: none;
+  }
+
+  .atlas-ticket-body {
+    gap: 12px;
+  }
+
+  .atlas-ticket-glyph {
+    width: 108px;
+  }
+
+  .atlas-ticket-copy {
+    font-size: 11px;
+  }
+
+  .atlas-ticket-foot {
+    gap: 10px;
+    font-size: 7px;
   }
 
   .game-card {
