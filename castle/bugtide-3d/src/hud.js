@@ -155,7 +155,7 @@ export function createHud({ start, resume, menu }) {
     const target = relay || boss || supply;
     visible('waypoint', Boolean(target));
     if (!target) return;
-    const { x, y } = view.project(target.x, relay ? 2.65 : 2.1, target.z);
+    const { x, y } = view.project(target.x, view.heightAt(target.x, target.z) + (relay ? 2.65 : 2.1), target.z);
     const top = window.innerWidth <= 680 ? 0.28 : 0.22;
     const left = window.innerWidth <= 680 ? 0.18 : 0.11;
     const screenX = clamp(x, left, 1 - left);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Raycaster, Vector3 } from 'three';
 import { WORLD_BOUNDS, createBattleState } from '../src/rules.js';
+import { createIsland } from '../src/island.js';
 import { createThreeDView } from '../src/view.js';
 
 function createView(state) {
@@ -67,12 +68,44 @@ test('view renders pickup and meteor danger areas and removes them on restart', 
 
 test('coastal rocks do not hide enemies arriving at the front of the island', () => {
   const view = createView(createBattleState({ mode: 'endless' }));
-  const outcrops = view.scene.getObjectsByProperty('isInstancedMesh', true).filter(mesh => mesh.geometry.type === 'IcosahedronGeometry');
+  const outcrops = view.scene.getObjectByName('coastal rocks');
   view.scene.updateMatrixWorld(true);
   for (let x = -8; x <= 8; x += 1) {
     const approach = new Vector3(x, 0.35, WORLD_BOUNDS.maxZ).sub(view.camera.position);
     const sightline = new Raycaster(view.camera.position, approach.clone().normalize(), 0, approach.length());
-    assert.equal(sightline.intersectObjects(outcrops).length, 0, `shoreline blocked at x=${x}`);
+    assert.equal(sightline.intersectObject(outcrops).length, 0, `shoreline blocked at x=${x}`);
   }
+  view.dispose();
+});
+
+test('island builds layered terraces and the approved landmark set', () => {
+  const terrain = createIsland();
+  const start = terrain.heightAt(0, 7);
+  const center = terrain.heightAt(0, -6);
+  const lighthouse = terrain.heightAt(14, -22.2);
+  assert.ok(center - start > 0.35, 'central relay should sit on a raised mesa');
+  assert.ok(lighthouse > center, 'lighthouse promontory should be the highest tier');
+  for (const name of ['central mesa', 'east terrace', 'dock terrace', 'lighthouse promontory', 'salt pools', 'shipwreck', 'keeper cottage', 'causeway bridge']) {
+    assert.ok(terrain.island.getObjectByName(name), name);
+  }
+  for (let z = 7; z >= -6; z -= 0.1) {
+    assert.ok(Math.abs(terrain.heightAt(0, z - 0.1) - terrain.heightAt(0, z)) < 0.12, `abrupt central rise at z=${z}`);
+  }
+});
+
+test('actors, bullets and relay stations follow the layered ground', () => {
+  const state = createBattleState({ mode: 'campaign' });
+  state.player.x = 0;
+  state.player.z = -6;
+  state.bullets = [{ id: 901, x: 0, z: -6, vx: 1, vz: 0 }];
+  state.effects = [{ id: 902, x: 0, z: -6, radius: 0.5, life: 0.2, maxLife: 0.2 }];
+  const view = createView(state);
+  view.sync();
+  const center = view.heightAt(0, -6);
+  const dock = view.heightAt(-9, 5);
+  assert.ok(Math.abs(view.actors.player.model.position.y - center) < 0.001);
+  assert.ok(Math.abs(view.actors.bullets.get(901).model.position.y - center - 0.61) < 0.001);
+  assert.ok(Math.abs(view.actors.effects.get(902).model.position.y - center - 0.34) < 0.001);
+  assert.ok(Math.abs(view.scene.getObjectByName('relay-station-0').position.y - dock) < 0.001);
   view.dispose();
 });
