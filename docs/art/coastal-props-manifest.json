@@ -1,0 +1,61 @@
+{
+  "status": "local_visual_review",
+  "generator": "assets-src/blender/build_coastal_props.py",
+  "source_tool": "Blender",
+  "engine": "Three.js",
+  "provenance": "project-authored",
+  "license": "project-authored; no new third-party assets",
+  "technical_checks_passed": true,
+  "approval": "awaiting_user_visual_review",
+  "assets": [
+    {
+      "id": "rocks",
+      "source": "assets-src/blender/rocks.blend",
+      "path": "public/models/rocks.glb",
+      "variants": 6,
+      "triangles": 1164,
+      "bytes": 111440
+    },
+    {
+      "id": "evacuation-vessel",
+      "generator": "assets-src/blender/build_rescue_cutter.py",
+      "source": "assets-src/blender/evacuation-vessel.blend",
+      "path": "public/models/evacuation-vessel.glb",
+      "triangles": 28766,
+      "bytes": 3851096,
+      "textures": {
+        "count": 14,
+        "embedded": true,
+        "color_space": "sRGB color; linear normal and ORM",
+        "occlusion": "Blender contact bake on TEXCOORD_1",
+        "source_directory": "assets-src/blender/rescue-cutter-textures"
+      },
+      "pivot": "same waterline origin as the previous cutter",
+      "collision": "none; scenery vessel",
+      "technical_checks_passed": true,
+      "approval": "awaiting_user_visual_review"
+    },
+    {
+      "id": "shipwreck",
+      "source": "assets-src/blender/shipwreck.blend",
+      "path": "public/models/shipwreck.glb",
+      "triangles": 2260,
+      "bytes": 155456
+    },
+    {
+      "id": "sea-surface",
+      "source": "castle/bugtide-3d/src/sea.js",
+      "path": "castle/bugtide-3d/src/sea.js",
+      "kind": "runtime procedural shader and tessellated surface",
+      "source_tool": "Three.js with Reflector",
+      "triangles": 61440,
+      "shore_texture": [256, 256],
+      "reflection_target": [768, 512],
+      "pivot": "world mean sea level -3.45",
+      "collision": "none; visual surface only",
+      "license": "project-authored; Three.js dependency retains its existing MIT license",
+      "technical_checks_passed": true,
+      "approval": "awaiting_user_visual_review"
+    }
+  ]
+}

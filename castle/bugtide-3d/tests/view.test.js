@@ -23,6 +23,16 @@ test('view creates real 3D actors and syncs scene graph children', () => {
   view.dispose();
 });
 
+test('disposing a view releases the sea reflection target and shore texture', () => {
+  const view = createView(createBattleState({ mode: 'campaign' }));
+  const water = view.scene.getObjectByName('storm sea');
+  const released = [];
+  water.getRenderTarget().addEventListener('dispose', () => released.push('reflection'));
+  water.material.uniforms.shoreDepth.value.addEventListener('dispose', () => released.push('shore'));
+  view.dispose();
+  assert.deepEqual(released.sort(), ['reflection', 'shore']);
+});
+
 test('hero legs swing in opposition and the weapon recoils from its stored resting pose', () => {
   const state = createBattleState({ mode: 'endless' });
   const view = createView(state);
@@ -160,6 +170,41 @@ test('landscape view fits the four battle boundaries on screen', () => {
       }
     }
   }
+  view.dispose();
+});
+
+test('wide battle views show the hero larger from a lower angle', () => {
+  const state = createBattleState({ mode: 'campaign' });
+  const view = createView(state);
+  const { x, z } = state.player;
+  const ground = view.heightAt(x, z);
+  for (const [width, height] of [[1280, 720], [844, 390]]) {
+    view.resize(width, height);
+    const pitch = Math.asin(-view.camera.getWorldDirection(new Vector3()).y) * 180 / Math.PI;
+    assert.ok(pitch < 30, `${width}x${height} pitch=${pitch}`);
+    const heroHeight = view.project(x, ground, z).y - view.project(x, ground + 1.35, z).y;
+    assert.ok(heroHeight > 0.027, `${width}x${height} hero height=${heroHeight}`);
+  }
+  view.dispose();
+});
+
+test('portrait view moves closer without losing its smooth player follow', () => {
+  const state = createBattleState({ mode: 'endless' });
+  const view = createView(state);
+  view.resize(390, 844);
+  const { x, z } = state.player;
+  const ground = view.heightAt(x, z);
+  const heroHeight = view.project(x, ground, z).y - view.project(x, ground + 1.35, z).y;
+  assert.ok(heroHeight > 0.031, `portrait hero height=${heroHeight}`);
+
+  state.player.x = 17;
+  state.player.z = -16;
+  view.render(1 / 60);
+  assert.ok(view.camera.position.x > x && view.camera.position.x < state.player.x);
+  for (let frame = 0; frame < 90; frame += 1) view.render(1 / 60);
+  const position = view.project(state.player.x, view.heightAt(state.player.x, state.player.z), state.player.z);
+  assert.ok(Math.abs(position.x - 0.5) < 0.01);
+  assert.ok(Math.abs(position.y - 0.5) < 0.15);
   view.dispose();
 });
 

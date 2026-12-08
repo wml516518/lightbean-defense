@@ -15,7 +15,7 @@ export function createHud({ start, resume, menu }) {
   const fields = Object.fromEntries([
     'front', 'menu-screen', 'cover', 'prologue', 'story-count', 'story-title', 'story-text', 'story-next', 'story-back',
     'story-skip', 'campaign-start', 'endless-start', 'hud', 'health', 'health-value', 'health-number', 'vitae-dial', 'experience', 'level', 'timer', 'kills',
-    'mission-tag', 'mission-title', 'mission-text', 'repair', 'boss', 'score', 'score-row', 'event-note', 'event-time', 'event-copy', 'supply-note', 'supply-copy', 'radar-player', 'radar-goal', 'radar-enemies', 'waypoint', 'waypoint-arrow',
+    'mission-hud', 'mission-tag', 'mission-title', 'mission-text', 'repair', 'boss', 'score', 'score-row', 'event-note', 'event-time', 'event-copy', 'supply-note', 'supply-copy', 'radar-player', 'radar-goal', 'radar-enemies', 'waypoint', 'waypoint-arrow',
     'waypoint-label', 'pause', 'overlay', 'panel-tag', 'panel-title', 'panel-text', 'panel-actions', 'panel-primary',
     'panel-menu', 'upgrade-options', 'webgl-error',
   ].map(id => [id, byId(id)]));
@@ -26,6 +26,8 @@ export function createHud({ start, resume, menu }) {
   let storyIndex = 0;
   let panel = '';
   const radarEnemies = new Map();
+  let measuredTargetTop = 0.21;
+  let targetTopMeasuredAt = -Infinity;
 
   function episode(index) {
     storyIndex = index;
@@ -156,7 +158,14 @@ export function createHud({ start, resume, menu }) {
     visible('waypoint', Boolean(target));
     if (!target) return;
     const { x, y } = view.project(target.x, view.heightAt(target.x, target.z) + (relay ? 2.65 : 2.1), target.z);
-    const top = window.innerWidth <= 680 ? 0.28 : 0.22;
+    const measuredAt = performance.now();
+    if (measuredAt - targetTopMeasuredAt > 350) {
+      const missionBottom = fields['mission-hud'].getBoundingClientRect().bottom;
+      const waypointHeight = fields.waypoint.offsetHeight || 34;
+      measuredTargetTop = Math.min(0.7, Math.max(0.2, (missionBottom + waypointHeight + 10) / window.innerHeight));
+      targetTopMeasuredAt = measuredAt;
+    }
+    const top = measuredTargetTop;
     const left = window.innerWidth <= 680 ? 0.18 : 0.11;
     const screenX = clamp(x, left, 1 - left);
     const screenY = clamp(y, top, 0.79);

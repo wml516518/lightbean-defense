@@ -333,16 +333,26 @@ def main():
     finish_body(body)
     bpy.ops.import_scene.gltf(filepath=str(WORK / "head-finished.glb"))
     add_scarf()
+    import rebuild_hero_aim as aiming
+    aiming.pose_arms(body)
     leather = base.material("Warden oiled leather", "#3b2d27", 0.68, 0.03)
     brass = base.material("Warden aged brass", "#9b7345", 0.37, 0.63)
     steel = base.material("Warden gunmetal", "#3b494c", 0.38, 0.67)
     glow = base.material("Warden signal amber", "#ffbb63", 0.26, 0.12, "#ff8c35", 1.8)
+    sleeve = base.material("Warden sleeve canvas", "#4d6b66", 0.9, 0)
+    cuff = base.material("Warden sleeve cuff", "#aaa087", 0.92, 0)
     base.add_lantern_cage(leather, brass, glow)
-    weapon = base.add_weapon(leather, brass, steel, glow)
-    weapon.location = (0.46, -0.365, 1.211)
+    aiming.build_two_handed_weapon(leather, brass, steel, glow)
+    aiming.build_gripping_gloves(leather)
+    aiming.build_replacement_arms(sleeve, cuff)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
-    bpy.ops.export_scene.gltf(filepath=str(MODEL), export_format="GLB", use_selection=True, export_animations=False, export_morph=True, export_morph_normal=True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(MODEL), export_format="GLB", use_selection=True,
+        export_animations=False, export_morph=True, export_morph_normal=True,
+        export_image_format="WEBP", export_image_quality=72,
+        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
+    )
     stats = {}
     for obj in bpy.context.scene.objects:
         if obj.type == "MESH":

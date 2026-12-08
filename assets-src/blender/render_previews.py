@@ -1,7 +1,9 @@
 """Render quick lighting/material checks for the exported Bug Tide GLBs."""
 
-from pathlib import Path
+import argparse
 import math
+import sys
+from pathlib import Path
 
 import bpy
 from mathutils import Vector
@@ -96,5 +98,10 @@ def render_asset(path):
     print(f"Rendered {path.stem}")
 
 
-for asset in sorted(MODEL_DIR.glob("*.glb")):
-    render_asset(asset)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("models", nargs="*")
+    names = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []).models
+    paths = [MODEL_DIR / f"{name}.glb" for name in names] if names else sorted(MODEL_DIR.glob("*.glb"))
+    for path in paths:
+        render_asset(path)

@@ -1,4 +1,6 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { createAssetScheduler } from './asset-scheduler.js';
 
 const sources = {
   hero: 'hero',
@@ -16,11 +18,16 @@ const sources = {
   'keeper-cottage': 'keeper-cottage',
   'relay-station': 'relay-station',
   'dock-terrace': 'dock-terrace',
+  'evacuation-vessel': 'evacuation-vessel',
+  shipwreck: 'shipwreck',
   rocks: 'rocks',
 };
 
 const cache = new Map();
 const cachedResources = new WeakSet();
+const scheduler = createAssetScheduler();
+const scenery = new Set(['lighthouse', 'keeper-cottage', 'relay-station', 'dock-terrace', 'evacuation-vessel', 'shipwreck', 'rocks']);
+let loader;
 
 export function isCachedAssetResource(resource) {
   return cachedResources.has(resource);
@@ -29,10 +36,15 @@ export function isCachedAssetResource(resource) {
 export function loadAsset(name) {
   if (typeof window === 'undefined' || !sources[name]) return Promise.resolve(null);
   if (!cache.has(name)) {
-    const loader = new GLTFLoader();
+    if (!loader) {
+      const draco = new DRACOLoader();
+      draco.setDecoderPath(new URL('../models/draco/', window.location.href).href);
+      draco.setWorkerLimit(1);
+      loader = new GLTFLoader().setDRACOLoader(draco);
+    }
     const url = new URL(`../models/${sources[name]}.glb`, window.location.href);
     url.searchParams.set('v', typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'development');
-    cache.set(name, loader.loadAsync(url.href).catch(error => {
+    cache.set(name, scheduler.enqueue(scenery.has(name) ? 'background' : 'critical', () => loader.loadAsync(url.href)).catch(error => {
       console.warn(`Could not load Blender asset: ${name}`, error);
       return null;
     }));

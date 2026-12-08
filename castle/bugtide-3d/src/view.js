@@ -36,8 +36,8 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x142530);
   scene.fog = new THREE.Fog(0x243e49, 38, 108);
-  const camera = new THREE.PerspectiveCamera(49, 1, 0.1, 175);
-  const focus = new THREE.Vector3();
+  const camera = new THREE.PerspectiveCamera(53, 1, 0.1, 175);
+  const focus = new THREE.Vector3(0, 0.1, 0);
   const projected = new THREE.Vector3();
 
   const sun = new THREE.DirectionalLight(0xffdfb5, 1.95);
@@ -197,24 +197,27 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   }
 
   function updateCamera(blend) {
-    const midpointX = (WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) / 2;
-    const midpointZ = (WORLD_BOUNDS.minZ + WORLD_BOUNDS.maxZ) / 2;
     if (camera.aspect < 1) {
-      focus.x += (state.player.x - focus.x) * blend * 0.96;
-      focus.z += (state.player.z - 0.5 - focus.z) * blend * 0.96;
-      camera.position.set(focus.x, 31, focus.z + 41);
+      focus.x = THREE.MathUtils.lerp(focus.x, state.player.x, blend);
+      focus.z = THREE.MathUtils.lerp(focus.z, state.player.z - 0.5, blend);
+      camera.position.set(focus.x, focus.y + 18, focus.z + 31);
     } else {
-      focus.set(midpointX, 0.1, midpointZ - 0.5);
-      const back = 49.5;
-      const rise = 34.8;
+      const { minX, maxX, minZ, maxZ } = WORLD_BOUNDS;
+      focus.set((minX + maxX) / 2, 0.1, (minZ + maxZ) / 2 - 0.5);
+      const back = 36;
+      const rise = 19;
       const baseDistance = Math.hypot(back, rise);
-      const frontDepth = baseDistance - (WORLD_BOUNDS.maxZ - focus.z) * back / baseDistance + focus.y * rise / baseDistance;
-      const halfWidth = (WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX) / 2;
-      const requiredDepth = halfWidth / (0.85 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+      const frontOffset = maxZ - focus.z;
+      const frontDepth = baseDistance - (frontOffset * back - focus.y * rise) / baseDistance;
+      const frontDrop = (frontOffset * rise + focus.y * back) / baseDistance;
+      const halfFovSlope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const widthDepth = (maxX - minX) / 2 / (0.84 * halfFovSlope * camera.aspect);
+      const heightDepth = frontDrop / (0.65 * halfFovSlope);
+      const requiredDepth = Math.max(widthDepth, heightDepth);
       const scale = 1 + Math.max(0, requiredDepth - frontDepth) / baseDistance;
       camera.position.set(focus.x, focus.y + rise * scale, focus.z + back * scale);
     }
-    camera.lookAt(focus.x, 0.1, focus.z);
+    camera.lookAt(focus);
     camera.updateMatrixWorld();
   }
 
@@ -249,6 +252,7 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   }
 
   function dispose() {
+    terrain.dispose();
     disposeObject(scene);
     renderer.dispose();
   }
