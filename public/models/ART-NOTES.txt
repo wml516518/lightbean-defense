@@ -1,0 +1,20 @@
+《虫潮：最后的防线》3D 美术说明
+
+主角、灯塔及甲虫母体由 AI 辅助生成，再使用 Blender 本地清理、减面、展开 UV、校准五官、重做表面并增加形变动画。
+虫王与特殊虫是现有甲虫的 Blender 衍生形体，加入本地制作的背甲、翅膜、晶簇、卵囊等。
+码头、中继站、守塔人小屋和岩石由项目脚本在 Blender 中制作。
+海岛地形、海水及植被由 Three.js 程序生成。
+
+AI 形体工具：Tencent Hunyuan3D 2.1（公共 Hugging Face Space）
+部分初始贴图：Upsampler/hunyuan3d-paint（公共社区 Space）
+生成仅发生在开发时。游戏不调用上述服务，不上传玩家数据。
+这些文件是生成输出及其本地美术修改，不包含 AI 模型权重、推理软件或在线生成服务。
+项目未获腾讯赞助或背书。
+
+源工具许可与生成输出条款：
+https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE
+其第 1.g 条将 Output 本身与 Model Derivatives 区分，第 6.d 条说明腾讯不主张 Output 权利；第 5.c 条仍列出 Output 的地域使用限制。
+完整原文随站点提供：./HUNYUAN3D-LICENSE.txt
+
+项目内修改：头部贴图定位与下巴修形、主角围巾和装备、虫类 UV 与 PBR 烘焙、六足步态、特殊虫轮廓、灯塔材质、中继仪表和码头护绳。
+游戏内的脚本动画为形变与节点动画，尚未使用正式角色骨骼蒙皮。

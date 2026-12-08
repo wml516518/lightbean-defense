@@ -1,6 +1,10 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RELAYS, WORLD_BOUNDS } from './rules.js';
 import { createSea, SEA_LEVEL } from './sea.js';
+import { cloneAsset, loadAsset, mountAsset } from './assets.js';
+import { createSurfaceDetails, refineImported, repeated } from './surface-maps.js';
 
 const TAU = Math.PI * 2;
 const coastDetail = angle => Math.sin(angle * 7) * 0.024 + Math.cos(angle * 13) * 0.016 + Math.sin(angle * 19) * 0.01;
@@ -14,36 +18,6 @@ const relief = (angle, radius) => {
 };
 
 const smooth = (start, end, value) => THREE.MathUtils.smoothstep(value, start, end);
-
-function grainTexture(base, variation, size = 256) {
-  let state = 8123;
-  const random = () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const broad = Math.sin(x * 0.055 + Math.sin(y * 0.021) * 2.1) * 0.5 + Math.cos(y * 0.071 - x * 0.018) * 0.5;
-      const fine = random() + random() - 1;
-      const shade = THREE.MathUtils.clamp(base + broad * variation + fine * variation * 0.58, 0, 255);
-      const offset = (y * size + x) * 4;
-      data[offset] = shade;
-      data[offset + 1] = shade * 0.99;
-      data[offset + 2] = shade * 0.96;
-      data[offset + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(12, 12);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.needsUpdate = true;
-  return texture;
-}
 
 function glowTexture() {
   const size = 64;
@@ -131,19 +105,74 @@ function distanceToPath(x, z) {
   return Math.sqrt(distanceSquared);
 }
 
+function grassTuftGeometry() {
+  const blades = [];
+  for (let index = 0; index < 7; index += 1) {
+    const angle = index * 2.399;
+    const height = 0.43 + (index % 3) * 0.07;
+    const blade = new THREE.ConeGeometry(0.028, height, 3, 1, true);
+    blade.translate(0, height * 0.5, 0);
+    blade.rotateZ(0.12 + (index % 2) * 0.18);
+    blade.rotateX(Math.sin(angle) * 0.14);
+    blade.rotateY(angle);
+    blade.translate(Math.cos(angle) * 0.075, 0, Math.sin(angle) * 0.075);
+    blades.push(blade);
+  }
+  return mergeGeometries(blades);
+}
+
+function shrubGeometry() {
+  const lobes = [];
+  for (let index = 0; index < 5; index += 1) {
+    const angle = index * 2.399;
+    const lobe = new THREE.IcosahedronGeometry(0.66, 1);
+    lobe.scale(0.86 + (index % 2) * 0.16, 0.62 + (index % 3) * 0.08, 0.82);
+    lobe.translate(Math.cos(angle) * 0.32, 0.2 + (index % 2) * 0.09, Math.sin(angle) * 0.3);
+    lobes.push(lobe);
+  }
+  return mergeGeometries(lobes);
+}
+
 export function createIsland() {
   const island = new THREE.Group();
   const standard = (color, options = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.81, ...options });
-  const groundGrain = grainTexture(202, 34);
-  const stoneGrain = grainTexture(184, 48);
-  stoneGrain.repeat.set(2.5, 2.5);
+  const details = createSurfaceDetails();
   const glowMap = glowTexture();
   const glowMaterial = color => new THREE.SpriteMaterial({ map: glowMap, color, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
-  const stone = standard(0x8e9692, { roughness: 0.58, flatShading: true, map: stoneGrain });
-  const cliff = standard(0x2d353a, { roughness: 0.73, flatShading: true });
-  const wood = standard(0x76533b);
-  const woodDark = standard(0x392c25);
-  const slate = standard(0x686d67);
+  const stone = standard(0xffffff, {
+    flatShading: true,
+    map: repeated(details.stone.map, 1.35),
+    normalMap: repeated(details.stone.normalMap, 1.35),
+    roughnessMap: repeated(details.stone.roughnessMap, 1.35),
+    normalScale: new THREE.Vector2(1.25, 1.25),
+  });
+  const wallStone = stone.clone();
+  wallStone.color.setHex(0x999c8c);
+  const cliff = standard(0x8a938f, {
+    flatShading: true,
+    map: repeated(details.stone.map, 3.2),
+    normalMap: repeated(details.stone.normalMap, 3.2),
+    roughnessMap: repeated(details.stone.roughnessMap, 3.2),
+    normalScale: new THREE.Vector2(1.5, 1.5),
+  });
+  const wood = standard(0xb09374, {
+    map: repeated(details.wood.map, 2),
+    normalMap: repeated(details.wood.normalMap, 2),
+    roughnessMap: repeated(details.wood.roughnessMap, 2),
+    normalScale: new THREE.Vector2(0.9, 0.9),
+  });
+  const woodDark = standard(0x765d48, {
+    map: repeated(details.wood.map, 2.4),
+    normalMap: repeated(details.wood.normalMap, 2.4),
+    roughnessMap: repeated(details.wood.roughnessMap, 2.4),
+    normalScale: new THREE.Vector2(0.85, 0.85),
+  });
+  const slate = standard(0xb8b6a8, {
+    map: repeated(details.stone.map, 2.3),
+    normalMap: repeated(details.stone.normalMap, 2.3),
+    roughnessMap: repeated(details.stone.roughnessMap, 2.3),
+    normalScale: new THREE.Vector2(0.8, 0.8),
+  });
   const saltWhite = new THREE.MeshStandardMaterial({ color: 0xd9d9cd, roughness: 0.82 });
   const saltStain = new THREE.MeshStandardMaterial({ color: 0x9fb4ae, roughness: 0.86 });
   const copper = new THREE.MeshStandardMaterial({ color: 0x5f8b78, roughness: 0.46, metalness: 0.58 });
@@ -227,7 +256,14 @@ export function createIsland() {
   landGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   landGeometry.setIndex(indices);
   landGeometry.computeVertexNormals();
-  add(landGeometry, standard(0xffffff, { vertexColors: true, roughness: 0.79, map: groundGrain }), 0, 0, 0).name = 'island surface';
+  add(landGeometry, standard(0xffffff, {
+    vertexColors: true,
+    roughness: 0.86,
+    map: repeated(details.ground.map, 15),
+    normalMap: repeated(details.ground.normalMap, 15),
+    roughnessMap: repeated(details.ground.roughnessMap, 15),
+    normalScale: new THREE.Vector2(0.72, 0.72),
+  }), 0, 0, 0).name = 'island surface';
 
   function instanced(geometry, material, entries) {
     const mesh = new THREE.InstancedMesh(geometry, material, entries.length);
@@ -252,7 +288,7 @@ export function createIsland() {
     const [x, z] = relief(random() * TAU, Math.sqrt(random()) * 0.96);
     if (distanceToPath(x, z) < 0.9) continue;
     const size = 0.04 + random() ** 2 * 0.2;
-    pebble.push({ x, y: heightAt(x, z) + 0.01, z, sx: size * 1.6, sy: size * 0.48, sz: size, rx: random(), ry: random() * TAU, color: new THREE.Color(0x666b64).multiplyScalar(0.8 + random() * 0.35) });
+    pebble.push({ x, y: heightAt(x, z) + 0.01, z, sx: size * 1.6, sy: size * 0.48, sz: size, rx: random(), ry: random() * TAU, color: new THREE.Color(0xa0a59b).multiplyScalar(0.78 + random() * 0.3) });
   }
   island.add(instanced(new THREE.DodecahedronGeometry(1, 0), stone, pebble));
 
@@ -266,19 +302,19 @@ export function createIsland() {
       x, y: -1.25 + random() * 1.0, z,
       sx: size * (1.05 + random() * 0.5), sy: size * (0.72 + random() * 0.75), sz: size * (0.72 + random() * 0.5),
       rx: random() * 0.28 - 0.14, ry: random() * TAU, rz: random() * 0.42 - 0.21,
-      color: new THREE.Color(0x586066).multiplyScalar(0.63 + random() * 0.42),
+      color: new THREE.Color(0x899396).multiplyScalar(0.72 + random() * 0.28),
     });
     if (size > 1.45) {
       coastal.push({
         x: x + (random() - 0.5) * 1.4, y: -1.1, z: z + (random() - 0.5) * 1.4,
         sx: size * 0.69, sy: size * (0.95 + random() * 0.7), sz: size * 0.6,
         rx: random() * 0.45, ry: random() * TAU, rz: random() * 0.35,
-        color: new THREE.Color(0x3e474d).multiplyScalar(0.67 + random() * 0.3),
+        color: new THREE.Color(0x647177).multiplyScalar(0.72 + random() * 0.28),
       });
     }
   }
   const coastalRocks = group('coastal rocks', 0, 0, 0);
-  coastalRocks.add(instanced(new THREE.IcosahedronGeometry(1, 1), stone, coastal));
+  coastalRocks.add(instanced(new THREE.IcosahedronGeometry(1, 2), stone, coastal));
 
   const spires = [];
   for (let index = 0; index < 42; index += 1) {
@@ -290,10 +326,10 @@ export function createIsland() {
       x, y: -1.3 + height * 0.47, z,
       sx: 0.34 + random() * 0.88, sy: height * 0.5, sz: 0.32 + random() * 0.82,
       rx: (random() - 0.5) * 0.18, ry: random() * TAU, rz: (random() - 0.5) * 0.2,
-      color: new THREE.Color(0x647078).multiplyScalar(0.7 + random() * 0.36),
+      color: new THREE.Color(0x8b9598).multiplyScalar(0.72 + random() * 0.3),
     });
   }
-  coastalRocks.add(instanced(new THREE.ConeGeometry(1, 2, 7), stone, spires));
+  coastalRocks.add(instanced(new THREE.ConeGeometry(1, 2, 9), stone, spires));
 
   const boulders = [];
   const rockClusters = [[-15.7, -11.5], [5.2, 11.6], [15.7, 10.4], [-4.4, -15.4], [-18.4, 11.7], [7.4, -15.6], [-8.3, -15.8], [17.6, -3.8], [7.5, 3.4], [-4.2, -2.6]];
@@ -308,13 +344,47 @@ export function createIsland() {
         x, y: heightAt(x, z) - 0.06, z,
         sx: size * (1.2 + random() * 0.55), sy: size * (0.62 + random() * 0.52), sz: size,
         rx: random() * 0.4, ry: random() * TAU, rz: random() * 0.4,
-        color: new THREE.Color(0x595f5b).multiplyScalar(0.7 + random() * 0.4),
+        color: new THREE.Color(0x8b948d).multiplyScalar(0.74 + random() * 0.3),
       });
     }
   }
-  island.add(instanced(new THREE.DodecahedronGeometry(1, 0), stone, boulders));
+  const boulderField = instanced(new THREE.IcosahedronGeometry(1, 1), stone, boulders);
+  island.add(boulderField);
+  const blenderBoulders = group('blender boulders', 0, 0, 0);
+  loadAsset('rocks').then(gltf => {
+    if (!gltf) return;
+    const variants = ['RockBasaltA', 'RockBasaltB', 'RockBasaltC', 'RockBasaltD'];
+    rockClusters.forEach(([centerX, centerZ], clusterIndex) => {
+      for (let index = 0; index < 2; index += 1) {
+        const source = gltf.scene.getObjectByName(variants[(clusterIndex + index) % variants.length]);
+        const model = cloneAsset(source);
+        if (!model) continue;
+        refineImported(model, material => {
+          const name = material.name.toLowerCase();
+          if (name.includes('basalt')) {
+            return { detail: details.stone, repeat: 1.8, normalScale: 1.18, color: 0x788481, roughness: 0.76 };
+          }
+          if (name.includes('moss')) {
+            return { detail: details.ground, repeat: 2.4, normalScale: 0.72, color: 0x68734c, roughness: 0.9 };
+          }
+          return null;
+        });
+        model.position.set(0, 0, 0);
+        model.rotation.set(0, random() * TAU, 0);
+        model.scale.setScalar(0.3 + random() * 0.22);
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const x = centerX + (random() - 0.5) * 2.0;
+        const z = centerZ + (random() - 0.5) * 1.8;
+        model.position.set(x, heightAt(x, z) - bounds.min.y, z);
+        blenderBoulders.add(model);
+      }
+    });
+    boulderField.visible = false;
+  });
 
   const wallStones = [];
+  const wallCaps = [];
   for (const terrace of terraces.slice(0, 3)) {
     const circumference = TAU * Math.sqrt((terrace.width ** 2 + terrace.depth ** 2) / 2);
     const count = Math.round(circumference * 1.1);
@@ -324,15 +394,32 @@ export function createIsland() {
       const x = terrace.x + Math.cos(angle) * terrace.width * 0.94;
       const z = terrace.z + Math.sin(angle) * terrace.depth * 0.94;
       const height = 0.44 + random() * 0.62;
+      const width = 0.58 + random() * 0.34;
+      const depth = 0.48 + random() * 0.3;
       wallStones.push({
         x, y: heightAt(x, z) + height * 0.22, z,
-        sx: 0.58 + random() * 0.34, sy: height, sz: 0.48 + random() * 0.3,
+        sx: width, sy: height, sz: depth,
         ry: -angle + Math.PI / 2, rz: (random() - 0.5) * 0.12,
-        color: new THREE.Color(0x828a84).multiplyScalar(0.78 + random() * 0.34),
+        color: new THREE.Color(0x91998f).multiplyScalar(0.8 + random() * 0.3),
+      });
+      const capHeight = 0.09 + random() * 0.045;
+      wallCaps.push({
+        x: terrace.x + (x - terrace.x) * 0.988,
+        y: heightAt(x, z) + height * 0.72 + capHeight * 0.18,
+        z: terrace.z + (z - terrace.z) * 0.988,
+        sx: width * 1.04, sy: capHeight, sz: depth * 1.02,
+        ry: -angle + Math.PI / 2, rz: (random() - 0.5) * 0.08,
+        color: new THREE.Color(0x7e8277).multiplyScalar(0.8 + random() * 0.24),
       });
     }
   }
-  island.add(instanced(new THREE.BoxGeometry(1, 1, 1), stone, wallStones));
+  const wallGeometry = new RoundedBoxGeometry(1, 1, 1, 2, 0.065);
+  const walls = instanced(wallGeometry, stone, wallStones);
+  walls.name = 'terrace stone walls';
+  island.add(walls);
+  const caps = instanced(wallGeometry, wallStone, wallCaps);
+  caps.name = 'terrace wall caps';
+  island.add(caps);
 
   const pavement = [];
   for (const terrace of terraces.slice(0, 3)) {
@@ -353,8 +440,16 @@ export function createIsland() {
   }
   island.add(instanced(new THREE.BoxGeometry(1, 1, 1), slate, pavement));
 
-  const trailMaterial = standard(0x7b6248, { side: THREE.DoubleSide, roughness: 0.98 });
+  const trailMaterial = standard(0xb99a74, {
+    side: THREE.DoubleSide,
+    roughness: 0.93,
+    map: repeated(details.dirt.map, 1),
+    normalMap: repeated(details.dirt.normalMap, 1),
+    roughnessMap: repeated(details.dirt.roughnessMap, 1),
+    normalScale: new THREE.Vector2(0.8, 0.8),
+  });
   const trailVertices = [];
+  const trailUvs = [];
   const trailIndices = [];
   for (const path of paths) {
     for (let index = 0; index < path.length; index += 1) {
@@ -365,14 +460,17 @@ export function createIsland() {
       const width = 0.43 + Math.sin(index * 0.67) * 0.08;
       const x = segment.x + segment.dx;
       const z = segment.z + segment.dz;
+      const v = index * 0.2;
       trailVertices.push(x + nx * width, heightAt(x + nx * width, z + nz * width) + 0.035, z + nz * width,
         x - nx * width, heightAt(x - nx * width, z - nz * width) + 0.035, z - nz * width);
+      trailUvs.push(0, v, 1, v + 0.2);
       const vertex = trailVertices.length / 3 - 2;
       if (index) trailIndices.push(vertex - 2, vertex, vertex - 1, vertex, vertex + 1, vertex - 1);
     }
   }
   const trailGeometry = new THREE.BufferGeometry();
   trailGeometry.setAttribute('position', new THREE.Float32BufferAttribute(trailVertices, 3));
+  trailGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(trailUvs, 2));
   trailGeometry.setIndex(trailIndices);
   trailGeometry.computeVertexNormals();
   const trail = add(trailGeometry, trailMaterial, 0, 0, 0);
@@ -380,7 +478,8 @@ export function createIsland() {
   trail.name = 'mud paths';
 
   const transform = new THREE.Object3D();
-  const grass = new THREE.InstancedMesh(new THREE.ConeGeometry(0.1, 0.58, 3), standard(0x7b8d5d, { roughness: 1 }), 850);
+  const grass = new THREE.InstancedMesh(grassTuftGeometry(), standard(0x7b8d5d, { roughness: 1 }), 850);
+  grass.name = 'grass tufts';
   let tuft = [];
   for (let index = 0; index < grass.count; index += 1) {
     if (index % 4 === 0) {
@@ -390,9 +489,16 @@ export function createIsland() {
       tuft = [x, z];
     }
     const [x, z] = tuft;
-    transform.position.set(x + (random() - 0.5) * 0.65, heightAt(x, z) + 0.23, z + (random() - 0.5) * 0.65);
+    const bladeX = x + (random() - 0.5) * 0.65;
+    const bladeZ = z + (random() - 0.5) * 0.65;
+    const occupied = terraces.some(terrace => terraceRadius(terrace, bladeX, bladeZ) < 0.88);
+    transform.position.set(bladeX, heightAt(bladeX, bladeZ) + 0.23, bladeZ);
     transform.rotation.set(0.16 + random() * 0.3, random() * Math.PI, (random() - 0.5) * 0.55);
-    transform.scale.set(0.54 + random() * 0.8, 0.6 + random() * 0.9, 0.54 + random() * 0.8);
+    transform.scale.set(
+      occupied ? 0.001 : 0.54 + random() * 0.8,
+      occupied ? 0.001 : 0.6 + random() * 0.9,
+      occupied ? 0.001 : 0.54 + random() * 0.8,
+    );
     transform.updateMatrix();
     grass.setMatrixAt(index, transform.matrix);
   }
@@ -404,6 +510,7 @@ export function createIsland() {
   for (let index = 0; index < 95; index += 1) {
     const [x, z] = relief(random() * TAU, Math.sqrt(random()) * 0.9);
     if (distanceToPath(x, z) < 1.2) continue;
+    if (terraces.some(terrace => terraceRadius(terrace, x, z) < 0.9)) continue;
     const size = 0.17 + random() * 0.34;
     shrubs.push({
       x, y: heightAt(x, z) + size * 0.55, z, sx: size * 1.5, sy: size * 0.74, sz: size * 1.3,
@@ -411,7 +518,9 @@ export function createIsland() {
       color: new THREE.Color(0x506844).multiplyScalar(0.72 + random() * 0.48),
     });
   }
-  island.add(instanced(new THREE.IcosahedronGeometry(1, 1), standard(0x60784c, { flatShading: true }), shrubs));
+  const shrubField = instanced(shrubGeometry(), standard(0x95a676, { flatShading: true }), shrubs);
+  shrubField.name = 'coastal shrubs';
+  island.add(shrubField);
 
   const spray = [];
   for (let index = 0; index < 230; index += 1) {
@@ -486,10 +595,10 @@ export function createIsland() {
     const angle = index / 11 * TAU;
     const x = Math.cos(angle) * 5.0;
     const z = Math.sin(angle) * 3.95;
-    add(new THREE.BoxGeometry(1.1 + random() * 0.35, 0.45 + random() * 0.45, 0.46), stone, x, heightAt(x, -6 + z) - heightAt(0, -6) + 0.28, z, central).rotation.y = -angle;
+    add(new THREE.BoxGeometry(1.1 + random() * 0.35, 0.45 + random() * 0.45, 0.46), wallStone, x, heightAt(x, -6 + z) - heightAt(0, -6) + 0.28, z, central).rotation.y = -angle;
   }
   for (const [x, z, rotation] of [[2.0, 0.4, 0.2], [-2.4, 1.5, -0.2], [-1.8, -2.6, 0.05]]) {
-    const stub = add(new THREE.BoxGeometry(1.2, 0.72, 0.4), stone, x, 0.42, z, central);
+    const stub = add(new THREE.BoxGeometry(1.2, 0.72, 0.4), wallStone, x, 0.42, z, central);
     stub.rotation.y = rotation;
   }
   const stair = group('central stairs', 0, 0, 2.58, central);
@@ -498,17 +607,40 @@ export function createIsland() {
   }
 
   const dock = group('dock terrace', -9, heightAt(-9, 5), 5);
+  const dockFallback = group('dock fallback', 0, 0, 0, dock);
   for (let plank = 0; plank < 14; plank += 1) {
-    add(new THREE.BoxGeometry(4.1, 0.14, 0.43), wood, 0, 0.06 + Math.sin(plank * 1.6) * 0.006, -3.1 + plank * 0.43, dock).rotation.y = (random() - 0.5) * 0.025;
+    add(new THREE.BoxGeometry(4.1, 0.14, 0.43), wood, 0, 0.06 + Math.sin(plank * 1.6) * 0.006, -3.1 + plank * 0.43, dockFallback).rotation.y = (random() - 0.5) * 0.025;
   }
   for (const side of [-1, 1]) {
     for (let post = 0; post < 5; post += 1) {
-      add(new THREE.CylinderGeometry(0.08, 0.12, 1.65, 7), woodDark, side * 2.0, -0.62, -3.05 + post * 1.55, dock);
-      add(new THREE.BoxGeometry(0.08, 0.1, 1.55), wood, side * 2.0, 0.24, -3.05 + post * 1.55, dock);
+      add(new THREE.CylinderGeometry(0.08, 0.12, 1.65, 7), woodDark, side * 2.0, -0.62, -3.05 + post * 1.55, dockFallback);
+      add(new THREE.BoxGeometry(0.08, 0.1, 1.55), wood, side * 2.0, 0.24, -3.05 + post * 1.55, dockFallback);
     }
   }
-  for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.32, 0.35, 0.32), woodDark, side * 2.28, 0.21, 2.84, dock);
-  for (const [x, z] of [[-4.3, 0.7], [4.3, 0.7], [-4.3, 2.5], [4.3, 2.5]]) add(new THREE.CylinderGeometry(0.13, 0.17, 1.2, 7), stone, x, -0.15, z, dock);
+  for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.32, 0.35, 0.32), woodDark, side * 2.28, 0.21, 2.84, dockFallback);
+  for (const [x, z] of [[-4.3, 0.7], [4.3, 0.7], [-4.3, 2.5], [4.3, 2.5]]) add(new THREE.CylinderGeometry(0.13, 0.17, 1.2, 7), stone, x, -0.15, z, dockFallback);
+  mountAsset('dock-terrace', dock, dockFallback, {
+    cloneMaterials: true,
+    onReady: model => refineImported(model, material => {
+      const name = material.name.toLowerCase();
+      if (name.includes('timber')) {
+        return {
+          detail: details.wood,
+          repeat: 3.2,
+          normalScale: 0.72,
+          color: name.includes('wet') ? 0x76513a : 0x8c694c,
+          roughness: name.includes('wet') ? 0.5 : 0.72,
+        };
+      }
+      if (name.includes('salt')) {
+        return { detail: details.stone, repeat: 2.6, normalScale: 0.48, color: 0xb4ad97, roughness: 0.9 };
+      }
+      if (name.includes('rope')) {
+        return { detail: details.wood, repeat: 7, normalScale: 0.38, color: 0xb89a6d, roughness: 0.88 };
+      }
+      return null;
+    }),
+  });
 
   const east = group('east terrace', 10, heightAt(10, 3), 3);
   add(new THREE.CylinderGeometry(2.46, 2.68, 0.16, 8), slate, 0, 0.02, 0, east);
@@ -571,31 +703,33 @@ export function createIsland() {
 
   const lighthouse = group('lighthouse promontory', 16.2, heightAt(16.2, -18.2), -18.2);
   const lighthouseTower = group('lighthouse', -1.2, heightAt(15, -16.2) - heightAt(16.2, -18.2), 2.0, lighthouse);
-  add(new THREE.CylinderGeometry(2.26, 2.65, 0.72, 11), cliff, 0, 0.29, 0, lighthouseTower);
+  const lighthouseFallback = group('lighthouse fallback', 0, 0, 0, lighthouseTower);
+  add(new THREE.CylinderGeometry(2.26, 2.65, 0.72, 11), cliff, 0, 0.29, 0, lighthouseFallback);
   for (let segment = 0; segment < 6; segment += 1) {
     const width = 1.43 - segment * 0.085;
-    add(new THREE.CylinderGeometry(width - 0.08, width, 0.91, 12), segment % 2 ? saltStain : saltWhite, 0, 0.97 + segment * 0.91, 0, lighthouseTower);
+    add(new THREE.CylinderGeometry(width - 0.08, width, 0.91, 12), segment % 2 ? saltStain : saltWhite, 0, 0.97 + segment * 0.91, 0, lighthouseFallback);
     for (let patch = 0; patch < 3; patch += 1) {
       const angle = patch * 2.1 + segment * 0.87;
       const x = Math.cos(angle) * (width + 0.01);
       const z = Math.sin(angle) * (width + 0.01);
-      add(new THREE.BoxGeometry(0.32, 0.24 + random() * 0.28, 0.12), saltStain, x, 0.89 + segment * 0.91, z, lighthouseTower).rotation.y = Math.PI / 2 - angle;
+      add(new THREE.BoxGeometry(0.32, 0.24 + random() * 0.28, 0.12), saltStain, x, 0.89 + segment * 0.91, z, lighthouseFallback).rotation.y = Math.PI / 2 - angle;
     }
   }
-  add(new THREE.CylinderGeometry(1.48, 1.28, 0.3, 12), copper, 0, 6.4, 0, lighthouseTower);
+  add(new THREE.CylinderGeometry(1.48, 1.28, 0.3, 12), copper, 0, 6.4, 0, lighthouseFallback);
   for (let index = 0; index < 10; index += 1) {
     const angle = index * TAU / 10;
-    add(new THREE.CylinderGeometry(0.035, 0.035, 0.92, 5), copper, Math.cos(angle) * 0.92, 6.98, Math.sin(angle) * 0.92, lighthouseTower);
+    add(new THREE.CylinderGeometry(0.035, 0.035, 0.92, 5), copper, Math.cos(angle) * 0.92, 6.98, Math.sin(angle) * 0.92, lighthouseFallback);
   }
-  add(new THREE.SphereGeometry(0.52, 12, 8), glass, 0, 7.0, 0, lighthouseTower);
-  add(new THREE.CylinderGeometry(1.05, 1.05, 0.16, 12), copper, 0, 7.46, 0, lighthouseTower);
-  add(new THREE.ConeGeometry(1.25, 1.1, 12), copper, 0, 8.07, 0, lighthouseTower);
-  add(new THREE.SphereGeometry(0.12, 8, 5), brass, 0, 8.7, 0, lighthouseTower);
-  glow(lighthouseTower, 0, 7.0, 0, 0xffd08b, 4.8);
-  add(new THREE.BoxGeometry(0.56, 0.92, 0.12), woodDark, 0, 1.17, 1.31, lighthouseTower);
-  lighthouseTower.add(new THREE.PointLight(0xffa95c, 68, 22, 2).translateY(7.0));
+  add(new THREE.SphereGeometry(0.52, 12, 8), glass, 0, 7.0, 0, lighthouseFallback);
+  add(new THREE.CylinderGeometry(1.05, 1.05, 0.16, 12), copper, 0, 7.46, 0, lighthouseFallback);
+  add(new THREE.ConeGeometry(1.25, 1.1, 12), copper, 0, 8.07, 0, lighthouseFallback);
+  add(new THREE.SphereGeometry(0.12, 8, 5), brass, 0, 8.7, 0, lighthouseFallback);
+  glow(lighthouseTower, 0, 7.52, 0, 0xffd08b, 2.7);
+  add(new THREE.BoxGeometry(0.56, 0.92, 0.12), woodDark, 0, 1.17, 1.31, lighthouseFallback);
+  lighthouseTower.add(new THREE.PointLight(0xffa95c, 19, 16, 2).translateY(7.52));
+  mountAsset('lighthouse', lighthouseTower, lighthouseFallback);
   const signal = new THREE.Group();
-  signal.position.y = 7.0;
+  signal.position.y = 7.52;
   lighthouseTower.add(signal);
   const beam = new THREE.Mesh(new THREE.ConeGeometry(2.55, 24, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe3ae, opacity: 0.16, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   beam.rotation.z = Math.PI / 2;
@@ -603,23 +737,49 @@ export function createIsland() {
   signal.add(beam);
 
   const cottage = group('keeper cottage', 2.7, heightAt(18.9, -15.8) - heightAt(16.2, -18.2), 2.4, lighthouse);
-  add(new THREE.BoxGeometry(2.7, 1.55, 1.9), saltWhite, 0, 0.8, 0, cottage);
-  const roof = add(new THREE.ConeGeometry(1.85, 0.95, 4), copper, 0, 1.93, 0, cottage);
+  const cottageFallback = group('cottage fallback', 0, 0, 0, cottage);
+  add(new THREE.BoxGeometry(2.7, 1.55, 1.9), saltWhite, 0, 0.8, 0, cottageFallback);
+  const roof = add(new THREE.ConeGeometry(1.85, 0.95, 4), copper, 0, 1.93, 0, cottageFallback);
   roof.rotation.y = Math.PI / 4;
   roof.scale.z = 0.72;
-  for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.23, 0.55, 0.1), glass, side * 0.51, 0.88, 0.97, cottage);
-  add(new THREE.BoxGeometry(0.45, 1.0, 0.14), woodDark, 0, 0.53, 0.98, cottage);
-  add(new THREE.BoxGeometry(0.29, 0.92, 0.29), stone, 0.76, 2.05, -0.25, cottage);
-  add(new THREE.BoxGeometry(3.0, 0.13, 2.2), woodDark, 0, 1.59, 0, cottage);
-  for (const [x, z] of [[-1.55, 1.25], [1.55, 1.25], [-1.55, -1.25], [1.55, -1.25]]) add(new THREE.CylinderGeometry(0.06, 0.08, 1.2, 6), woodDark, x, 0.56, z, cottage);
+  for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.23, 0.55, 0.1), glass, side * 0.51, 0.88, 0.97, cottageFallback);
+  add(new THREE.BoxGeometry(0.45, 1.0, 0.14), woodDark, 0, 0.53, 0.98, cottageFallback);
+  add(new THREE.BoxGeometry(0.29, 0.92, 0.29), stone, 0.76, 2.05, -0.25, cottageFallback);
+  add(new THREE.BoxGeometry(3.0, 0.13, 2.2), woodDark, 0, 1.59, 0, cottageFallback);
+  for (const [x, z] of [[-1.55, 1.25], [1.55, 1.25], [-1.55, -1.25], [1.55, -1.25]]) add(new THREE.CylinderGeometry(0.06, 0.08, 1.2, 6), woodDark, x, 0.56, z, cottageFallback);
+  mountAsset('keeper-cottage', cottage, cottageFallback, {
+    cloneMaterials: true,
+    onReady: model => refineImported(model, material => {
+      const name = material.name.toLowerCase();
+      if (name.includes('foundation')) {
+        return { detail: details.stone, repeat: 2.2, normalScale: 1, color: 0x66716d, roughness: 0.78 };
+      }
+      if (name.includes('plaster')) {
+        return { detail: details.ground, repeat: 3.4, normalScale: 0.34, color: 0xd0c9b5, roughness: 0.84 };
+      }
+      if (name.includes('timber')) {
+        return { detail: details.wood, repeat: 3, normalScale: 0.62, color: 0x8d6848, roughness: 0.72 };
+      }
+      if (name.includes('copper roof')) {
+        return { detail: details.stone, repeat: 2.8, normalScale: 0.31, color: 0x74968a, roughness: 0.77, metalness: 0.27 };
+      }
+      return null;
+    }),
+  });
 
   const lanternPost = new THREE.CylinderGeometry(0.045, 0.062, 1.18, 6);
-  const lanternGlow = standard(0xffc879, { emissive: 0xff8e2e, emissiveIntensity: 3.1 });
-  for (const [x, z] of [[-2.85, -2.25], [2.6, -2.1], [3.0, 2.1], [-1.2, 3.2]]) {
+  const lanternGlow = standard(0xffc879, { emissive: 0xff8e2e, emissiveIntensity: 1.5 });
+  const lanternIron = standard(0x454947, { metalness: 0.3, roughness: 0.6 });
+  for (const [x, z] of [[-2.85, -2.25], [2.6, -2.1], [5.2, 3.55], [-2.57, 3.53]]) {
     const height = heightAt(16.2 + x, -18.2 + z) - heightAt(16.2, -18.2);
     add(lanternPost, woodDark, x, height + 0.58, z, lighthouse);
-    add(new THREE.BoxGeometry(0.22, 0.29, 0.22), lanternGlow, x, height + 1.28, z, lighthouse);
-    glow(lighthouse, x, height + 1.29, z, 0xffbd6a, 1.18);
+    add(new THREE.BoxGeometry(0.158, 0.21, 0.158), lanternGlow, x, height + 1.25, z, lighthouse);
+    add(new THREE.BoxGeometry(0.22, 0.04, 0.22), lanternIron, x, height + 1.135, z, lighthouse);
+    add(new THREE.CylinderGeometry(0.075, 0.158, 0.09, 4), lanternIron, x, height + 1.39, z, lighthouse).rotation.y = Math.PI / 4;
+    for (const [offsetX, offsetZ] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      add(new THREE.BoxGeometry(0.02, 0.235, 0.02), lanternIron, x + offsetX * 0.084, height + 1.25, z + offsetZ * 0.084, lighthouse);
+    }
+    glow(lighthouse, x, height + 1.25, z, 0xffbd6a, 0.8);
   }
   for (const [center, xOffset] of [[central, -2.8], [east, -3.0]]) {
     for (const zOffset of [-1.45, 1.45]) {

@@ -3,3 +3,6 @@ dist/
 artifacts/
 .playwright-cli/
 .DS_Store
+output/
+__pycache__/
+*.blend1

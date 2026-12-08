@@ -51,7 +51,7 @@ function moveInput() {
 }
 
 function draw(delta) {
-  view.sync();
+  view.sync(delta);
   view.render(delta);
   hud.markTarget(state, view);
 }

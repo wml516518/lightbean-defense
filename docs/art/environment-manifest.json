@@ -1,0 +1,33 @@
+{
+  "status": "local_visual_review",
+  "engine": "Three.js",
+  "native_preview": [1280, 720],
+  "assets": [
+    {
+      "id": "coastal-surface-sets",
+      "path": "castle/bugtide-3d/src/surface-maps.js",
+      "kind": "runtime procedural textures",
+      "maps": {
+        "stone": { "size": [512, 512], "channels": ["basecolor", "normal", "roughness"] },
+        "ground": { "size": [512, 512], "channels": ["basecolor", "normal", "roughness"] },
+        "wood": { "size": [256, 256], "channels": ["basecolor", "normal", "roughness"] },
+        "dirt": { "size": [256, 256], "channels": ["basecolor", "normal", "roughness"] }
+      },
+      "source": "deterministic local code synthesis",
+      "license": "project-owned",
+      "technical_checks_passed": true,
+      "approval": "awaiting_user_visual_review"
+    },
+    {
+      "id": "terrace-wall-and-vegetation",
+      "path": "castle/bugtide-3d/src/island.js",
+      "kind": "runtime geometry",
+      "changes": ["beveled stone wall instances", "thin coping course", "merged grass tuft", "merged shrub lobes"],
+      "collision_changed": false,
+      "source": "Three.js primitive authoring",
+      "license": "project-owned",
+      "technical_checks_passed": true,
+      "approval": "awaiting_user_visual_review"
+    }
+  ]
+}

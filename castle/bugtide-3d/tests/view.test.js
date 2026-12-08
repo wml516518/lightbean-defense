@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Raycaster, Vector3 } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { WORLD_BOUNDS, createBattleState } from '../src/rules.js';
+import { cloneAsset } from '../src/assets.js';
 import { createIsland } from '../src/island.js';
+import { updateHeroPose } from '../src/models.js';
 import { createThreeDView } from '../src/view.js';
 
 function createView(state) {
@@ -21,6 +23,62 @@ test('view creates real 3D actors and syncs scene graph children', () => {
   view.dispose();
 });
 
+test('hero legs swing in opposition and the weapon recoils from its stored resting pose', () => {
+  const state = createBattleState({ mode: 'endless' });
+  const view = createView(state);
+  const { legs, weapon } = view.actors.player.model.userData;
+  const rest = weapon.position.clone();
+  state.fireTimer = 1000;
+  view.sync();
+  assert.deepEqual(weapon.position.toArray(), rest.toArray());
+  state.elapsed = 0.1;
+  state.player.moving = true;
+  state.player.lastShotAt = state.elapsed;
+  view.sync();
+  assert.ok(legs[0].rotation.x * legs[1].rotation.x < 0);
+  assert.ok(weapon.position.z < rest.z);
+  state.elapsed += 0.2;
+  state.player.moving = false;
+  for (let frame = 0; frame < 60; frame += 1) view.sync();
+  assert.ok(legs.every(leg => Math.abs(leg.rotation.x) < 0.001));
+  assert.deepEqual(weapon.position.toArray(), rest.toArray());
+  view.dispose();
+});
+
+test('hero animation preserves a nonzero imported bind rotation', () => {
+  const leg = new Group();
+  leg.rotation.set(0.19, 0.22, 0.14);
+  const bind = leg.quaternion.clone();
+  const weapon = new Group();
+  weapon.position.set(0.25, 1.52, 0.46);
+  const hero = new Group();
+  hero.userData = { weapon, legs: [leg], weaponRest: weapon.position.clone(), legRest: [bind] };
+  for (let frame = 0; frame < 30; frame += 1) updateHeroPose(hero, { moving: true }, 0.1);
+  assert.ok(leg.quaternion.angleTo(bind) > 0.2);
+  for (let frame = 0; frame < 60; frame += 1) updateHeroPose(hero, { moving: false }, 0.2);
+  assert.ok(leg.quaternion.angleTo(bind) < 0.001);
+  assert.deepEqual(weapon.position.toArray(), [0.25, 1.52, 0.46]);
+});
+
+test('painted hero alternates its stride morphs and blends back to idle', () => {
+  const weapon = new Group();
+  const hero = new Group();
+  const weights = [0, 0];
+  hero.userData = {
+    weapon, weaponRest: weapon.position.clone(), legs: [], legRest: [],
+    morphs: [{ mesh: { morphTargetInfluences: weights }, indices: [0, 1] }],
+  };
+  const active = new Set();
+  for (let frame = 0; frame < 60; frame += 1) {
+    updateHeroPose(hero, { moving: true }, frame / 60);
+    assert.equal(weights[0] * weights[1], 0);
+    weights.forEach((weight, index) => { if (weight > 0.5) active.add(index); });
+  }
+  assert.equal(active.size, 2);
+  for (let frame = 60; frame < 120; frame += 1) updateHeroPose(hero, { moving: false }, frame / 60);
+  assert.ok(weights.every(weight => weight < 0.001));
+});
+
 test('view creates and removes actors as rules mutate', () => {
   const state = createBattleState({ mode: 'endless' });
   const view = createView(state);
@@ -33,6 +91,59 @@ test('view creates and removes actors as rules mutate', () => {
   assert.equal(view.actors.enemies.size, 0);
   assert.equal(view.actors.bullets.size, 0);
   assert.equal(view.actors.effects.size, 0);
+  view.dispose();
+});
+
+test('removing an enemy disposes its material but preserves cached geometry', () => {
+  const state = createBattleState({ mode: 'endless' });
+  const first = state.enemies[0];
+  const second = { ...first, id: first.id + 100 };
+  state.enemies = [first, second];
+  const view = createView(state);
+  const source = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+  const removed = cloneAsset(source, true);
+  const survivor = cloneAsset(source, true);
+  view.actors.enemies.get(first.id).model.add(removed);
+  view.actors.enemies.get(second.id).model.add(survivor);
+  const disposals = [];
+  source.geometry.addEventListener('dispose', () => disposals.push('shared geometry'));
+  removed.material.addEventListener('dispose', () => disposals.push('removed material'));
+  survivor.material.addEventListener('dispose', () => disposals.push('surviving material'));
+  state.enemies = [second];
+  view.sync();
+  assert.equal(survivor.geometry, source.geometry);
+  assert.deepEqual(disposals, ['removed material']);
+  view.dispose();
+});
+
+test('armor gait lifts alternating tripods only as the actor moves', () => {
+  const state = createBattleState({ mode: 'endless' });
+  const enemy = { ...state.enemies[0], kind: 'armor', x: 0, z: 0 };
+  state.enemies = [enemy];
+  const view = createView(state);
+  const model = view.actors.enemies.get(enemy.id).model;
+  const weights = [0, 0, 0, 0];
+  model.userData.armorMorphs = [{ weights, indices: [0, 1, 2, 3] }];
+  for (let step = 0; step < 30; step += 1) {
+    state.elapsed += 1 / 60;
+    view.sync();
+  }
+  assert.deepEqual(weights, [0, 0, 0, 0]);
+  const lifted = new Set();
+  for (let step = 0; step < 30; step += 1) {
+    state.elapsed += 1 / 60;
+    enemy.z += 0.045;
+    view.sync();
+    if (weights[2] > 0.1) lifted.add('A');
+    if (weights[3] > 0.1) lifted.add('B');
+    assert.equal(weights[2] * weights[3], 0);
+  }
+  assert.equal(lifted.size, 2);
+  for (let step = 0; step < 60; step += 1) {
+    state.elapsed += 1 / 60;
+    view.sync();
+  }
+  assert.ok(weights.every(weight => weight < 0.001));
   view.dispose();
 });
 
@@ -91,6 +202,29 @@ test('island builds layered terraces and the approved landmark set', () => {
   for (let z = 7; z >= -6; z -= 0.1) {
     assert.ok(Math.abs(terrain.heightAt(0, z - 0.1) - terrain.heightAt(0, z)) < 0.12, `abrupt central rise at z=${z}`);
   }
+});
+
+test('near-field terrain, walls and paths use resolved surface detail', () => {
+  const terrain = createIsland();
+  const land = terrain.island.getObjectByName('island surface');
+  assert.ok(land.material.map);
+  assert.ok(land.material.normalMap);
+  assert.ok(land.material.roughnessMap);
+
+  const walls = terrain.island.getObjectByName('terrace stone walls');
+  assert.equal(walls.geometry.type, 'RoundedBoxGeometry');
+  assert.ok(walls.material.map);
+  assert.ok(walls.material.normalMap);
+  assert.ok(walls.material.roughnessMap);
+
+  const caps = terrain.island.getObjectByName('terrace wall caps');
+  assert.ok(caps.isInstancedMesh);
+  assert.ok(caps.count > 40);
+
+  const trail = terrain.island.getObjectByName('mud paths');
+  assert.ok(trail.geometry.getAttribute('uv'));
+  assert.ok(trail.material.map);
+  assert.ok(trail.material.normalMap);
 });
 
 test('actors, bullets and relay stations follow the layered ground', () => {

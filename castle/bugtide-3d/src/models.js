@@ -1,4 +1,39 @@
 import * as THREE from 'three';
+import { cloneAsset, loadAsset } from './assets.js';
+import { createEquipmentDetails, refineImported } from './surface-maps.js';
+
+const pitchAxis = new THREE.Vector3(1, 0, 0);
+
+function heroRig(weapon, legs, morphs = []) {
+  return {
+    weapon,
+    legs,
+    morphs,
+    walkBlend: 0,
+    weaponRest: weapon.position.clone(),
+    legRest: legs.map(leg => leg.quaternion.clone()),
+  };
+}
+
+export function updateHeroPose(hero, player, elapsed, delta = 1 / 60) {
+  const { legs, legRest, weapon, weaponRest, morphs = [] } = hero.userData;
+  const phase = Math.sin(elapsed * 10.8);
+  hero.userData.walkBlend ??= 0;
+  hero.userData.walkBlend += ((player.moving ? 1 : 0) - hero.userData.walkBlend) * Math.min(1, delta * 11);
+  const blend = hero.userData.walkBlend;
+  for (const [index, leg] of legs.entries()) {
+    const pitch = phase * blend * 0.33 * (index ? -1 : 1);
+    leg.quaternion.setFromAxisAngle(pitchAxis, pitch).multiply(legRest[index]);
+  }
+  for (const { mesh, indices } of morphs) {
+    mesh.morphTargetInfluences[indices[0]] = Math.max(0, phase) * blend;
+    mesh.morphTargetInfluences[indices[1]] = Math.max(0, -phase) * blend;
+  }
+  const sinceShot = elapsed - (player.lastShotAt ?? -Infinity);
+  const recoil = sinceShot >= 0 ? Math.max(0, 1 - sinceShot / 0.11) ** 2 : 0;
+  weapon.position.copy(weaponRest);
+  weapon.position.z -= 0.075 * recoil;
+}
 
 function material(color, options = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.14, ...options });
@@ -51,7 +86,50 @@ export function createHeroModel() {
   addMesh(weapon, new THREE.SphereGeometry(0.048, 8, 6), beacon, [0, 0, 0.55]);
   weapon.position.set(0.22, 0.55, 0.12);
   group.add(weapon);
-  root.userData = { weapon, legs };
+  root.userData = heroRig(weapon, legs);
+  loadAsset('hero').then(gltf => {
+    const model = cloneAsset(gltf?.scene, true);
+    if (!model) return;
+    const loadedWeapon = model.getObjectByName('Weapon');
+    if (!loadedWeapon) return;
+    const morphs = [];
+    model.traverse(object => {
+      const dictionary = object.morphTargetDictionary;
+      if (!object.isMesh || !dictionary) return;
+      const strideA = dictionary.HeroStrideA;
+      const strideB = dictionary.HeroStrideB;
+      if (strideA === undefined || strideB === undefined) return;
+      morphs.push({ mesh: object, indices: [strideA, strideB] });
+    });
+    const details = createEquipmentDetails();
+    refineImported(model, material => {
+      if (material.name === 'Warden painted cloth') {
+        material.emissiveMap = material.map;
+        material.emissive.setHex(0xc2dfe7);
+        material.emissiveIntensity = 0.13;
+        return { detail: details.canvas, repeat: 5, normalScale: 0.26, keepColor: true, keepRoughness: true };
+      }
+      if (material.name.startsWith('Warden face and hair')) {
+        material.emissiveMap = material.map;
+        material.emissive.setHex(0xe5d8c7);
+        material.emissiveIntensity = 0.19;
+        return null;
+      }
+      if (material.name === 'Warden scarf canvas') {
+        return { detail: details.canvas, repeat: 3, normalScale: 0.22, keepColor: true };
+      }
+      if (/leather|rubber/i.test(material.name)) {
+        return { detail: details.leather, repeat: 3.4, normalScale: 0.42, keepColor: true };
+      }
+      if (/brass|gunmetal/i.test(material.name)) {
+        return { detail: details.metal, repeat: 3.2, normalScale: 0.24, keepColor: true };
+      }
+      return null;
+    });
+    group.visible = false;
+    root.add(model);
+    root.userData = heroRig(loadedWeapon, [], morphs);
+  });
   return root;
 }
 
@@ -111,6 +189,45 @@ export function createBugModel(color, kind) {
   if (kind === 'racer') group.scale.set(0.78, 0.83, 1.32);
   else group.scale.setScalar(scales[kind] ?? 1);
   Object.assign(group.userData, { shell, legs });
+  const importedScales = { worker: 0.62, swift: 0.58, armor: 0.72, swarm: 0.48, tunneler: 0.68, racer: 0.60, crystal: 0.72, mite: 0.40, weaver: 0.77, boss: 1.58 };
+  if (importedScales[kind]) {
+    loadAsset(kind).then(gltf => {
+      const model = cloneAsset(gltf?.scene, true);
+      if (!model) return;
+      group.children.forEach(child => { if (child !== group.userData.shield) child.visible = false; });
+      group.scale.setScalar(importedScales[kind]);
+      if (group.userData.shield) group.userData.shield.scale.setScalar(1 / importedScales[kind]);
+      group.add(model);
+      const loadedLegs = [];
+      const armorMorphs = [];
+      let loadedShell = null;
+      model.traverse(object => {
+        if (/^Leg(L|R)\d$/.test(object.name)) loadedLegs.push(object);
+        if (!object.isMesh) return;
+        if (object.morphTargetDictionary && object.morphTargetInfluences) {
+          const indices = ['StrideForward', 'StrideBack', 'LiftTripodA', 'LiftTripodB'].map(name => object.morphTargetDictionary[name]);
+          if (indices.every(index => Number.isInteger(index))) armorMorphs.push({
+            indices,
+            weights: object.morphTargetInfluences,
+          });
+        }
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const shellMaterial of materials) {
+          if (/shell/i.test(shellMaterial.name)) loadedShell = shellMaterial;
+        }
+      });
+      group.userData.legs = loadedLegs;
+      group.userData.armorMorphs = armorMorphs;
+      group.userData.gaitStrideLength = { worker: 1, swift: 0.75, armor: 1.35, swarm: 0.6, tunneler: 1.1, racer: 0.8, crystal: 1.2, mite: 0.5, weaver: 1.4, boss: 2.3 }[kind];
+      if (loadedShell) {
+        loadedShell.emissive.copy(shell.emissive);
+        loadedShell.emissiveIntensity = shell.emissiveIntensity;
+      }
+      group.userData.shell = loadedShell ?? shell;
+      group.userData.wings = ['WingL', 'WingR'].map(name => model.getObjectByName(name)).filter(Boolean);
+      group.userData.assetKind = kind;
+    });
+  }
   return group;
 }
 

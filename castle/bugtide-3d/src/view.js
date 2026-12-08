@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { crystalInCover, RELAYS, RELAY_RADIUS, WORLD_BOUNDS } from './rules.js';
-import { createBossModel, createBugModel, createBulletModel, createEffectModel, createHeroModel, createSaltChargeModel } from './models.js';
+import { createBossModel, createBugModel, createBulletModel, createEffectModel, createHeroModel, createSaltChargeModel, updateHeroPose } from './models.js';
 import { createIsland } from './island.js';
+import { isCachedAssetResource, mountAsset } from './assets.js';
+import { updateBeetleGait } from './beetle-gait.js';
+import { createSurfaceDetails, refineImported } from './surface-maps.js';
 
 function webGLRenderer(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -22,11 +25,14 @@ function disposeObject(root) {
     if (object.isLight && object.shadow) resources.add(object.shadow);
     if (object.isInstancedMesh) resources.add(object);
   });
-  resources.forEach(resource => resource.dispose());
+  resources.forEach(resource => {
+    if (!isCachedAssetResource(resource)) resource.dispose();
+  });
 }
 
 export function createThreeDView(canvas, initialState, renderer = webGLRenderer(canvas)) {
   let state = initialState;
+  const surfaceDetails = createSurfaceDetails();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x142530);
   scene.fog = new THREE.Fog(0x243e49, 38, 108);
@@ -34,7 +40,7 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   const focus = new THREE.Vector3();
   const projected = new THREE.Vector3();
 
-  const sun = new THREE.DirectionalLight(0xffdfb5, 2.35);
+  const sun = new THREE.DirectionalLight(0xffdfb5, 1.95);
   sun.position.set(-19, 30, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1536, 1536);
@@ -42,8 +48,8 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.041;
   sun.shadow.bias = -0.0002;
-  scene.add(sun, new THREE.HemisphereLight(0x89b7ca, 0x475347, 1.24));
-  const rim = new THREE.DirectionalLight(0x74b9db, 1.05);
+  scene.add(sun, new THREE.HemisphereLight(0x89b7ca, 0x4d594b, 1.48));
+  const rim = new THREE.DirectionalLight(0x74b9db, 0.82);
   rim.position.set(18, 10, 16);
   scene.add(rim);
 
@@ -63,11 +69,43 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.2, 1.85, 8), new THREE.MeshStandardMaterial({ color: 0x77817e, roughness: 0.65, metalness: 0.25 }));
     post.position.y = 1.32;
     const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0xffbd6c }));
-    lamp.position.y = 2.33;
+    lamp.position.y = 1.7;
+    lamp.scale.setScalar(0.48);
     plinth.castShadow = true;
     foot.castShadow = true;
     post.castShadow = true;
-    station.add(ring, plinth, foot, post, lamp);
+    const base = new THREE.Group();
+    base.add(plinth, foot, post);
+    station.add(base, ring, lamp);
+    mountAsset('relay-station', station, base, {
+      cloneMaterials: true,
+      onReady: model => refineImported(model, material => {
+        const name = material.name.toLowerCase();
+        if (name.includes('stone')) {
+          return {
+            detail: surfaceDetails.stone,
+            sharedTextures: true,
+            normalScale: name.includes('wet') ? 1.12 : 0.92,
+            color: name.includes('wet') ? 0x596762 : 0x738079,
+            roughness: name.includes('wet') ? 0.58 : 0.74,
+          };
+        }
+        if (name.includes('timber')) {
+          return {
+            detail: surfaceDetails.wood,
+            sharedTextures: true,
+            normalScale: 0.72,
+            color: 0x76563a,
+            roughness: 0.7,
+          };
+        }
+        if (name.includes('iron')) {
+          material.roughness = 0.38;
+          material.metalness = 0.54;
+        }
+        return null;
+      }),
+    });
     scene.add(station);
     return { station, ring, lamp };
   });
@@ -97,7 +135,7 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
     }
   }
 
-  function sync() {
+  function sync(delta = 1 / 60) {
     const hero = actors.player.model;
     const heroGround = terrain.heightAt(state.player.x, state.player.z);
     hero.position.set(state.player.x, heroGround, state.player.z);
@@ -105,10 +143,7 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
     hero.scale.setScalar(0.58);
     locator.position.set(state.player.x, heroGround + 0.04, state.player.z);
     locator.material.color.setHex(state.player.invulnerableFor > 0 ? 0xff8a75 : state.carryingSalt || state.boostTimer > 0 ? 0x8eeeff : 0xffe4ae);
-    for (const [index, leg] of hero.userData.legs.entries()) {
-      leg.rotation.x = state.player.moving ? Math.sin(state.elapsed * 17 + index * Math.PI) * 0.54 : 0;
-    }
-    hero.userData.weapon.position.z = state.fireTimer > 0.23 ? 0.09 : 0.12;
+    updateHeroPose(hero, state.player, state.elapsed, delta);
 
     updateActors(actors.enemies, state.enemies, enemy => enemy.kind === 'boss' ? createBossModel(enemy.color) : createBugModel(enemy.color, enemy.kind), (model, enemy) => {
       const stride = state.elapsed * 14 + enemy.id;
@@ -117,6 +152,8 @@ export function createThreeDView(canvas, initialState, renderer = webGLRenderer(
       model.rotation.y = enemy.sweepTimer > 0 ? enemy.sweepDirection * Math.PI / 2 : Math.atan2(state.player.x - enemy.x, state.player.z - enemy.z);
       if (model.userData.shield) model.userData.shield.visible = crystalInCover(enemy);
       model.userData.shell.emissiveIntensity = enemy.hitFlash > 0 ? 1.35 : 0.05;
+      if (model.userData.armorMorphs) updateBeetleGait(model.userData, enemy.x, enemy.z, delta);
+      for (const [index, wing] of (model.userData.wings ?? []).entries()) wing.rotation.z = Math.sin(state.elapsed * 38 + enemy.id) * 0.28 * (index ? -1 : 1);
       for (const [index, leg] of model.userData.legs.entries()) leg.rotation.y = Math.sin(stride + index * 2) * 0.32;
     });
     updateActors(actors.bullets, state.bullets, bullet => {

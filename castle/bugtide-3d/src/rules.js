@@ -190,6 +190,7 @@ function updateShooting(state, delta) {
   state.player.heading = Math.PI / 2 - baseAngle;
   if (state.fireTimer > 0) return;
   state.fireTimer = 0.32 / state.upgrades.fireRate;
+  state.player.lastShotAt = state.elapsed;
   const damage = state.upgrades.damage * (state.boostTimer > 0 ? 1.5 : 1);
   for (let shot = 0; shot < state.upgrades.multishot; shot += 1) {
     const angle = baseAngle + (shot === 0 ? 0 : (shot % 2 ? 1 : -1) * Math.ceil(shot / 2) * 0.14);

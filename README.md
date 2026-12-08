@@ -81,7 +81,9 @@ LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
 
 树皮和岩石使用 Poly Haven 的 CC0 材质，叶片纹理来自 EZ-Tree 1.1.0（MIT），来源与许可保存在 `public/ASSET-LICENSES.txt` 并随站点发布。七张 1K WebP 贴图共约 1.36 MiB，叶片使用无损编码；全部随网站托管，游戏运行不请求外部素材站点。此次采用项目内的树木生成器，没有引入 EZ-Tree 的完整运行时或升级 Three.js。近景树的三角形预算和可复现种子由 `tests/nature.test.js` 验证。
 
-大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，虫潮 3D 入口为 `bugtide-3d/index.html`。3D 版的战斗规则和程序化模型在 `castle/bugtide-3d/src/`。大厅只负责导航和展示，不加载游戏运行时。
+大厅入口为 `index.html` 和 `src/lobby.css`，不会加载 Three.js；光豆防线入口为 `game.html`，虫潮 3D 入口为 `bugtide-3d/index.html`。大厅只负责导航和展示，不加载游戏运行时。
+
+虫潮 3D 的战斗规则、地形和程序化备用模型在 `castle/bugtide-3d/src/`。主角、十种敌虫和主要场景道具使用 `public/models/` 中的 GLB，Blender 源文件在 `assets-src/`。建模来源、体积预算和重建命令见[海角模型补齐与发布验证](docs/art/release-polish.md)。
 
 ## 静态部署
 
