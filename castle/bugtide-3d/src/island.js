@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RELAYS, WORLD_BOUNDS } from './rules.js';
-import { createSea, SEA_LEVEL } from './sea.js';
+import { createSea, SEA_LEVEL, sampleSeaHeight } from './sea.js';
 import { cloneAsset, loadAsset, mountAsset } from './assets.js';
 import { createSurfaceDetails, refineImported, repeated } from './surface-maps.js';
 
@@ -194,9 +194,6 @@ export function createIsland() {
     return mesh;
   }
 
-  const { water, animateSea } = createSea();
-  island.add(water);
-
   function group(name, x, y, z, parent = island) {
     const result = new THREE.Group();
     result.name = name;
@@ -314,7 +311,8 @@ export function createIsland() {
     }
   }
   const coastalRocks = group('coastal rocks', 0, 0, 0);
-  coastalRocks.add(instanced(new THREE.IcosahedronGeometry(1, 2), stone, coastal));
+  const coastalFallback = instanced(new THREE.IcosahedronGeometry(1, 2), stone, coastal);
+  coastalRocks.add(coastalFallback);
 
   const spires = [];
   for (let index = 0; index < 42; index += 1) {
@@ -329,7 +327,11 @@ export function createIsland() {
       color: new THREE.Color(0x8b9598).multiplyScalar(0.72 + random() * 0.3),
     });
   }
-  coastalRocks.add(instanced(new THREE.ConeGeometry(1, 2, 9), stone, spires));
+  const spireFallback = instanced(new THREE.ConeGeometry(1, 2, 9), stone, spires);
+  coastalRocks.add(spireFallback);
+
+  const { water, animateSea, dispose: disposeSea } = createSea({ heightAt, rocks: [...coastal, ...spires] });
+  island.add(water);
 
   const boulders = [];
   const rockClusters = [[-15.7, -11.5], [5.2, 11.6], [15.7, 10.4], [-4.4, -15.4], [-18.4, 11.7], [7.4, -15.6], [-8.3, -15.8], [17.6, -3.8], [7.5, 3.4], [-4.2, -2.6]];
@@ -353,34 +355,34 @@ export function createIsland() {
   const blenderBoulders = group('blender boulders', 0, 0, 0);
   loadAsset('rocks').then(gltf => {
     if (!gltf) return;
-    const variants = ['RockBasaltA', 'RockBasaltB', 'RockBasaltC', 'RockBasaltD'];
-    rockClusters.forEach(([centerX, centerZ], clusterIndex) => {
-      for (let index = 0; index < 2; index += 1) {
-        const source = gltf.scene.getObjectByName(variants[(clusterIndex + index) % variants.length]);
-        const model = cloneAsset(source);
-        if (!model) continue;
-        refineImported(model, material => {
-          const name = material.name.toLowerCase();
-          if (name.includes('basalt')) {
-            return { detail: details.stone, repeat: 1.8, normalScale: 1.18, color: 0x788481, roughness: 0.76 };
-          }
-          if (name.includes('moss')) {
-            return { detail: details.ground, repeat: 2.4, normalScale: 0.72, color: 0x68734c, roughness: 0.9 };
-          }
-          return null;
-        });
-        model.position.set(0, 0, 0);
-        model.rotation.set(0, random() * TAU, 0);
-        model.scale.setScalar(0.3 + random() * 0.22);
-        model.updateMatrixWorld(true);
-        const bounds = new THREE.Box3().setFromObject(model);
-        const x = centerX + (random() - 0.5) * 2.0;
-        const z = centerZ + (random() - 0.5) * 1.8;
-        model.position.set(x, heightAt(x, z) - bounds.min.y, z);
-        blenderBoulders.add(model);
-      }
-    });
-    boulderField.visible = false;
+    const kit = cloneAsset(gltf.scene);
+    const basalt = ['RockBasaltA', 'RockBasaltB', 'RockBasaltC', 'RockBasaltD'];
+    const stacks = ['RockStackA', 'RockStackB'];
+    function mountRockFamily(parent, fallback, entries, names, wet) {
+      const rocks = names.map(name => kit.getObjectByName(name));
+      if (!rocks.every(rock => rock?.isMesh && !Array.isArray(rock.material))) return;
+      const surface = rocks[0].material.clone();
+      surface.map = repeated(details.stone.map, 1.5);
+      surface.normalMap = repeated(details.stone.normalMap, 1.5);
+      surface.roughnessMap = repeated(details.stone.roughnessMap, 1.5);
+      surface.normalScale.set(1.12, 1.12);
+      surface.roughness = wet ? 0.68 : 0.91;
+      surface.needsUpdate = true;
+      const groups = rocks.map(() => []);
+      const white = new THREE.Color(0xffffff);
+      entries.forEach((entry, index) => {
+        groups[index % groups.length].push({ ...entry, color: white.clone().lerp(entry.color, 0.55) });
+      });
+      rocks.forEach((rock, index) => {
+        const batch = instanced(rock.geometry, surface, groups[index]);
+        batch.name = `${rock.name} instances`;
+        parent.add(batch);
+      });
+      fallback.visible = false;
+    }
+    mountRockFamily(coastalRocks, coastalFallback, coastal, basalt, true);
+    mountRockFamily(coastalRocks, spireFallback, spires, stacks, true);
+    mountRockFamily(blenderBoulders, boulderField, boulders, basalt, false);
   });
 
   const wallStones = [];
@@ -522,41 +524,6 @@ export function createIsland() {
   shrubField.name = 'coastal shrubs';
   island.add(shrubField);
 
-  const spray = [];
-  for (let index = 0; index < 230; index += 1) {
-    const angle = random() * TAU;
-    if (Math.sin(angle) > 0.35 && Math.abs(Math.cos(angle)) < 0.7 && random() < 0.72) continue;
-    const [x, z] = relief(angle, 1.055 + random() ** 2 * 0.42);
-    const radius = 0.08 + random() ** 2 * 0.38;
-    spray.push({
-      x, y: -1.15 + random() * 1.9, z,
-      sx: radius * 1.7, sy: radius * 0.28, sz: radius,
-      ry: random() * TAU, rz: (random() - 0.5) * 0.3,
-      color: new THREE.Color(0xc8dee0),
-    });
-  }
-  island.add(instanced(new THREE.DodecahedronGeometry(1, 0), standard(0xc5dcda, { roughness: 0.36 }), spray));
-
-  const foam = new THREE.Group();
-  foam.name = 'shore foam';
-  for (let band = 0; band < 3; band += 1) {
-    const streaks = [];
-    for (let index = 0; index < 130; index += 1) {
-      if (random() < 0.16 + band * 0.08) continue;
-      const angle = index / 130 * TAU;
-      if (Math.sin(angle) > 0.6 && Math.abs(Math.cos(angle)) < 0.6) continue;
-      const radius = 1.07 + band * 0.018 + random() * 0.028;
-      for (const offset of [0, 0.015 + random() * 0.018]) {
-        const [x, z] = relief(angle + offset, radius);
-        streaks.push(x, SEA_LEVEL + 0.025, z);
-      }
-    }
-    const streaksGeometry = new THREE.BufferGeometry();
-    streaksGeometry.setAttribute('position', new THREE.Float32BufferAttribute(streaks, 3));
-    foam.add(new THREE.LineSegments(streaksGeometry, new THREE.LineBasicMaterial({ color: 0xe0f1ee, transparent: true, opacity: 0.54 - band * 0.13, depthWrite: false })));
-  }
-  island.add(foam);
-
   const rainDrops = [];
   for (let index = 0; index < 540; index += 1) {
     const x = -39 + random() * 78;
@@ -570,17 +537,6 @@ export function createIsland() {
   const rain = new THREE.LineSegments(rainGeometry, new THREE.LineBasicMaterial({ color: 0xaacbd2, transparent: true, opacity: 0.17, depthWrite: false }));
   rain.name = 'storm rain';
   island.add(rain);
-
-  const openWater = [];
-  for (let index = 0; index < 300; index += 1) {
-    const [x, z] = relief(random() * TAU, 1.15 + random() ** 2 * 1.48);
-    const length = 0.5 + random() * 3;
-    openWater.push(x, -3.41, z, x + length, -3.41, z - length * 0.1);
-  }
-  const rippleGeometry = new THREE.BufferGeometry();
-  rippleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(openWater, 3));
-  const ripples = new THREE.LineSegments(rippleGeometry, new THREE.LineBasicMaterial({ color: 0x8fc7cc, transparent: true, opacity: 0.14 }));
-  island.add(ripples);
 
   const central = group('central mesa', 0, heightAt(0, -6), -6);
   add(new THREE.CylinderGeometry(2.58, 2.8, 0.19, 24), slate, 0, 0.03, 0, central);
@@ -791,43 +747,44 @@ export function createIsland() {
 
   const ship = group('shipwreck', 13.6, -0.3, 18.4);
   ship.rotation.set(0.04, -0.72, -0.09);
+  const wreckFallback = group('wreck fallback', 0, 0, 0, ship);
   const wreckWood = standard(0x5f4632, { roughness: 0.95 });
-  add(new THREE.BoxGeometry(5.98, 0.48, 1.55), wreckWood, 0, 0.23, 0, ship);
-  add(new THREE.BoxGeometry(4.6, 0.19, 0.34), wreckWood, -0.1, 0.82, 0.68, ship).rotation.z = -0.12;
-  add(new THREE.BoxGeometry(4.45, 0.17, 0.32), wreckWood, 0.1, 0.71, -0.69, ship).rotation.z = 0.16;
-  for (let rib = 0; rib < 6; rib += 1) {
-    const x = -2.22 + rib * 0.88;
-    add(new THREE.BoxGeometry(0.14, 1.16, 0.14), wreckWood, x, 0.6, 0.64, ship).rotation.x = 0.24;
-    add(new THREE.BoxGeometry(0.14, 1.22, 0.14), wreckWood, x, 0.58, -0.64, ship).rotation.x = -0.24;
-  }
-  const mast = add(new THREE.CylinderGeometry(0.08, 0.12, 3.35, 7), wreckWood, 0.95, 1.3, -0.05, ship);
-  mast.rotation.z = 0.24;
-  add(new THREE.BoxGeometry(2.0, 0.06, 0.07), wreckWood, 1.16, 2.25, -0.05, ship).rotation.z = 0.24;
-  add(new THREE.BoxGeometry(0.22, 0.28, 0.22), rust, -2.0, 0.58, 0.15, ship);
-  add(new THREE.BoxGeometry(1.4, 0.06, 0.08), wreckWood, 3.1, 0.2, 1.15, ship).rotation.y = 0.45;
+  add(new THREE.BoxGeometry(5.98, 0.48, 1.55), wreckWood, 0, 0.23, 0, wreckFallback);
+  add(new THREE.BoxGeometry(4.6, 0.19, 0.24), wreckWood, -0.1, 0.72, 0.68, wreckFallback).rotation.z = -0.12;
+  add(new THREE.BoxGeometry(4.45, 0.17, 0.24), wreckWood, 0.1, 0.66, -0.69, wreckFallback).rotation.z = 0.16;
+  mountAsset('shipwreck', ship, wreckFallback, {
+    onReady: model => refineImported(model, material => /oak|wood|timber/.test(material.name) ? {
+      detail: details.wood, keepColor: true, repeat: 2.2, normalScale: 0.9,
+    } : null),
+  });
 
-  const evacuation = group('evacuation vessel', -38, SEA_LEVEL + 1.2, -31);
+  const evacuation = group('evacuation vessel', -38, SEA_LEVEL, -31);
   evacuation.rotation.set(0, 0.32, -0.025);
-  const hull = add(new THREE.BoxGeometry(14.4, 1.35, 4.3), standard(0x222d36, { roughness: 0.57, metalness: 0.35 }), 0, 0.4, 0, evacuation);
-  hull.castShadow = false;
-  add(new THREE.BoxGeometry(9.8, 1.05, 3.2), saltWhite, -0.25, 1.49, 0, evacuation);
-  add(new THREE.BoxGeometry(2.3, 3.4, 1.9), standard(0x48545c, { roughness: 0.58, metalness: 0.34 }), 2.4, 2.68, 0, evacuation);
-  add(new THREE.CylinderGeometry(0.28, 0.32, 3.2, 8), rust, 3.7, 2.8, 0, evacuation).rotation.z = 0.14;
-  add(new THREE.BoxGeometry(0.6, 0.12, 0.12), brass, 2.4, 4.43, 0, evacuation);
-  for (const x of [-5.3, -2.0, 1.3]) add(new THREE.SphereGeometry(0.095, 6, 4), glass, x, 1.17, 2.17, evacuation);
+  const evacuationFallback = group('vessel fallback', 0, 0, 0, evacuation);
+  evacuation.position.y = SEA_LEVEL - 0.25;
+  add(new THREE.BoxGeometry(14.4, 1.35, 4.3), standard(0x30454b), 0, 0.42, 0, evacuationFallback).castShadow = false;
+  add(new THREE.BoxGeometry(5.62, 1.1, 3.1), saltWhite, -0.5, 1.64, 0, evacuationFallback).castShadow = false;
+  add(new THREE.BoxGeometry(2.7, 1.3, 2.72), copper, 0.96, 2.82, 0, evacuationFallback).castShadow = false;
+  mountAsset('evacuation-vessel', evacuation, evacuationFallback, {
+    onReady: model => {
+      model.traverse(object => { if (object.isMesh) object.castShadow = false; });
+    },
+  });
   function animate(elapsed, beaconOnline) {
-    animateSea(elapsed);
-    ripples.position.x = Math.sin(elapsed * 0.6) * 0.45;
-    foam.position.x = Math.sin(elapsed * 0.72) * 0.18;
-    foam.scale.setScalar(1 + Math.sin(elapsed * 1.15) * 0.005);
     rain.position.y = -((elapsed * 6.2) % 14);
     rain.position.x = Math.sin(elapsed * 0.13) * 1.4;
     crystalMesh.material.emissiveIntensity = 0.8 + Math.sin(elapsed * 1.8) * 0.26;
     brass.emissiveIntensity = beaconOnline ? 4.4 : 0.9 + Math.sin(elapsed * 2) * 0.16;
-    evacuation.position.y = SEA_LEVEL + 1.2 + Math.sin(elapsed * 0.55) * 0.08;
-    evacuation.rotation.z = -0.025 + Math.sin(elapsed * 0.55) * 0.018;
+    evacuation.position.y = sampleSeaHeight(evacuation.position.x, evacuation.position.z, elapsed) - 0.25;
+    const alongBow = sampleSeaHeight(-38 + 5 * Math.cos(0.32), -31 - 5 * Math.sin(0.32), elapsed);
+    const alongStern = sampleSeaHeight(-38 - 5 * Math.cos(0.32), -31 + 5 * Math.sin(0.32), elapsed);
+    const port = sampleSeaHeight(-38 + 1.8 * Math.sin(0.32), -31 + 1.8 * Math.cos(0.32), elapsed);
+    const starboard = sampleSeaHeight(-38 - 1.8 * Math.sin(0.32), -31 - 1.8 * Math.cos(0.32), elapsed);
+    evacuation.rotation.x = Math.atan2(port - starboard, 3.6) * 0.62;
+    evacuation.rotation.z = Math.atan2(alongBow - alongStern, 10) * 0.78;
+    animateSea(elapsed, evacuation);
     signal.visible = beaconOnline;
     signal.rotation.y = elapsed * 0.9;
   }
-  return { island, animate, heightAt };
+  return { island, animate, heightAt, dispose: disposeSea };
 }

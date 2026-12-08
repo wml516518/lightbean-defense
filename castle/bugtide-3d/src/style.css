@@ -133,29 +133,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .callsign { color: #d8dfd5; font: 9px/1.4 var(--mono); letter-spacing: 0.16em; }
 .callsign b { color: var(--amber); font-weight: 700; }
 #level { margin-left: auto; color: #a4b8ae; font: 9px/1 var(--mono); letter-spacing: 0.09em; }
-.telemetry-main { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 11px; align-items: center; padding-top: 8px; }
+.telemetry-main { display: grid; gap: 7px; padding-top: 8px; }
 .vitae-dial {
   --dial: var(--signal);
   position: relative;
-  width: 78px;
-  height: 78px;
+  width: 100%;
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: conic-gradient(from -90deg, var(--dial) 0 var(--health, 100%), #718a8126 var(--health, 100%) 100%);
-  filter: drop-shadow(0 0 8px #7dd9bd25);
+  gap: 5px;
 }
-.vitae-dial::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #153036, #07191d 70%); border: 1px solid #d6cab12b; }
-.vitae-dial::after { content: ''; position: absolute; inset: 10px; border: 1px solid #d4d9cb17; border-radius: 50%; }
-.vitae-dial.is-low { --dial: var(--danger); animation: dial-alert 1.3s ease-in-out infinite; }
-.vitae-tick { position: absolute; inset: -4px; border-radius: 50%; opacity: 0.7; background: repeating-conic-gradient(from -90deg, #d9d1bb75 0 0.7deg, transparent 0.7deg 12deg); -webkit-mask: radial-gradient(circle, transparent 56%, #000 57% 61%, transparent 62%); mask: radial-gradient(circle, transparent 56%, #000 57% 61%, transparent 62%); }
-.vitae-read { position: relative; z-index: 1; display: grid; justify-items: center; line-height: 1; }
-.vitae-read strong { color: #f5eddb; font: 600 24px/1 var(--mono); letter-spacing: -0.08em; }
-.vitae-read small { margin-top: 5px; color: #94aaa0; font: 8px/1 var(--mono); letter-spacing: 0.22em; }
-.telemetry-read { display: grid; align-content: center; min-width: 0; }
-.read-label { color: #738b82; font: 7px/1.3 var(--mono); letter-spacing: 0.2em; }
-.health-number { margin: 1px 0 5px; color: #e0e4d8; font: 600 12px/1.35 var(--mono); letter-spacing: 0.02em; }
-.stat-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 19px; border-top: 1px dotted #c6d4cc1f; color: #8fa49a; font-size: 10px; }
+.vitae-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.vitae-label { color: #94aaa0; font: 8px/1 var(--mono); letter-spacing: 0.16em; }
+.health-number { color: #f5eddb; font: 600 13px/1 var(--mono); letter-spacing: 0.01em; }
+.vitae-track { position: relative; display: block; height: 7px; overflow: hidden; border: 1px solid #d5c5a03d; background: #020d10b8; box-shadow: inset 0 1px 3px #0008; }
+.vitae-track::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(90deg, transparent 0 15px, #07191d8f 15px 16px); pointer-events: none; }
+.vitae-track i { position: absolute; inset: 0 auto 0 0; width: var(--health, 100%); background: linear-gradient(90deg, #4f9f8c, var(--dial)); box-shadow: 0 0 10px #72d8ba47; transition: width 160ms linear; }
+.vitae-dial.is-low { --dial: var(--danger); }
+.vitae-dial.is-low .health-number { color: #ffd4c8; }
+.vitae-dial.is-low .vitae-track { animation: health-alert 1.3s ease-in-out infinite; }
+.telemetry-read { display: flex; gap: 14px; min-width: 0; }
+.stat-line { display: grid; gap: 3px; min-height: 0; color: #8fa49a; font-size: 8px; line-height: 1; }
 .stat-line b { color: #dce2d6; font: 500 11px/1 var(--mono); letter-spacing: 0.03em; }
 .score-line b { color: var(--amber-hot); }
 .xp-line { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; margin-top: 7px; color: #789087; font: 7px/1 var(--mono); letter-spacing: 0.13em; }
@@ -249,7 +245,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .options small { color: #94a79e; font-size: 11px; line-height: 1.55; }
 
 @keyframes lamp-pulse { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.12); } }
-@keyframes dial-alert { 0%, 100% { filter: drop-shadow(0 0 4px #ee665044); } 50% { filter: drop-shadow(0 0 13px #ff765b9c); } }
+@keyframes health-alert { 0%, 100% { border-color: #d5c5a03d; box-shadow: inset 0 1px 3px #0008; } 50% { border-color: #ff806b80; box-shadow: inset 0 1px 3px #0008, 0 0 12px #ff5a436b; } }
 @keyframes radar-scan { to { transform: rotate(360deg); } }
 
 @media (pointer: coarse) {
@@ -259,21 +255,47 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 680px) and (orientation: portrait) {
   #cover { background-position: 60% center; }
-  .telemetry { left: max(10px, env(safe-area-inset-left)); width: min(284px, calc(100% - 90px)); }
-  .mission { left: max(10px, env(safe-area-inset-left)); top: calc(max(15px, env(safe-area-inset-top)) + 160px); width: calc(100% - 20px); transform: none; }
-  .hud-right { right: max(10px, env(safe-area-inset-right)); }
-  .radar-module { width: 74px; }
-  #radar { width: 66px; }
-  .radar-head span, .radar-foot span:first-child { display: none; }
+  .telemetry, .mission, .hud-right { top: max(8px, env(safe-area-inset-top)); }
+  .telemetry { left: max(10px, env(safe-area-inset-left)); width: min(252px, calc(100% - 132px)); height: 74px; padding: 6px 10px 5px; }
+  .ranger-head { position: absolute; top: 5px; left: 62px; right: 10px; padding: 0; border: 0; }
+  .callsign { font-size: 8px; letter-spacing: 0.08em; }
+  #level { font-size: 9px; }
+  .telemetry-main { gap: 4px; padding: 7px 0 0; }
+  .vitae-dial { gap: 3px; }
+  .health-number { font-size: 11px; }
+  .vitae-track { height: 7px; }
+  .telemetry-read { gap: 11px; padding-top: 1px; }
+  .stat-line b { font-size: 10px; }
+  .xp-line { grid-template-columns: 40px 1fr; gap: 9px; margin-top: 4px; font-size: 6px; letter-spacing: 0; }
+  .mission { left: max(10px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 82px); width: calc(100% - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right))); transform: none; clip-path: none; }
+  .mission-rail { min-height: 0; padding: 5px 9px 0; background: none; border: 0; font-size: 9px; letter-spacing: 0; }
+  .mission-rail span, .mission-rail i, .mission-rail em, .beacon-glyph { display: none; }
+  .mission-main { display: block; padding: 4px 9px 5px; }
+  .mission-copy { display: flex; align-items: baseline; gap: 9px; }
+  .mission-copy strong { flex: none; max-width: 45%; font-size: 13px; }
+  .mission-copy p { overflow: hidden; margin: 0; font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+  .event-note { gap: 5px; margin: 0 9px 5px; padding: 3px 6px; }
+  .event-kicker { display: none; }
+  .event-note { grid-template-columns: auto minmax(0, 1fr); }
+  #event-time { font-size: 13px; }
+  #event-copy { font-size: 10px; }
+  .supply-note { gap: 5px; margin: 0 9px 5px; padding: 0; border: 0; background: none; font-size: 10px; }
+  .supply-glyph { font-size: 12px; }
+  #supply-copy { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mission progress { width: calc(100% - 18px); height: 2px; margin: 0 9px 6px; }
+  .hud-right { display: flex; align-items: flex-start; right: max(10px, env(safe-area-inset-right)); gap: 4px; }
+  #pause { min-width: 48px; min-height: 44px; padding: 6px; gap: 5px; font-size: 9px; }
+  .radar-module { width: 50px; }
+  #radar { width: 50px; }
+  .radar-head, .radar-foot { display: none; }
+  .joystick { left: max(18px, env(safe-area-inset-left)); width: 104px; height: 104px; bottom: max(25px, env(safe-area-inset-bottom)); }
+  .joystick span { width: 42px; height: 42px; }
   .field-note { display: none; }
 }
 
 @media (min-width: 681px) and (max-width: 960px) {
   .telemetry { width: 208px; }
-  .telemetry-main { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
-  .vitae-dial { width: 62px; height: 62px; }
-  .vitae-read strong { font-size: 20px; }
-  .health-number { font-size: 11px; }
+  .health-number { font-size: 12px; }
   .mission { width: min(34vw, 320px); }
 }
 
@@ -282,15 +304,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .telemetry { width: min(232px, 30vw); padding: 6px 8px 7px; }
   .telemetry::after { left: 8px; width: 40px; }
   .ranger-head { padding-bottom: 4px; }
-  .telemetry-main { grid-template-columns: 55px minmax(0, 1fr); gap: 7px; padding-top: 5px; }
-  .vitae-dial { width: 53px; height: 53px; }
-  .vitae-dial::before { inset: 4px; }
-  .vitae-dial::after { inset: 8px; }
-  .vitae-read strong { font-size: 17px; }
-  .vitae-read small { margin-top: 3px; font-size: 6px; }
-  .read-label { display: none; }
-  .health-number { margin: 0 0 3px; font-size: 9px; }
-  .stat-line { min-height: 15px; font-size: 8px; }
+  .telemetry-main { gap: 3px; padding-top: 4px; }
+  .vitae-dial { gap: 2px; }
+  .vitae-label { font-size: 6px; }
+  .health-number { font-size: 9px; }
+  .vitae-track { height: 5px; }
+  .telemetry-read { gap: 10px; }
   .stat-line b { font-size: 9px; }
   .xp-line { grid-template-columns: 39px 1fr; margin-top: 4px; font-size: 6px; }
   .mission { width: min(42vw, 330px); }
@@ -344,7 +363,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 760px) and (max-height: 500px) and (orientation: landscape) {
   .telemetry { width: 198px; }
-  .telemetry-main { grid-template-columns: 51px minmax(0, 1fr); gap: 6px; }
   .mission { width: min(39vw, 280px); }
   .mission-rail em { display: none; }
   .radar-module { width: 64px; }
@@ -363,6 +381,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-lamp, .vitae-dial.is-low, .radar-sweep { animation: none; }
+  .status-lamp, .vitae-dial.is-low .vitae-track, .radar-sweep { animation: none; }
   .options button { transition: none; }
 }

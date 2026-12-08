@@ -59,12 +59,14 @@
       </div>
       <div class="telemetry-main">
         <div class="vitae-dial" id="vitae-dial" aria-hidden="true">
-          <span class="vitae-tick"></span>
-          <div class="vitae-read"><strong id="health-value">100</strong><small>生命</small></div>
+          <div class="vitae-head">
+            <span class="vitae-label">生命</span>
+            <strong id="health-number" class="health-number">100 / 100</strong>
+          </div>
+          <span class="vitae-track"><i></i></span>
+          <span id="health-value" class="sr-only">100</span>
         </div>
         <div class="telemetry-read">
-          <span class="read-label">VITAL STATUS</span>
-          <strong id="health-number" class="health-number">100 / 100</strong>
           <div class="stat-line"><span>生存</span><b id="timer">00:00</b></div>
           <div class="stat-line"><span>击退</span><b id="kills">0</b></div>
           <div class="stat-line score-line" id="score-row" hidden><span>积分</span><b id="score">0</b></div>

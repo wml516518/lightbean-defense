@@ -118,6 +118,12 @@ export function createHeroModel() {
       if (material.name === 'Warden scarf canvas') {
         return { detail: details.canvas, repeat: 3, normalScale: 0.22, keepColor: true };
       }
+      if (material.name === 'Warden sleeve canvas') {
+        return { detail: details.canvas, repeat: 4.2, normalScale: 0.3, keepColor: true, keepRoughness: true };
+      }
+      if (material.name === 'Warden sleeve cuff') {
+        return { detail: details.canvas, repeat: 3, normalScale: 0.18, keepColor: true };
+      }
       if (/leather|rubber/i.test(material.name)) {
         return { detail: details.leather, repeat: 3.4, normalScale: 0.42, keepColor: true };
       }
