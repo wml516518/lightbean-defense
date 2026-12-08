@@ -1,0 +1,325 @@
+(function () {
+  'use strict';
+
+  const input = {
+    moveX: 0,
+    moveY: 0,
+    overdriveHeld: false,
+    started: false,
+    upgradeChoice: -1,
+    restart: false,
+  };
+  window.BugTideInput = input;
+
+  const root = document.getElementById('bugtide-hud');
+  const $ = (id) => document.getElementById(id);
+  const statusCard = $('status-card');
+  const hpFill = $('hp-fill');
+  const hpNumber = $('hp-number');
+  const coreFill = $('core-fill');
+  const coreNumber = $('core-number');
+  const scoreValue = $('score');
+  const killsValue = $('kills');
+  const waveNumber = $('wave-number');
+  const bossWrap = $('boss-wrap');
+  const bossFill = $('boss-fill');
+  const bossNumber = $('boss-number');
+  const fireButton = $('fire-button');
+  const fireCd = $('fire-cd');
+  const joystick = $('joystick');
+  const knob = $('joystick-knob');
+  const loadingScreen = $('loading-screen');
+  const loadingFill = $('loading-fill');
+  const loadingLabel = $('loading-label');
+  const startScreen = $('start-screen');
+  const upgradeScreen = $('upgrade-screen');
+  const upgradeGrid = $('upgrade-grid');
+  const resultScreen = $('result-screen');
+  const banner = $('banner');
+  const bannerKicker = $('banner-kicker');
+  const bannerTitle = $('banner-title');
+  const bannerCopy = $('banner-copy');
+  const damageVignette = $('damage-vignette');
+  let bannerTimer = 0;
+  let damageTimer = 0;
+  let audioContext = null;
+  let lastShotAt = 0;
+
+  function setPhase(phase) {
+    root.className = root.className.replace(/phase-\w+/g, '').trim();
+    root.classList.add(`phase-${phase}`);
+  }
+
+  function setLoading(label, progress) {
+    if (progress < 0) {
+      loadingScreen.classList.add('hidden');
+      return;
+    }
+    loadingScreen.classList.remove('hidden');
+    if (typeof label === 'string') {
+      loadingLabel.textContent = label;
+    }
+    loadingFill.style.width = `${Math.round(Math.max(0, Math.min(1, progress)) * 100)}%`;
+  }
+
+  function showStart() {
+    loadingScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    setPhase('intro');
+  }
+
+  function hideStart() {
+    startScreen.classList.add('hidden');
+    setPhase('playing');
+  }
+
+  function bannerFor(title, copy, ms) {
+    bannerKicker.textContent = title === '虫王上岸' ? 'ELITE SIGNAL' : 'WAVE SIGNAL';
+    bannerTitle.textContent = title;
+    bannerCopy.textContent = copy;
+    banner.classList.add('show');
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(() => banner.classList.remove('show'), ms || 2000);
+  }
+
+  function update(state) {
+    const hpRatio = state.heroMaxHp > 0 ? state.heroHp / state.heroMaxHp : 0;
+    const coreRatio = state.coreMaxHp > 0 ? state.coreHp / state.coreMaxHp : 0;
+    hpFill.style.width = `${Math.max(0, Math.min(1, hpRatio)) * 100}%`;
+    coreFill.style.width = `${Math.max(0, Math.min(1, coreRatio)) * 100}%`;
+    hpNumber.textContent = `${Math.ceil(state.heroHp)} / ${state.heroMaxHp}`;
+    coreNumber.textContent = `${Math.ceil(state.coreHp)} / ${state.coreMaxHp}`;
+    scoreValue.textContent = String(Math.max(0, Math.round(state.score))).padStart(4, '0');
+    killsValue.textContent = String(state.kills);
+    waveNumber.textContent = String(state.wave).padStart(2, '0');
+    statusCard.classList.toggle('low-hp', hpRatio < 0.3);
+
+    if (state.bossMaxHp > 0) {
+      bossWrap.classList.add('show');
+      const bossRatio = state.bossHp / state.bossMaxHp;
+      bossFill.style.width = `${Math.max(0, Math.min(1, bossRatio)) * 100}%`;
+      bossNumber.textContent = `${Math.ceil(state.bossHp)} / ${state.bossMaxHp}`;
+    } else {
+      bossWrap.classList.remove('show');
+    }
+
+    if (state.overdrive > 0) {
+      fireButton.classList.add('active');
+      fireButton.style.setProperty('--cd', '0');
+      fireCd.textContent = '超载中';
+    } else {
+      fireButton.classList.remove('active');
+      const cooldown = Number(state.overdriveCooldown) || 0;
+      const cooldownMax = Number(state.overdriveCooldownMax) || 1;
+      fireButton.style.setProperty('--cd', String(Math.max(0, Math.min(100, (cooldown / cooldownMax) * 100))));
+      fireCd.textContent = cooldown > 0.05 ? `${cooldown.toFixed(1)}s` : '就绪';
+    }
+  }
+
+  function showUpgrade(options) {
+    upgradeGrid.innerHTML = '';
+    options.forEach((option, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'upgrade-card';
+      button.innerHTML = `<span>0${index + 1} / FIELD UPGRADE</span><b>${option.title}</b><p>${option.description}</p><em>选择强化 →</em>`;
+      button.addEventListener('click', () => {
+        if (input.upgradeChoice >= 0) {
+          return;
+        }
+        input.upgradeChoice = index;
+        button.disabled = true;
+        button.style.opacity = '0.55';
+      });
+      upgradeGrid.appendChild(button);
+    });
+    upgradeScreen.classList.remove('hidden');
+    setPhase('upgrade');
+  }
+
+  function hideUpgrade() {
+    upgradeScreen.classList.add('hidden');
+    setPhase('playing');
+  }
+
+  function showResult(data) {
+    $('result-kicker').textContent = data.victory ? 'DAWN BREAKS' : 'NIGHTFALL';
+    $('result-title').textContent = data.victory ? '灯塔仍在燃烧' : '灯塔熄灭';
+    $('result-copy').textContent = data.victory
+      ? '潮水退去。第一艘撤离船循着灯光靠岸。'
+      : '虫潮越过了防线。海岸重新沉入黑暗。';
+    $('result-score').textContent = String(data.score);
+    $('result-kills').textContent = String(data.kills);
+    $('result-core').textContent = `${Math.ceil(data.coreHp)}%`;
+    $('result-best').textContent = String(data.best);
+    resultScreen.classList.remove('hidden');
+    setPhase('result');
+  }
+
+  function hideResult() {
+    resultScreen.classList.add('hidden');
+    setPhase('playing');
+  }
+
+  function damageFlash() {
+    damageVignette.classList.add('show');
+    window.clearTimeout(damageTimer);
+    damageTimer = window.setTimeout(() => damageVignette.classList.remove('show'), 160);
+  }
+
+  function ensureAudio() {
+    if (audioContext) {
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+      return audioContext;
+    }
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) {
+      return null;
+    }
+    audioContext = new AudioCtor();
+    return audioContext;
+  }
+
+  function tone(frequency, duration, type, gainValue, slideTo) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = type || 'triangle';
+    oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+    if (slideTo) {
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), ctx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(gainValue || 0.03, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    oscillator.connect(gain).connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + duration);
+  }
+
+  function noise(duration, gainValue) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const length = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let index = 0; index < length; index += 1) {
+      data[index] = (Math.random() * 2 - 1) * (1 - index / length);
+    }
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = gainValue || 0.02;
+    source.buffer = buffer;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+  }
+
+  window.BugTideSfx = {
+    play(name) {
+      if (name === 'shot') {
+        const now = performance.now();
+        if (now - lastShotAt < 55) return;
+        lastShotAt = now;
+        tone(360, 0.045, 'triangle', 0.018, 160);
+      } else if (name === 'hit') {
+        noise(0.045, 0.012);
+      } else if (name === 'hurt') {
+        tone(110, 0.16, 'sawtooth', 0.035, 55);
+      } else if (name === 'kill') {
+        tone(220, 0.1, 'triangle', 0.025, 440);
+      } else if (name === 'wave') {
+        tone(294, 0.14, 'sine', 0.03, 392);
+      } else if (name === 'overdrive') {
+        tone(180, 0.24, 'sawtooth', 0.03, 520);
+      } else if (name === 'victory') {
+        tone(392, 0.3, 'sine', 0.04, 523);
+      } else if (name === 'defeat') {
+        tone(196, 0.5, 'sine', 0.04, 82);
+      }
+    },
+  };
+
+  $('start-button').addEventListener('click', () => {
+    ensureAudio();
+    input.started = true;
+    hideStart();
+  });
+
+  $('restart-button').addEventListener('click', () => {
+    ensureAudio();
+    input.restart = true;
+  });
+
+  let joystickPointer = null;
+  function updateJoystick(event) {
+    const rect = joystick.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const maxRadius = rect.width * 0.32;
+    let dx = event.clientX - centerX;
+    let dy = event.clientY - centerY;
+    const length = Math.hypot(dx, dy);
+    if (length > maxRadius) {
+      dx = (dx / length) * maxRadius;
+      dy = (dy / length) * maxRadius;
+    }
+    input.moveX = dx / maxRadius;
+    input.moveY = dy / maxRadius;
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+
+  joystick.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    ensureAudio();
+    joystickPointer = event.pointerId;
+    joystick.setPointerCapture(event.pointerId);
+    updateJoystick(event);
+  });
+  joystick.addEventListener('pointermove', (event) => {
+    if (joystickPointer === event.pointerId) {
+      event.preventDefault();
+      updateJoystick(event);
+    }
+  });
+  const releaseJoystick = (event) => {
+    if (joystickPointer !== event.pointerId) return;
+    joystickPointer = null;
+    input.moveX = 0;
+    input.moveY = 0;
+    knob.style.transform = 'translate(0, 0)';
+  };
+  joystick.addEventListener('pointerup', releaseJoystick);
+  joystick.addEventListener('pointercancel', releaseJoystick);
+
+  fireButton.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    ensureAudio();
+    input.overdriveHeld = true;
+    fireButton.setPointerCapture(event.pointerId);
+  });
+  const releaseFire = (event) => {
+    event.preventDefault();
+    input.overdriveHeld = false;
+  };
+  fireButton.addEventListener('pointerup', releaseFire);
+  fireButton.addEventListener('pointercancel', releaseFire);
+  fireButton.addEventListener('pointerleave', () => {
+    input.overdriveHeld = false;
+  });
+
+  window.BugTideHud = {
+    update,
+    setLoading,
+    showStart,
+    hideStart,
+    setPhase,
+    banner: bannerFor,
+    showUpgrade,
+    hideUpgrade,
+    showResult,
+    hideResult,
+    damageFlash,
+  };
+})();

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>守望海角 · 虫潮</title>
+  <meta name="description" content="《守望海角 · 虫潮》Cocos Creator 3D 垂直切片：守住灯塔，撑过三波虫潮。">
+  <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#07181c">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="x5-fullscreen" content="true">
+  <meta name="360-fullscreen" content="true">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307181c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e5b571' stroke-width='2'/%3E%3Cpath d='M32 9v10M32 45v10M9 32h10M45 32h10M32 25l4 7-4 7-4-7Z' fill='none' stroke='%23f2ead7' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" type="text/css" href="<%= cssUrl %>"/>
+  <link rel="stylesheet" type="text/css" href="./hud.css"/>
+</head>
+<body>
+  <div id="GameDiv" cc_exact_fit_screen="true">
+    <div id="Cocos3dGameContainer">
+      <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+    </div>
+  </div>
+
+  <div id="bugtide-hud" class="phase-intro">
+    <div class="hud-grain"></div>
+    <div class="damage-vignette" id="damage-vignette"></div>
+
+    <header class="hud-header">
+      <section class="status-card" id="status-card">
+        <div class="status-head">
+          <span class="eyebrow">守望海角 / WATCHER 01</span>
+          <span class="wave-label">WAVE <b id="wave-number">01</b><em>/ 03</em></span>
+        </div>
+        <div class="stat-line">
+          <span>生命</span>
+          <b id="hp-number">100 / 100</b>
+        </div>
+        <div class="bar hp"><i id="hp-fill"></i></div>
+        <div class="stat-grid">
+          <div><span>核心</span><b id="core-number">100 / 100</b></div>
+          <div><span>击退</span><b id="kills">0</b></div>
+        </div>
+        <div class="bar core"><i id="core-fill"></i></div>
+      </section>
+      <div class="score-card">
+        <span class="eyebrow">SCORE</span>
+        <b id="score">0000</b>
+        <small>海岸防线</small>
+      </div>
+    </header>
+
+    <div class="objective">
+      <span class="eyebrow">当前目标</span>
+      <strong>守住灯塔核心</strong>
+      <p id="objective-copy">虫潮正从海岸涌来。移动、瞄准，别让核心熄灭。</p>
+    </div>
+
+    <div class="boss-wrap" id="boss-wrap">
+      <div class="boss-label"><span>虫王 · 铁甲潮</span><b id="boss-number">420 / 420</b></div>
+      <div class="bar boss"><i id="boss-fill"></i></div>
+    </div>
+
+    <div class="joystick" id="joystick">
+      <span class="joystick-ring ring-a"></span>
+      <span class="joystick-ring ring-b"></span>
+      <span class="joystick-knob" id="joystick-knob"></span>
+      <small>移动</small>
+    </div>
+
+    <button class="fire-button" id="fire-button" type="button" aria-label="超载射击">
+      <span class="fire-ring"></span>
+      <b>超载</b>
+      <small id="fire-cd">就绪</small>
+    </button>
+
+    <div class="banner" id="banner">
+      <span id="banner-kicker">WAVE 01</span>
+      <h2 id="banner-title"></h2>
+      <p id="banner-copy"></p>
+    </div>
+
+    <div class="screen loading-screen" id="loading-screen">
+      <div class="loading-mark"><i></i><i></i><i></i></div>
+      <span class="eyebrow">AILOONG COASTAL DEFENSE</span>
+      <h2>正在点亮灯塔</h2>
+      <p id="loading-label">正在装载海岸</p>
+      <div class="loading-bar"><i id="loading-fill"></i></div>
+    </div>
+
+    <div class="screen start-screen hidden" id="start-screen">
+      <div class="start-copy">
+        <span class="eyebrow">VERTICAL SLICE · 01</span>
+        <h1>守望海角</h1>
+        <p class="start-lead">虫灾吞没了群岛。灯塔是最后的中继，也是撤离船唯一的方向。</p>
+        <p class="start-story">潮水退去后，礁石缝里爬出了成群的虫。你是海角最后一名守望者。守住灯塔，撑到黎明。</p>
+        <div class="start-actions">
+          <button class="primary-button" id="start-button" type="button">开始防守 <span>→</span></button>
+          <div class="control-hint"><kbd>WASD</kbd> 移动 <kbd>空格</kbd> 超载 <span>手机用左侧摇杆</span></div>
+        </div>
+      </div>
+      <div class="start-aside">
+        <div class="signal-card">
+          <span class="eyebrow">LAST TRANSMISSION</span>
+          <p>“灯塔不能灭。只要它还亮着，船就能找到我们。”</p>
+          <small>— 海角撤离站 · 最后一次广播</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen upgrade-screen hidden" id="upgrade-screen">
+      <span class="eyebrow">BETWEEN WAVES</span>
+      <h2>选择一项强化</h2>
+      <p>潮水会再来。把这次喘息用在下一波。</p>
+      <div class="upgrade-grid" id="upgrade-grid"></div>
+    </div>
+
+    <div class="screen result-screen hidden" id="result-screen">
+      <span class="eyebrow" id="result-kicker">NIGHTFALL</span>
+      <h2 id="result-title">灯塔熄灭</h2>
+      <p id="result-copy">虫潮越过了防线。</p>
+      <div class="result-stats">
+        <div><span>得分</span><b id="result-score">0</b></div>
+        <div><span>击退</span><b id="result-kills">0</b></div>
+        <div><span>核心</span><b id="result-core">0</b></div>
+        <div><span>最佳</span><b id="result-best">0</b></div>
+      </div>
+      <button class="primary-button" id="restart-button" type="button">再来一次 <span>↻</span></button>
+    </div>
+  </div>
+
+  <script src="./hud.js"></script>
+  <%- include(cocosTemplate, {}) %>
+</body>
+</html>

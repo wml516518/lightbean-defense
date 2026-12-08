@@ -1,0 +1,602 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33",
+  "files": [],
+  "subMetas": {
+    "52512": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@52512",
+      "displayName": "",
+      "id": "52512",
+      "name": "Image_0.image",
+      "userData": {
+        "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "88359": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@88359",
+      "displayName": "",
+      "id": "88359",
+      "name": "HeroSleeves.mesh",
+      "userData": {
+        "gltfIndex": 6,
+        "triangleCount": 462
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c1eb1": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@c1eb1",
+      "displayName": "",
+      "id": "c1eb1",
+      "name": "HeroBody.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 19387
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9e386": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9e386",
+      "displayName": "",
+      "id": "9e386",
+      "name": "geometry_0.001.mesh",
+      "userData": {
+        "gltfIndex": 1,
+        "triangleCount": 7424
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a82ac": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a82ac",
+      "displayName": "",
+      "id": "a82ac",
+      "name": "Gathered scarf folds.mesh",
+      "userData": {
+        "gltfIndex": 2,
+        "triangleCount": 2323
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "41ac8": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@41ac8",
+      "displayName": "",
+      "id": "41ac8",
+      "name": "Cube.001.mesh",
+      "userData": {
+        "gltfIndex": 3,
+        "triangleCount": 1382
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d9e39": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d9e39",
+      "displayName": "",
+      "id": "d9e39",
+      "name": "Weapon.mesh",
+      "userData": {
+        "gltfIndex": 4,
+        "triangleCount": 1338
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "4bbe8": {
+      "importer": "gltf-mesh",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@4bbe8",
+      "displayName": "",
+      "id": "4bbe8",
+      "name": "HeroGloves.mesh",
+      "userData": {
+        "gltfIndex": 5,
+        "triangleCount": 464
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e5b60": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e5b60",
+      "displayName": "",
+      "id": "e5b60",
+      "name": "hero-cloth-roughness.image",
+      "userData": {
+        "gltfIndex": 1,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9d28a": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a",
+      "displayName": "",
+      "id": "9d28a",
+      "name": "hero-head-color.image",
+      "userData": {
+        "gltfIndex": 2,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d531e": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d531e",
+      "displayName": "",
+      "id": "d531e",
+      "name": "hero-head-orm.image",
+      "userData": {
+        "gltfIndex": 3,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a38c4": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4",
+      "displayName": "",
+      "id": "a38c4",
+      "name": "Scarf salt-worn weave.image",
+      "userData": {
+        "gltfIndex": 4,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3effa": {
+      "importer": "texture",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@3effa",
+      "displayName": "",
+      "id": "3effa",
+      "name": "UnnamedTexture-0.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@52512"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "221a5": {
+      "importer": "texture",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@221a5",
+      "displayName": "",
+      "id": "221a5",
+      "name": "UnnamedTexture-1.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e5b60"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0089c": {
+      "importer": "texture",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@0089c",
+      "displayName": "",
+      "id": "0089c",
+      "name": "UnnamedTexture-2.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b633": {
+      "importer": "texture",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b633",
+      "displayName": "",
+      "id": "9b633",
+      "name": "UnnamedTexture-3.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d531e"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b782": {
+      "importer": "texture",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b782",
+      "displayName": "",
+      "id": "9b782",
+      "name": "UnnamedTexture-4.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "50d06": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@50d06",
+      "displayName": "",
+      "id": "50d06",
+      "name": "Warden painted cloth.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c79c0": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@c79c0",
+      "displayName": "",
+      "id": "c79c0",
+      "name": "Warden face and hair.001.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9c54a": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9c54a",
+      "displayName": "",
+      "id": "9c54a",
+      "name": "Warden scarf canvas.material",
+      "userData": {
+        "gltfIndex": 2
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1f1a2": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@1f1a2",
+      "displayName": "",
+      "id": "1f1a2",
+      "name": "Warden oiled leather.material",
+      "userData": {
+        "gltfIndex": 3
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3d10d": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@3d10d",
+      "displayName": "",
+      "id": "3d10d",
+      "name": "Warden aged brass.material",
+      "userData": {
+        "gltfIndex": 4
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a552f": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a552f",
+      "displayName": "",
+      "id": "a552f",
+      "name": "Warden signal amber.material",
+      "userData": {
+        "gltfIndex": 5
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e505d": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e505d",
+      "displayName": "",
+      "id": "e505d",
+      "name": "Warden rifle canvas.material",
+      "userData": {
+        "gltfIndex": 6
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "5b888": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@5b888",
+      "displayName": "",
+      "id": "5b888",
+      "name": "Warden gunmetal.material",
+      "userData": {
+        "gltfIndex": 7
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0520a": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@0520a",
+      "displayName": "",
+      "id": "0520a",
+      "name": "Warden sleeve canvas.material",
+      "userData": {
+        "gltfIndex": 8
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "ed98b": {
+      "importer": "gltf-material",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@ed98b",
+      "displayName": "",
+      "id": "ed98b",
+      "name": "Warden sleeve cuff.material",
+      "userData": {
+        "gltfIndex": 9
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d034d": {
+      "importer": "gltf-scene",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d034d",
+      "displayName": "",
+      "id": "d034d",
+      "name": "hero.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [
+      {
+        "name": "Image_0",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@52512"
+      },
+      {
+        "name": "hero-cloth-roughness",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e5b60"
+      },
+      {
+        "name": "hero-head-color",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a"
+      },
+      {
+        "name": "hero-head-orm",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d531e"
+      },
+      {
+        "name": "Scarf salt-worn weave",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4"
+      }
+    ],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@c1eb1",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9e386",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a82ac",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@41ac8",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d9e39",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@4bbe8",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@88359"
+      ],
+      "skeletons": [],
+      "textures": [
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@3effa",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@221a5",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@0089c",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b633",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b782"
+      ],
+      "materials": [
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@50d06",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@c79c0",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9c54a",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@1f1a2",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@3d10d",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a552f",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e505d",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@5b888",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@0520a",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@ed98b"
+      ],
+      "scenes": [
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d034d"
+      ]
+    }
+  }
+}

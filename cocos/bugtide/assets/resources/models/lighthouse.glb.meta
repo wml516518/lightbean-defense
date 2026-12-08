@@ -1,0 +1,287 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "bd3e786d-e809-4304-8515-313976c53d0f",
+  "files": [],
+  "subMetas": {
+    "32328": {
+      "importer": "gltf-mesh",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@32328",
+      "displayName": "",
+      "id": "32328",
+      "name": "Lighthouse.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 6807
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "52512": {
+      "importer": "gltf-embeded-image",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@52512",
+      "displayName": "",
+      "id": "52512",
+      "name": "Image_0.image",
+      "userData": {
+        "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3d773": {
+      "importer": "gltf-embeded-image",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@3d773",
+      "displayName": "",
+      "id": "3d773",
+      "name": "Image_1.image",
+      "userData": {
+        "gltfIndex": 1,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "05c17": {
+      "importer": "gltf-embeded-image",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@05c17",
+      "displayName": "",
+      "id": "05c17",
+      "name": "Salt and plaster relief.image",
+      "userData": {
+        "gltfIndex": 2,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "7683a": {
+      "importer": "gltf-embeded-image",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@7683a",
+      "displayName": "",
+      "id": "7683a",
+      "name": "Lantern glazing.image",
+      "userData": {
+        "gltfIndex": 3,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3effa": {
+      "importer": "texture",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@3effa",
+      "displayName": "",
+      "id": "3effa",
+      "name": "UnnamedTexture-0.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@52512"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "221a5": {
+      "importer": "texture",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@221a5",
+      "displayName": "",
+      "id": "221a5",
+      "name": "UnnamedTexture-1.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@7683a"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0089c": {
+      "importer": "texture",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@0089c",
+      "displayName": "",
+      "id": "0089c",
+      "name": "UnnamedTexture-2.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@05c17"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b633": {
+      "importer": "texture",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@9b633",
+      "displayName": "",
+      "id": "9b633",
+      "name": "UnnamedTexture-3.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@3d773"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9f746": {
+      "importer": "gltf-material",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@9f746",
+      "displayName": "",
+      "id": "9f746",
+      "name": "Salt-worn lighthouse.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "847fe": {
+      "importer": "gltf-scene",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@847fe",
+      "displayName": "",
+      "id": "847fe",
+      "name": "lighthouse.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [
+      {
+        "name": "Image_0",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@52512"
+      },
+      {
+        "name": "Image_1",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@3d773"
+      },
+      {
+        "name": "Salt and plaster relief",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@05c17"
+      },
+      {
+        "name": "Lantern glazing",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@7683a"
+      }
+    ],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "bd3e786d-e809-4304-8515-313976c53d0f@32328"
+      ],
+      "skeletons": [],
+      "textures": [
+        "bd3e786d-e809-4304-8515-313976c53d0f@3effa",
+        "bd3e786d-e809-4304-8515-313976c53d0f@221a5",
+        "bd3e786d-e809-4304-8515-313976c53d0f@0089c",
+        "bd3e786d-e809-4304-8515-313976c53d0f@9b633"
+      ],
+      "materials": [
+        "bd3e786d-e809-4304-8515-313976c53d0f@9f746"
+      ],
+      "scenes": [
+        "bd3e786d-e809-4304-8515-313976c53d0f@847fe"
+      ]
+    }
+  }
+}

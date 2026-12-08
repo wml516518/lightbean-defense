@@ -1,0 +1,144 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d",
+  "files": [],
+  "subMetas": {
+    "41ac8": {
+      "importer": "gltf-mesh",
+      "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@41ac8",
+      "displayName": "",
+      "id": "41ac8",
+      "name": "Cube.001.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 7376
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c3a56": {
+      "importer": "gltf-material",
+      "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@c3a56",
+      "displayName": "",
+      "id": "c3a56",
+      "name": "Dock dark timber.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "68e8c": {
+      "importer": "gltf-material",
+      "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@68e8c",
+      "displayName": "",
+      "id": "68e8c",
+      "name": "Dock hardware.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "4884c": {
+      "importer": "gltf-material",
+      "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@4884c",
+      "displayName": "",
+      "id": "4884c",
+      "name": "Wet dock timber.material",
+      "userData": {
+        "gltfIndex": 2
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "b4d5a": {
+      "importer": "gltf-material",
+      "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@b4d5a",
+      "displayName": "",
+      "id": "b4d5a",
+      "name": "Dock rope.material",
+      "userData": {
+        "gltfIndex": 3
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d8678": {
+      "importer": "gltf-scene",
+      "uuid": "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@d8678",
+      "displayName": "",
+      "id": "d8678",
+      "name": "dock-terrace.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@41ac8"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [
+        "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@c3a56",
+        "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@68e8c",
+        "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@4884c",
+        "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@b4d5a"
+      ],
+      "scenes": [
+        "632e2f3f-a556-4c5c-845a-ffa6e600fb9d@d8678"
+      ]
+    }
+  }
+}

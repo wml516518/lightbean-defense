@@ -1025,6 +1025,18 @@ img {
   color: #9dff4f;
 }
 
+.berth-sub-link {
+  margin-top: 12px;
+  color: rgba(244, 234, 215, 0.52);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.berth-sub-link span {
+  color: rgba(157, 255, 79, 0.72);
+  font-size: 12px;
+}
+
 .berth-next {
   background-image: radial-gradient(circle, rgba(116, 180, 170, 0.18) 1px, transparent 1.5px);
   background-position: 0 0;

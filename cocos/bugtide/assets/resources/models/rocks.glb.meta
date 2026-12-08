@@ -1,0 +1,188 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12",
+  "files": [],
+  "subMetas": {
+    "55ef0": {
+      "importer": "gltf-mesh",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@55ef0",
+      "displayName": "",
+      "id": "55ef0",
+      "name": "RockBasaltA.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 194
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9a8f3": {
+      "importer": "gltf-mesh",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@9a8f3",
+      "displayName": "",
+      "id": "9a8f3",
+      "name": "RockBasaltB.mesh",
+      "userData": {
+        "gltfIndex": 1,
+        "triangleCount": 194
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "37e21": {
+      "importer": "gltf-mesh",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@37e21",
+      "displayName": "",
+      "id": "37e21",
+      "name": "RockBasaltC.mesh",
+      "userData": {
+        "gltfIndex": 2,
+        "triangleCount": 194
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "6363f": {
+      "importer": "gltf-mesh",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@6363f",
+      "displayName": "",
+      "id": "6363f",
+      "name": "RockBasaltD.mesh",
+      "userData": {
+        "gltfIndex": 3,
+        "triangleCount": 194
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f0fa4": {
+      "importer": "gltf-mesh",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@f0fa4",
+      "displayName": "",
+      "id": "f0fa4",
+      "name": "RockStackA.mesh",
+      "userData": {
+        "gltfIndex": 4,
+        "triangleCount": 194
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3f3d8": {
+      "importer": "gltf-mesh",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@3f3d8",
+      "displayName": "",
+      "id": "3f3d8",
+      "name": "RockStackB.mesh",
+      "userData": {
+        "gltfIndex": 5,
+        "triangleCount": 194
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1ac60": {
+      "importer": "gltf-material",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@1ac60",
+      "displayName": "",
+      "id": "1ac60",
+      "name": "Coastal basalt.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9c9ed": {
+      "importer": "gltf-scene",
+      "uuid": "57bb93c4-3088-4eb2-a54f-2d7535b4de12@9c9ed",
+      "displayName": "",
+      "id": "9c9ed",
+      "name": "rocks.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@55ef0",
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@9a8f3",
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@37e21",
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@6363f",
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@f0fa4",
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@3f3d8"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@1ac60"
+      ],
+      "scenes": [
+        "57bb93c4-3088-4eb2-a54f-2d7535b4de12@9c9ed"
+      ]
+    }
+  }
+}

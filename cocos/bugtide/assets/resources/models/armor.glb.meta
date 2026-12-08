@@ -1,0 +1,256 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef",
+  "files": [],
+  "subMetas": {
+    "d2d5a": {
+      "importer": "gltf-mesh",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@d2d5a",
+      "displayName": "",
+      "id": "d2d5a",
+      "name": "BugBody.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 5470
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "8fa1f": {
+      "importer": "gltf-embeded-image",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8fa1f",
+      "displayName": "",
+      "id": "8fa1f",
+      "name": "armor-normal.image",
+      "userData": {
+        "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "6459f": {
+      "importer": "gltf-embeded-image",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@6459f",
+      "displayName": "",
+      "id": "6459f",
+      "name": "armor-orm.image",
+      "userData": {
+        "gltfIndex": 1,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e32bf": {
+      "importer": "gltf-embeded-image",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@e32bf",
+      "displayName": "",
+      "id": "e32bf",
+      "name": "armor-albedo.image",
+      "userData": {
+        "gltfIndex": 2,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3effa": {
+      "importer": "texture",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@3effa",
+      "displayName": "",
+      "id": "3effa",
+      "name": "UnnamedTexture-0.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@e32bf"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "221a5": {
+      "importer": "texture",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@221a5",
+      "displayName": "",
+      "id": "221a5",
+      "name": "UnnamedTexture-1.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8fa1f"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0089c": {
+      "importer": "texture",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@0089c",
+      "displayName": "",
+      "id": "0089c",
+      "name": "UnnamedTexture-2.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@6459f"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "af08c": {
+      "importer": "gltf-material",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@af08c",
+      "displayName": "",
+      "id": "af08c",
+      "name": "armor shell.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c7183": {
+      "importer": "gltf-material",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@c7183",
+      "displayName": "",
+      "id": "c7183",
+      "name": "armor eyes.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f19ef": {
+      "importer": "gltf-scene",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@f19ef",
+      "displayName": "",
+      "id": "f19ef",
+      "name": "armor.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [
+      {
+        "name": "armor-normal",
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8fa1f"
+      },
+      {
+        "name": "armor-orm",
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@6459f"
+      },
+      {
+        "name": "armor-albedo",
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@e32bf"
+      }
+    ],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@d2d5a"
+      ],
+      "skeletons": [],
+      "textures": [
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@3effa",
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@221a5",
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@0089c"
+      ],
+      "materials": [
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@af08c",
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@c7183"
+      ],
+      "scenes": [
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@f19ef"
+      ]
+    }
+  }
+}

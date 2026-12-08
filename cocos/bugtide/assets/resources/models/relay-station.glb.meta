@@ -1,0 +1,178 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394",
+  "files": [],
+  "subMetas": {
+    "47365": {
+      "importer": "gltf-material",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@47365",
+      "displayName": "",
+      "id": "47365",
+      "name": "Relay lens.material",
+      "userData": {
+        "gltfIndex": 4
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "fe6ae": {
+      "importer": "gltf-mesh",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@fe6ae",
+      "displayName": "",
+      "id": "fe6ae",
+      "name": "Cone.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 4980
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d1820": {
+      "importer": "gltf-material",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@d1820",
+      "displayName": "",
+      "id": "d1820",
+      "name": "Relay wet stone.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1d453": {
+      "importer": "gltf-material",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@1d453",
+      "displayName": "",
+      "id": "1d453",
+      "name": "Relay stone.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "8d781": {
+      "importer": "gltf-material",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@8d781",
+      "displayName": "",
+      "id": "8d781",
+      "name": "Relay timber.material",
+      "userData": {
+        "gltfIndex": 2
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f6658": {
+      "importer": "gltf-material",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@f6658",
+      "displayName": "",
+      "id": "f6658",
+      "name": "Relay iron.material",
+      "userData": {
+        "gltfIndex": 3
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e2cfc": {
+      "importer": "gltf-material",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@e2cfc",
+      "displayName": "",
+      "id": "e2cfc",
+      "name": "Relay copper.material",
+      "userData": {
+        "gltfIndex": 5
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "2b4b9": {
+      "importer": "gltf-scene",
+      "uuid": "1d542e23-9c19-493c-bf98-fd6a6fac7394@2b4b9",
+      "displayName": "",
+      "id": "2b4b9",
+      "name": "relay-station.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@fe6ae"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@d1820",
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@1d453",
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@8d781",
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@f6658",
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@47365",
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@e2cfc"
+      ],
+      "scenes": [
+        "1d542e23-9c19-493c-bf98-fd6a6fac7394@2b4b9"
+      ]
+    }
+  }
+}

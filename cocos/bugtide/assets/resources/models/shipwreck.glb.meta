@@ -1,0 +1,182 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42",
+  "files": [],
+  "subMetas": {
+    "27266": {
+      "importer": "gltf-scene",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@27266",
+      "displayName": "",
+      "id": "27266",
+      "name": "shipwreck.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "60f53": {
+      "importer": "gltf-mesh",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@60f53",
+      "displayName": "",
+      "id": "60f53",
+      "name": "Split hull plank.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 608
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f1734": {
+      "importer": "gltf-mesh",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@f1734",
+      "displayName": "",
+      "id": "f1734",
+      "name": "Cone.053.mesh",
+      "userData": {
+        "gltfIndex": 1,
+        "triangleCount": 1184
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1a452": {
+      "importer": "gltf-mesh",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@1a452",
+      "displayName": "",
+      "id": "1a452",
+      "name": "Cone.096.mesh",
+      "userData": {
+        "gltfIndex": 2,
+        "triangleCount": 468
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0fccf": {
+      "importer": "gltf-material",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@0fccf",
+      "displayName": "",
+      "id": "0fccf",
+      "name": "Wreck wet oak.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "b8173": {
+      "importer": "gltf-material",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@b8173",
+      "displayName": "",
+      "id": "b8173",
+      "name": "Wreck bleached wood.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f89c8": {
+      "importer": "gltf-material",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@f89c8",
+      "displayName": "",
+      "id": "f89c8",
+      "name": "Wreck cracked timber.material",
+      "userData": {
+        "gltfIndex": 2
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "5ced1": {
+      "importer": "gltf-material",
+      "uuid": "34278a9b-6a62-4b01-bc59-5235fb2d1b42@5ced1",
+      "displayName": "",
+      "id": "5ced1",
+      "name": "Wreck rust fittings.material",
+      "userData": {
+        "gltfIndex": 3
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@60f53",
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@f1734",
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@1a452"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@0fccf",
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@b8173",
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@f89c8",
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@5ced1"
+      ],
+      "scenes": [
+        "34278a9b-6a62-4b01-bc59-5235fb2d1b42@27266"
+      ]
+    }
+  }
+}
