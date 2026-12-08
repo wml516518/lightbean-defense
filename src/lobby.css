@@ -784,6 +784,112 @@ img {
   stroke: #b8f4e8;
 }
 
+.zodiac-ticket {
+  display: flex;
+  flex-direction: column;
+  min-height: 338px;
+  padding: 24px 26px 20px;
+  border: 1px solid rgba(207, 177, 124, 0.35);
+  background: radial-gradient(ellipse at 80% 45%, #c9ad7812, transparent 58%), #0b111b;
+  color: #ece7db;
+  text-decoration: none;
+  transition: border-color 220ms ease, transform 220ms ease;
+}
+
+.zodiac-ticket:hover {
+  border-color: #cfb17c;
+  transform: translateY(-3px);
+}
+
+.zodiac-ticket-top,
+.zodiac-ticket-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: #c0ab84;
+  font: 8px var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.zodiac-ticket-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 0;
+}
+
+.zodiac-ticket-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.zodiac-ticket-copy small {
+  color: #b8aa90;
+  font: 7px var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.zodiac-ticket-copy strong {
+  margin: 15px 0;
+  font: 38px/1.25 var(--display);
+  letter-spacing: 0.08em;
+}
+
+.zodiac-ticket-copy > span {
+  color: #b3b4b6;
+  font-size: 11px;
+}
+
+.zodiac-ticket-wheel {
+  width: clamp(140px, 18vw, 230px);
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #cfb17c77;
+  stroke-width: 0.8;
+}
+
+.zodiac-ticket-wheel .zodiac-compass {
+  fill: #cfb17c12;
+  stroke: #cfb17c;
+}
+
+.zodiac-ticket-wheel text {
+  font: 19px Georgia, serif;
+  text-anchor: middle;
+  fill: #cfb17c;
+  stroke: none;
+}
+
+.zodiac-ticket-foot {
+  border-top: 1px solid #cfb17c30;
+  padding-top: 15px;
+}
+
+@media (max-width: 600px) {
+  .site-header nav .journal-link {
+    display: none;
+  }
+
+  .zodiac-ticket {
+    min-height: 300px;
+    padding: 20px 19px;
+  }
+
+  .zodiac-ticket-top span:last-child {
+    display: none;
+  }
+
+  .zodiac-ticket-copy strong {
+    font-size: 32px;
+  }
+
+  .zodiac-ticket-wheel {
+    width: 128px;
+  }
+}
+
 .harbor {
   padding: clamp(35px, 5vh, 64px) 0 clamp(50px, 8vh, 100px);
   border-top: 1px solid var(--line);
