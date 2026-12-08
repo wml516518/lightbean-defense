@@ -86,6 +86,8 @@ LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
 
 星座故事馆的静态发行目录为 `public/zodiac/`，独立于 `public/mbti/`，访问 `/zodiac/` 即可阅读，`#leo` 等锚点可直接分享故事。开发源位于上一级工作区的 `zodiac/`，从工作区运行 `npm run test:zodiac`、`npm run sync:zodiac` 后更新发行目录。故事只作神话和象征阅读，不提供科学人格测评或运势预测；生日仅在页面内匹配，不保存。
 
+两个小站的结果星图均包含分层星点、缓慢流动的星云与低频流星；系统开启“减少动态效果”时切换为静态展示。下载的 PNG 保留静态星空和完整结果正文。两个项目各自构建，不互相加载运行时。
+
 虫潮 3D 的战斗规则、地形和程序化备用模型在 `castle/bugtide-3d/src/`。主角、十种敌虫和主要场景道具使用 `public/models/` 中的 GLB，Blender 源文件在 `assets-src/`。建模来源、体积预算和重建命令见[海角模型补齐与发布验证](docs/art/release-polish.md)。
 
 ## 静态部署
