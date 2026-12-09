@@ -52,3 +52,19 @@ test('Cocos insect models retain the baked surface maps and four gait targets', 
     assert.ok(body.primitives.every(primitive => primitive.targets.length === 4));
   }
 });
+
+test('Cocos keeps the full Blender geometry for the hero and shared insect models', () => {
+  const triangleCount = (kind) => {
+    const buffer = readFileSync(new URL(`../cocos/bugtide/assets/resources/models/${kind}.glb`, import.meta.url));
+    const model = JSON.parse(buffer.subarray(20, 20 + buffer.readUInt32LE(12)).toString());
+    return model.meshes.reduce((total, mesh) => total + mesh.primitives.reduce(
+      (meshTotal, primitive) => meshTotal + model.accessors[primitive.indices].count / 3,
+      0,
+    ), 0);
+  };
+
+  assert.ok(triangleCount('hero') >= 59000);
+  assert.ok(triangleCount('worker') >= 10000);
+  assert.ok(triangleCount('swift') >= 10000);
+  assert.ok(triangleCount('lighthouse') >= 10000);
+});

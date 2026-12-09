@@ -5,26 +5,6 @@
   "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33",
   "files": [],
   "subMetas": {
-    "52512": {
-      "importer": "gltf-embeded-image",
-      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@52512",
-      "displayName": "",
-      "id": "52512",
-      "name": "Image_0.image",
-      "userData": {
-        "gltfIndex": 0,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".jpg",
-        ".json"
-      ],
-      "subMetas": {}
-    },
     "88359": {
       "importer": "gltf-mesh",
       "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@88359",
@@ -33,7 +13,7 @@
       "name": "HeroSleeves.mesh",
       "userData": {
         "gltfIndex": 6,
-        "triangleCount": 462
+        "triangleCount": 784
       },
       "ver": "1.1.1",
       "imported": true,
@@ -51,7 +31,7 @@
       "name": "HeroBody.mesh",
       "userData": {
         "gltfIndex": 0,
-        "triangleCount": 19387
+        "triangleCount": 35290
       },
       "ver": "1.1.1",
       "imported": true,
@@ -69,7 +49,7 @@
       "name": "geometry_0.001.mesh",
       "userData": {
         "gltfIndex": 1,
-        "triangleCount": 7424
+        "triangleCount": 13500
       },
       "ver": "1.1.1",
       "imported": true,
@@ -87,7 +67,7 @@
       "name": "Gathered scarf folds.mesh",
       "userData": {
         "gltfIndex": 2,
-        "triangleCount": 2323
+        "triangleCount": 4224
       },
       "ver": "1.1.1",
       "imported": true,
@@ -105,7 +85,7 @@
       "name": "Cube.001.mesh",
       "userData": {
         "gltfIndex": 3,
-        "triangleCount": 1382
+        "triangleCount": 2360
       },
       "ver": "1.1.1",
       "imported": true,
@@ -123,7 +103,7 @@
       "name": "Weapon.mesh",
       "userData": {
         "gltfIndex": 4,
-        "triangleCount": 1338
+        "triangleCount": 2310
       },
       "ver": "1.1.1",
       "imported": true,
@@ -141,7 +121,7 @@
       "name": "HeroGloves.mesh",
       "userData": {
         "gltfIndex": 5,
-        "triangleCount": 464
+        "triangleCount": 844
       },
       "ver": "1.1.1",
       "imported": true,
@@ -151,12 +131,32 @@
       ],
       "subMetas": {}
     },
-    "e5b60": {
+    "8c982": {
       "importer": "gltf-embeded-image",
-      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e5b60",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@8c982",
       "displayName": "",
-      "id": "e5b60",
-      "name": "hero-cloth-roughness.image",
+      "id": "8c982",
+      "name": "03.image",
+      "userData": {
+        "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "545ae": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@545ae",
+      "displayName": "",
+      "id": "545ae",
+      "name": "00.image",
       "userData": {
         "gltfIndex": 1,
         "fixAlphaTransparencyArtifacts": true,
@@ -171,12 +171,12 @@
       ],
       "subMetas": {}
     },
-    "9d28a": {
+    "a42dd": {
       "importer": "gltf-embeded-image",
-      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a42dd",
       "displayName": "",
-      "id": "9d28a",
-      "name": "hero-head-color.image",
+      "id": "a42dd",
+      "name": "01.image",
       "userData": {
         "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
@@ -191,14 +191,34 @@
       ],
       "subMetas": {}
     },
-    "a38c4": {
+    "e7576": {
       "importer": "gltf-embeded-image",
-      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e7576",
       "displayName": "",
-      "id": "a38c4",
-      "name": "Scarf salt-worn weave.image",
+      "id": "e7576",
+      "name": "02.image",
       "userData": {
         "gltfIndex": 3,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "acc62": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@acc62",
+      "displayName": "",
+      "id": "acc62",
+      "name": "04.image",
+      "userData": {
+        "gltfIndex": 4,
         "fixAlphaTransparencyArtifacts": true,
         "hasAlpha": false,
         "type": "texture"
@@ -225,7 +245,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@52512"
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@8c982"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -248,7 +268,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e5b60"
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@545ae"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -271,7 +291,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a"
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a42dd"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -294,7 +314,30 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4"
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e7576"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b782": {
+      "importer": "texture",
+      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b782",
+      "displayName": "",
+      "id": "9b782",
+      "name": "UnnamedTexture-4.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@acc62"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -483,20 +526,24 @@
   "userData": {
     "imageMetas": [
       {
-        "name": "Image_0",
-        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@52512"
+        "name": "03",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@8c982"
       },
       {
-        "name": "hero-cloth-roughness",
-        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e5b60"
+        "name": "00",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@545ae"
       },
       {
-        "name": "hero-head-color",
-        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a"
+        "name": "01",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a42dd"
       },
       {
-        "name": "Scarf salt-worn weave",
-        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4"
+        "name": "02",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@e7576"
+      },
+      {
+        "name": "04",
+        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@acc62"
       }
     ],
     "lods": {
@@ -532,7 +579,8 @@
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@3effa",
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@221a5",
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@0089c",
-        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b633"
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b633",
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b782"
       ],
       "materials": [
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@50d06",

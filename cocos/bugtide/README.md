@@ -38,4 +38,11 @@ rsync -a --delete cocos/bugtide/build/web-mobile/ public/bugtide-cocos/
 - `build-templates/web-mobile/`：HUD 页面、样式与交互脚本。
 - `tools/convert-for-cocos.py`：模型贴图转换辅助脚本。
 
+## 资产保真
+
+Cocos 与 Web 版共用 Blender 导出的同一套 GLB。Cocos 构建不得再做减面或统一
+压缩：主角保留约 5.9 万三角面和 2048px 主体贴图；worker、swift 保留约
+1.07 万三角面和行走 morph；灯塔保留约 1 万三角面。通过
+`convert-for-cocos.py` 只转换 Cocos 不支持的 WebP/Draco 包装，不修改几何。
+
 玩法术语见 [GLOSSARY.md](./GLOSSARY.md)。

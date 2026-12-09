@@ -13,7 +13,7 @@
       "name": "Lighthouse.mesh",
       "userData": {
         "gltfIndex": 0,
-        "triangleCount": 6807
+        "triangleCount": 10000
       },
       "ver": "1.1.1",
       "imported": true,
@@ -23,12 +23,12 @@
       ],
       "subMetas": {}
     },
-    "52512": {
+    "e7576": {
       "importer": "gltf-embeded-image",
-      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@52512",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@e7576",
       "displayName": "",
-      "id": "52512",
-      "name": "Image_0.image",
+      "id": "e7576",
+      "name": "02.image",
       "userData": {
         "gltfIndex": 0,
         "fixAlphaTransparencyArtifacts": true,
@@ -43,12 +43,12 @@
       ],
       "subMetas": {}
     },
-    "3d773": {
+    "8c982": {
       "importer": "gltf-embeded-image",
-      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@3d773",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@8c982",
       "displayName": "",
-      "id": "3d773",
-      "name": "Image_1.image",
+      "id": "8c982",
+      "name": "03.image",
       "userData": {
         "gltfIndex": 1,
         "fixAlphaTransparencyArtifacts": true,
@@ -63,12 +63,12 @@
       ],
       "subMetas": {}
     },
-    "05c17": {
+    "545ae": {
       "importer": "gltf-embeded-image",
-      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@05c17",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@545ae",
       "displayName": "",
-      "id": "05c17",
-      "name": "Salt and plaster relief.image",
+      "id": "545ae",
+      "name": "00.image",
       "userData": {
         "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
@@ -83,12 +83,12 @@
       ],
       "subMetas": {}
     },
-    "7683a": {
+    "a42dd": {
       "importer": "gltf-embeded-image",
-      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@7683a",
+      "uuid": "bd3e786d-e809-4304-8515-313976c53d0f@a42dd",
       "displayName": "",
-      "id": "7683a",
-      "name": "Lantern glazing.image",
+      "id": "a42dd",
+      "name": "01.image",
       "userData": {
         "gltfIndex": 3,
         "fixAlphaTransparencyArtifacts": true,
@@ -117,7 +117,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@52512"
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@e7576"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -140,7 +140,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@7683a"
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@8c982"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -163,7 +163,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@05c17"
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@545ae"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -186,7 +186,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@3d773"
+        "imageUuidOrDatabaseUri": "bd3e786d-e809-4304-8515-313976c53d0f@a42dd"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -231,20 +231,20 @@
   "userData": {
     "imageMetas": [
       {
-        "name": "Image_0",
-        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@52512"
+        "name": "02",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@e7576"
       },
       {
-        "name": "Image_1",
-        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@3d773"
+        "name": "03",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@8c982"
       },
       {
-        "name": "Salt and plaster relief",
-        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@05c17"
+        "name": "00",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@545ae"
       },
       {
-        "name": "Lantern glazing",
-        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@7683a"
+        "name": "01",
+        "uri": "bd3e786d-e809-4304-8515-313976c53d0f@a42dd"
       }
     ],
     "lods": {

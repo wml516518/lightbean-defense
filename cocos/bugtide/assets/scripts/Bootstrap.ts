@@ -120,7 +120,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 9,
     coreDamage: 3,
     radius: 0.72,
-    scale: 1.5,
+    scale: 1.62,
     score: 10,
     attackInterval: 1.35,
   },
@@ -130,7 +130,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 7,
     coreDamage: 3,
     radius: 0.56,
-    scale: 1.35,
+    scale: 1.46,
     score: 14,
     attackInterval: 1.15,
   },
@@ -140,7 +140,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 14,
     coreDamage: 5,
     radius: 0.92,
-    scale: 1.75,
+    scale: 1.9,
     score: 26,
     attackInterval: 1.55,
   },
@@ -150,7 +150,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 20,
     coreDamage: 8,
     radius: 1.55,
-    scale: 2.75,
+    scale: 2.95,
     score: 180,
     attackInterval: 1.85,
   },
@@ -1119,7 +1119,7 @@ export class Bootstrap extends Component {
     ];
     const canopyMaterial = this.cachedMaterial('canopy-fill', () => this.material(
       'builtin-standard',
-      new Color(148, 181, 118, 255),
+      new Color(164, 191, 130, 255),
       {
         vertexColor: true,
         roughness: 0.94,
@@ -1143,7 +1143,7 @@ export class Bootstrap extends Component {
       tree.name = `CoastalTree-${index}`;
       this.propRoot.addChild(tree);
       tree.setPosition(x, baseY + 0.015, z);
-      const runtimeScale = scale * (prefab === treePrefab ? 1.32 : 1.08);
+      const runtimeScale = scale * (prefab === treePrefab ? 1.18 : 0.98);
       tree.setScale(runtimeScale, runtimeScale, runtimeScale);
       tree.setRotationFromEuler(0, random() * 360, 0);
       const canopy: TreeLeaf[] = [];
@@ -1514,10 +1514,10 @@ export class Bootstrap extends Component {
   }
 
   private addSelectionRing(parent: Node): Node {
-    const material = this.material('builtin-unlit', new Color(91, 235, 212, 130), { transparent: true });
+    const material = this.material('builtin-unlit', new Color(91, 235, 212, 190), { transparent: true });
     const ring = this.addMesh(
       'SelectionRing',
-      primitives.torus(0.86, 0.025, { radialSegments: 36, tubularSegments: 6 }),
+      primitives.torus(0.94, 0.03, { radialSegments: 36, tubularSegments: 6 }),
       material,
       parent,
       false,
@@ -1644,7 +1644,7 @@ export class Bootstrap extends Component {
       this.heroVisual = instantiate(prefab);
       this.heroVisual.name = 'HeroModel';
       this.heroRoot.addChild(this.heroVisual);
-      this.heroVisual.setScale(1.02, 1.02, 1.02);
+      this.heroVisual.setScale(1.18, 1.18, 1.18);
       this.setupModelShadows(this.heroVisual);
     } else {
       this.heroVisual = new Node('HeroFallback');
