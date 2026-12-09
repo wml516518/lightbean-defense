@@ -200,10 +200,13 @@ function heightAt(x: number, z: number): number {
   height += 2.45 * (1 - smoothstep(0.3, 0.53, t));
   height += 1.55 * (1 - smoothstep(0.54, 0.73, t));
   height += 0.95 * (1 - smoothstep(0.76, 0.94, t));
-  height += 2.25 * Math.exp(-((x - 11) ** 2 + (z + 8) ** 2) / 42);
+  height += 2.55 * Math.exp(-((x - 11) ** 2 + (z + 8) ** 2) / 34);
   height += 1.15 * Math.exp(-((x + 8) ** 2 + (z + 14) ** 2) / 74);
   height += 0.38 * Math.exp(-((x + 13) ** 2 + (z - 8) ** 2) / 24);
-  height += 0.15 * Math.sin(x * 0.52 + z * 0.28) * Math.sin(z * 0.61) * smoothstep(0.12, 0.9, t);
+  height += 0.26 * Math.sin(x * 0.52 + z * 0.28) * Math.sin(z * 0.61) * smoothstep(0.12, 0.9, t);
+  height += 0.22 * Math.sin(x * 0.37 + z * 0.23) * Math.sin(z * 0.41 - x * 0.17) * smoothstep(0.05, 0.88, t);
+  const coastalShelf = smoothstep(0.78, 0.86, t) * (1 - smoothstep(0.94, 0.99, t));
+  height -= 0.72 * coastalShelf;
   const beach = smoothstep(0.86, 0.985, t);
   return lerp(height, 0.22, beach);
 }
@@ -388,9 +391,9 @@ export class Bootstrap extends Component {
   private hudTimer = 0;
   private elapsed = 0;
   private introAngle = 0.4;
-  private cameraPosition = new Vec3(0, 22, 28);
-  private cameraLook = new Vec3(0, 3, 0);
-  private targetLook = new Vec3(0, 3, 0);
+  private cameraPosition = new Vec3(10, 12.6, 40);
+  private cameraLook = new Vec3(0.3, 0.85, -0.9);
+  private targetLook = new Vec3(0.3, 0.85, -0.9);
   private heroPosition = new Vec3();
   private heroAim = new Vec3(0, 0, -1);
   private heroHp = HERO_MAX_HP;
@@ -560,21 +563,21 @@ export class Bootstrap extends Component {
     const scene = director.getScene();
     if (scene) {
       const globals = scene.globals;
-      globals.ambient.skyLightingColor = new Color(89, 134, 166, 255);
-      globals.ambient.skyIllum = 18500;
-      globals.ambient.groundLightingColor = new Color(54, 52, 42, 255);
+      globals.ambient.skyLightingColor = new Color(58, 94, 119, 255);
+      globals.ambient.skyIllum = 11200;
+      globals.ambient.groundLightingColor = new Color(34, 33, 28, 255);
       globals.shadows.enabled = true;
-      globals.shadows.shadowColor = new Color(0, 0, 0, 110);
+      globals.shadows.shadowColor = new Color(6, 12, 17, 186);
       globals.fog.enabled = true;
-      globals.fog.fogColor = new Color(58, 118, 136, 255);
-      globals.fog.fogStart = 55;
-      globals.fog.fogEnd = 210;
+      globals.fog.fogColor = new Color(91, 137, 157, 255);
+      globals.fog.fogStart = 48;
+      globals.fog.fogEnd = 185;
       globals.skybox.enabled = false;
     }
 
     this.cameraNode = this.node.scene.getChildByName('Main Camera') as Node;
     this.camera = this.cameraNode.getComponent(Camera);
-    this.camera.clearColor = new Color(119, 168, 193, 255);
+    this.camera.clearColor = new Color(96, 145, 168, 255);
     this.camera.fov = 54;
     this.camera.near = 0.3;
     this.camera.far = 900;
@@ -583,12 +586,17 @@ export class Bootstrap extends Component {
 
     this.lightNode = this.node.scene.getChildByName('Main Light') as Node;
     this.light = this.lightNode.getComponent(DirectionalLight);
-    this.light.color = new Color(255, 224, 186, 255);
+    this.lightNode.setRotationFromEuler(-38, 37, 0);
+    this.light.color = new Color(255, 218, 177, 255);
     this.light.illuminance = 76000;
     this.light.shadowEnabled = true;
-    this.light.shadowDistance = 28;
+    this.light.shadowDistance = sys.isMobile ? 68 : 85;
+    this.light.shadowOrthoSize = sys.isMobile ? 37 : 40;
+    this.light.shadowFar = 110;
     this.light.shadowPcf = this.economy || sys.isMobile ? 0 : 1;
-    this.light.shadowNormalBias = 0.8;
+    this.light.shadowSaturation = 0.8;
+    this.light.shadowBias = 0.0008;
+    this.light.shadowNormalBias = 1.5;
   }
 
   private material(
@@ -607,6 +615,7 @@ export class Bootstrap extends Component {
       tiling?: [number, number];
       alphaTest?: number;
       shore?: boolean;
+      terrainBlend?: boolean;
       coastalWater?: boolean;
     } = {},
   ): Material {
@@ -626,6 +635,7 @@ export class Bootstrap extends Component {
       defines.USE_ALPHA_TEST = true;
     }
     if (options.shore) defines.USE_SHORE_BLEND = true;
+    if (options.terrainBlend) defines.USE_TERRAIN_BLEND = true;
     if (options.coastalWater) defines.USE_COASTAL_WATER = true;
     material.initialize({
       effectName,
@@ -699,6 +709,63 @@ export class Bootstrap extends Component {
     return node;
   }
 
+  private addSoftShadow(parent: Node, radius: number, opacity: number, y = 0.026): Node {
+    const segments = 32;
+    const rings = [
+      { radius: 0.42, alpha: opacity * 0.62 },
+      { radius: 0.74, alpha: opacity * 0.24 },
+      { radius: 1, alpha: 0 },
+    ];
+    const positions: number[] = [0, 0, 0];
+    const normals: number[] = [0, 1, 0];
+    const colors: number[] = [1, 1, 1, opacity];
+    const indices: number[] = [];
+
+    rings.forEach((ring) => {
+      const ringRadius = radius * ring.radius;
+      for (let segment = 0; segment < segments; segment += 1) {
+        const angle = segment / segments * TAU;
+        positions.push(Math.cos(angle) * ringRadius, 0, Math.sin(angle) * ringRadius);
+        normals.push(0, 1, 0);
+        colors.push(1, 1, 1, ring.alpha);
+      }
+    });
+    for (let segment = 0; segment < segments; segment += 1) {
+      const next = (segment + 1) % segments;
+      indices.push(0, next + 1, segment + 1);
+    }
+    for (let ring = 0; ring < rings.length - 1; ring += 1) {
+      const inner = 1 + ring * segments;
+      const outer = inner + segments;
+      for (let segment = 0; segment < segments; segment += 1) {
+        const next = (segment + 1) % segments;
+        indices.push(inner + segment, outer + next, outer + segment);
+        indices.push(inner + segment, inner + next, outer + next);
+      }
+    }
+
+    const material = this.cachedMaterial('soft-shadow', () => this.material(
+      'builtin-unlit',
+      new Color(18, 26, 28, 255),
+      { transparent: true, vertexColor: true },
+    ));
+    const shadow = this.addMesh(
+      'SoftShadow',
+      { positions, normals, colors, indices },
+      material,
+      parent,
+      false,
+    );
+    shadow.setPosition(0, y, 0);
+    return shadow;
+  }
+
+  private addWorldShadow(x: number, z: number, radius: number, opacity: number): Node {
+    const shadow = this.addSoftShadow(this.propRoot, radius, opacity);
+    shadow.setPosition(x, heightAt(x, z) + 0.032, z);
+    return shadow;
+  }
+
   private buildSkyDome(): void {
     const segments = 40;
     const rings = 16;
@@ -724,10 +791,16 @@ export class Bootstrap extends Component {
         positions.push(x * radius, y * radius, z * radius);
         normals.push(-x, -y, -z);
         uvs.push(segment / segments, ring / rings);
+        const cloudShape = Math.sin(angle * 2.3 + ring * 0.21)
+          * Math.sin(angle * 5.1 - ring * 0.17)
+          * 0.5 + 0.5;
+        const cloudBand = smoothstep(0.12, 0.34, height) * (1 - smoothstep(0.46, 0.72, height));
+        const cloud = cloudBand * smoothstep(0.42, 0.82, cloudShape) * 0.34;
+        const horizonWarmth = Math.pow(1 - height, 4) * 0.18;
         colors.push(
-          lerp(horizon[0], zenith[0], blend) / 255,
-          lerp(horizon[1], zenith[1], blend) / 255,
-          lerp(horizon[2], zenith[2], blend) / 255,
+          lerp(lerp(horizon[0], zenith[0], blend) / 255, 0.86, cloud + horizonWarmth),
+          lerp(lerp(horizon[1], zenith[1], blend) / 255, 0.91, cloud + horizonWarmth * 0.72),
+          lerp(lerp(horizon[2], zenith[2], blend) / 255, 0.92, cloud + horizonWarmth * 0.48),
           1,
         );
       }
@@ -785,23 +858,24 @@ export class Bootstrap extends Component {
         const broad = smoothstep(-0.9, 0.9, Math.sin(x * 0.23 + z * 0.16) * Math.cos(z * 0.3 - x * 0.11));
         const grain = Math.sin(x * 1.13 + z * 0.71) * Math.sin(z * 1.47 - x * 0.43);
         const dryPatch = smoothstep(0.2, 0.88, broad * 0.62 + grain * 0.38);
-        const shade = 0.88 + 0.12 * broad + 0.035 * grain;
+        const shade = 0.84 + 0.12 * broad + 0.04 * grain + 0.035 * Math.sin(x * 0.81 + z * 0.58);
+        const slopeShade = 1 - 0.13 * smoothstep(0.08, 0.58, slope);
         const sandEdge = 0.014 * Math.sin(angle * 9) + 0.011 * Math.cos(angle * 17);
         const sand = smoothstep(0.885, 0.958, t - sandEdge);
         const wet = smoothstep(0.968, 1, t);
         const rock = smoothstep(0.32, 0.58, slope);
-        let r = lerp(0.78, 0.96, broad) * shade;
-        let g = lerp(0.87, 1.0, broad) * shade;
-        let b = lerp(0.76, 0.86, broad) * shade;
-        r = lerp(r, 0.92, rock);
-        g = lerp(g, 0.88, rock);
-        b = lerp(b, 0.82, rock);
-        r = lerp(r, 0.92, dryPatch * 0.18);
-        g = lerp(g, 0.88, dryPatch * 0.18);
-        b = lerp(b, 0.72, dryPatch * 0.18);
-        r = lerp(r, 1.0 - wet * 0.14, sand);
-        g = lerp(g, 0.98 - wet * 0.12, sand);
-        b = lerp(b, 0.91 - wet * 0.09, sand);
+        let r = lerp(0.56, 0.72, broad) * shade * slopeShade;
+        let g = lerp(0.68, 0.86, broad) * shade * slopeShade;
+        let b = lerp(0.48, 0.62, broad) * shade * slopeShade;
+        r = lerp(r, 0.58, rock);
+        g = lerp(g, 0.56, rock);
+        b = lerp(b, 0.5, rock);
+        r = lerp(r, 0.62, dryPatch * 0.035);
+        g = lerp(g, 0.58, dryPatch * 0.035);
+        b = lerp(b, 0.39, dryPatch * 0.035);
+        r = lerp(r, 0.83 - wet * 0.22, sand);
+        g = lerp(g, 0.76 - wet * 0.2, sand);
+        b = lerp(b, 0.62 - wet * 0.16, sand);
         colors.push(r, g, b, sand);
       }
     }
@@ -834,10 +908,13 @@ export class Bootstrap extends Component {
         normalMap: this.surfaceTextures.get('grass-normal'),
         normalStrength: 1.15,
         shore: true,
+        terrainBlend: true,
       },
     ));
     terrainMaterial.setProperty('shoreMap', this.surfaceTextures.get('sand'));
     terrainMaterial.setProperty('shoreNormalMap', this.surfaceTextures.get('sand-normal'));
+    terrainMaterial.setProperty('cliffMap', this.surfaceTextures.get('cliff-color'));
+    terrainMaterial.setProperty('cliffNormalMap', this.surfaceTextures.get('cliff-normal'));
     terrainMaterial.setProperty('albedoScale', new Vec3(2.15, 2.19, 1.76));
     this.addMesh('Island', { positions, normals, tangents, uvs, colors, indices }, terrainMaterial, this.world, false);
 
@@ -853,27 +930,38 @@ export class Bootstrap extends Component {
     const colors: number[] = [];
     const indices: number[] = [];
     const rows = [
-      { radius: 1.004, drop: 0.02, normalY: 0.16, color: [0.57, 0.53, 0.44] },
-      { radius: 1.02, drop: 0.2, normalY: 0.08, color: [0.52, 0.49, 0.41] },
-      { radius: 1.012, drop: 0.52, normalY: 0.03, color: [0.45, 0.44, 0.37] },
-      { radius: 0.995, drop: 1.12, normalY: -0.04, color: [0.31, 0.35, 0.32] },
+      { radius: 1.0, drop: 0.0, normalY: 0.52, color: [0.58, 0.59, 0.46] },
+      { radius: 1.008, drop: 0.1, normalY: 0.34, color: [0.55, 0.55, 0.43] },
+      { radius: 1.018, drop: 0.24, normalY: 0.22, color: [0.53, 0.51, 0.41] },
+      { radius: 1.012, drop: 0.42, normalY: 0.14, color: [0.49, 0.47, 0.38] },
+      { radius: 1.026, drop: 0.68, normalY: 0.1, color: [0.47, 0.45, 0.36] },
+      { radius: 1.032, drop: 0.98, normalY: 0.05, color: [0.42, 0.42, 0.34] },
+      { radius: 1.02, drop: 1.3, normalY: 0.01, color: [0.39, 0.4, 0.33] },
+      { radius: 1.014, drop: 1.62, normalY: -0.01, color: [0.34, 0.37, 0.31] },
+      { radius: 1.004, drop: 1.98, normalY: -0.03, color: [0.29, 0.34, 0.29] },
+      { radius: 1.0, drop: 2.3, normalY: -0.05, color: [0.23, 0.3, 0.27] },
     ];
 
     for (let segment = 0; segment < segments; segment += 1) {
       const angle = (segment / segments) * TAU;
       const edge = edgePoint(angle, 1);
       const topY = heightAt(edge.x, edge.z);
-      const craggy = Math.sin(angle * 19) * 0.007 + Math.sin(angle * 37 + 0.7) * 0.003;
       const outward = new Vec3(Math.cos(angle), 0, Math.sin(angle)).normalize();
       const tangent = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
+      const strata = 0.86 + 0.14 * Math.sin(angle * 11 + 0.6) * Math.sin(angle * 23 - 0.3);
       rows.forEach((row, rowIndex) => {
-        const radial = rowIndex === 0 || rowIndex === rows.length - 1 ? row.radius : row.radius + craggy;
+        const craggy = Math.sin(angle * 19 + rowIndex * 0.61) * 0.008
+          + Math.sin(angle * 37 + rowIndex * 1.37 + 0.7) * 0.004;
+        const ledge = Math.sin(angle * 29 + rowIndex * 1.9) * 0.004;
+        const radial = rowIndex === 0 || rowIndex === rows.length - 1
+          ? row.radius : row.radius + craggy + ledge;
         const point = edgePoint(angle, radial);
         positions.push(point.x, topY - row.drop, point.z);
-        normals.push(outward.x, row.normalY, outward.z);
+        normals.push(outward.x, row.normalY + Math.sin(angle * 17 + rowIndex) * 0.035, outward.z);
         tangents.push(tangent.x, 0, tangent.z, -1);
-        uvs.push(segment / segments * 64, 1 - rowIndex / (rows.length - 1));
-        colors.push(row.color[0], row.color[1], row.color[2], 1);
+        uvs.push(segment / segments * 64, (1 - rowIndex / (rows.length - 1)) * 2.4);
+        const layerShade = strata * (0.93 + rowIndex % 2 * 0.07);
+        colors.push(row.color[0] * layerShade, row.color[1] * layerShade, row.color[2] * layerShade, 1);
       });
     }
     for (let segment = 0; segment < segments; segment += 1) {
@@ -888,7 +976,13 @@ export class Bootstrap extends Component {
     const material = this.cachedMaterial('cliff', () => this.material(
       'builtin-standard',
       new Color(255, 255, 255, 255),
-      { vertexColor: true, roughness: 0.88, texture: this.surfaceTextures.get('cliff-color'), normalMap: this.surfaceTextures.get('cliff-normal'), normalStrength: 1.4 },
+      {
+        vertexColor: true,
+        roughness: 0.9,
+        texture: this.surfaceTextures.get('cliff-color'),
+        normalMap: this.surfaceTextures.get('cliff-normal'),
+        normalStrength: 1.55,
+      },
     ));
     this.addMesh('Cliff', { positions, normals, tangents, uvs, colors, indices }, material);
   }
@@ -926,21 +1020,21 @@ export class Bootstrap extends Component {
       const ring = this.addMesh('Foam', { positions, normals, uvs, colors, indices }, material, this.world, false);
       ring.name = 'Surf';
     };
-    createRing(1, 1.19, -0.97, 0.18, new Color(57, 137, 145, 255));
-    createRing(0.995, 1.034, -0.82, 0.45, new Color(220, 247, 244, 255));
+    createRing(1, 1.22, -0.97, 0.24, new Color(57, 137, 145, 255));
+    createRing(0.99, 1.042, -0.82, 0.68, new Color(232, 250, 247, 255));
   }
 
   private buildOcean(): void {
     this.waterMaterial = this.cachedMaterial('water', () => this.material(
       'builtin-standard',
-      new Color(38, 104, 128, 255),
+      new Color(29, 92, 116, 255),
       {
         texture: this.surfaceTextures.get('water'),
         normalMap: this.surfaceTextures.get('water-normal'),
-        normalStrength: 1.35,
-        roughness: 0.62,
+        normalStrength: 1.15,
+        roughness: 0.5,
         metallic: 0,
-        specular: 0.25,
+        specular: 0.38,
         tiling: [74, 74],
         coastalWater: true,
       },
@@ -1049,7 +1143,7 @@ export class Bootstrap extends Component {
     const indices: number[] = [];
     let vertex = 0;
 
-    for (let tuft = 0; tuft < 520; tuft += 1) {
+    for (let tuft = 0; tuft < 1240; tuft += 1) {
       const angle = random() * TAU;
       const t = 0.2 + random() * 0.74;
       const edge = edgePoint(angle, t);
@@ -1062,8 +1156,9 @@ export class Bootstrap extends Component {
         continue;
       }
       const y = heightAt(x, z) + 0.035;
-      const height = 0.22 + random() * 0.46;
-      const green = 0.22 + random() * 0.2;
+      const height = 0.16 + random() * 0.62;
+      const green = 0.18 + random() * 0.28;
+      const warmTip = random() > 0.82;
       for (let blade = 0; blade < 7; blade += 1) {
         const offsetAngle = random() * TAU;
         const dx = Math.cos(offsetAngle) * 0.045;
@@ -1074,7 +1169,12 @@ export class Bootstrap extends Component {
         positions.push(x + tipOffset, y + height, z + tipOffset * 0.4);
         for (let n = 0; n < 3; n += 1) {
           normals.push(0, 1, 0);
-          colors.push(n === 2 ? 0.35 : 0.18, green * (n === 2 ? 1.12 : 0.74), 0.17, 1);
+          colors.push(
+            n === 2 ? (warmTip ? 0.52 : 0.31) : 0.14,
+            green * (n === 2 ? 1.14 : 0.7),
+            n === 2 && warmTip ? 0.2 : 0.14,
+            1,
+          );
         }
         indices.push(vertex, vertex + 1, vertex + 2);
         indices.push(vertex, vertex + 2, vertex + 1);
@@ -1165,6 +1265,7 @@ export class Bootstrap extends Component {
         });
       }
       this.addMesh('CanopyFill', this.buildLeafMesh(canopy), canopyMaterial, tree, false);
+      this.addSoftShadow(tree, 1.55, 0.34, 0.035);
       this.setupModelShadows(tree);
       if (index % 3 === 2) {
         for (const renderer of tree.getComponentsInChildren(MeshRenderer)) {
@@ -1501,16 +1602,7 @@ export class Bootstrap extends Component {
   }
 
   private addGroundDisc(parent: Node, radius: number, color: Color): Node {
-    const material = this.material('builtin-unlit', color, { transparent: true });
-    const disc = this.addMesh(
-      'ShadowDisc',
-      primitives.cylinder(radius, radius, 0.018, { radialSegments: 24 }),
-      material,
-      parent,
-      false,
-    );
-    disc.setPosition(0, 0.025, 0);
-    return disc;
+    return this.addSoftShadow(parent, radius, color.a / 255, 0.025);
   }
 
   private addSelectionRing(parent: Node): Node {
@@ -1687,16 +1779,23 @@ export class Bootstrap extends Component {
     const coreY = heightAt(LIGHTHOUSE_POSITION.x, LIGHTHOUSE_POSITION.z);
     if (!this.spawnedProps.has('lighthouse')) {
       const lighthouse = this.addProp('lighthouse', new Vec3(LIGHTHOUSE_POSITION.x, coreY, LIGHTHOUSE_POSITION.z), 1.32, -28);
-      if (lighthouse) this.spawnedProps.add('lighthouse');
+      if (lighthouse) {
+        this.addWorldShadow(LIGHTHOUSE_POSITION.x, LIGHTHOUSE_POSITION.z, 3.1, 0.34);
+        this.spawnedProps.add('lighthouse');
+      }
     }
     if (!this.spawnedProps.has('dock')) {
       const dock = this.addProp('dock', new Vec3(DECK_POSITION.x, DECK_POSITION.y, DECK_POSITION.z), 1.55, 16);
-      if (dock) this.spawnedProps.add('dock');
+      if (dock) {
+        this.addWorldShadow(DECK_POSITION.x, DECK_POSITION.z, 3.4, 0.3);
+        this.spawnedProps.add('dock');
+      }
     }
     if (!this.spawnedProps.has('relay')) {
       if (this.models.has('relay')) {
         RELAYS.forEach(({ position: { x, z } }, index) => {
           this.addProp('relay', new Vec3(x, heightAt(x, z), z), 0.84, 25 - 32 * index);
+          this.addWorldShadow(x, z, 1.25, 0.3);
         });
         this.spawnedProps.add('relay');
       }
@@ -1708,7 +1807,10 @@ export class Bootstrap extends Component {
     if (!this.spawnedProps.has('cottage')) {
       const x = 14.1;
       const z = -7.1;
-      if (this.addProp('cottage', new Vec3(x, heightAt(x, z) - 0.16, z), 0.9, -62)) this.spawnedProps.add('cottage');
+      if (this.addProp('cottage', new Vec3(x, heightAt(x, z) - 0.16, z), 0.9, -62)) {
+        this.addWorldShadow(x, z, 2.35, 0.32);
+        this.spawnedProps.add('cottage');
+      }
     }
     if (!this.spawnedProps.has('vessel')) {
       if (this.addProp('vessel', new Vec3(-22.6, -1.9, -10.8), 0.68, 122, false)) this.spawnedProps.add('vessel');
@@ -1777,6 +1879,7 @@ export class Bootstrap extends Component {
         rock.setPosition(x, y + scale * (y < 0 ? 0.32 : 0.53), z);
         rock.setRotationFromEuler(0, random() * 360, 0);
         rock.setScale(scale * 1.22, scale * (0.64 + random() * 0.45), scale * 0.88);
+        this.addWorldShadow(x, z, scale * 1.18, 0.29);
         const renderer = rock.getComponent(MeshRenderer)!;
         renderer.setSharedMaterial(material, 0);
         renderer.receiveShadowForInspector = true;
@@ -1796,6 +1899,7 @@ export class Bootstrap extends Component {
         rock.setPosition(coast.x, Math.max(-1.45, heightAt(coast.x, coast.z)) + size * 0.2, coast.z);
         rock.setRotationFromEuler(0, random() * 360, (random() - 0.5) * 12);
         rock.setScale(size, size * (0.72 + random() * 0.5), size * 0.88);
+        this.addWorldShadow(coast.x, coast.z, size * 1.05, 0.22);
         const renderer = rock.getComponent(MeshRenderer)!;
         renderer.setSharedMaterial(material, 0);
         renderer.receiveShadowForInspector = false;
@@ -1833,6 +1937,7 @@ export class Bootstrap extends Component {
           rock.setPosition(x, y + scale * 0.08, z);
           rock.setRotationFromEuler(0, random() * 360, (random() - 0.5) * 8);
           rock.setScale(scale, scale * (0.78 + random() * 0.35), scale * (0.82 + random() * 0.28));
+          this.addWorldShadow(x, z, scale * 1.12, 0.3);
           const renderer = rock.getComponent(MeshRenderer);
           if (renderer) {
             renderer.getSharedMaterial(0)?.setProperty('mainColor', new Color(188, 186, 168, 255));
@@ -1840,6 +1945,26 @@ export class Bootstrap extends Component {
             renderer.shadowCastingMode = clusterIndex < 5 && piece === 0
               ? MeshRenderer.ShadowCastingMode.ON : MeshRenderer.ShadowCastingMode.OFF;
           }
+        }
+      });
+      const outcrops: Array<[number, number, number]> = [
+        [-9.5, 7.8, 0.58], [7.2, 8.6, 0.46], [12.8, 1.4, 0.62], [2.6, 11.2, 0.4],
+        [-15, -4.5, 0.52], [18.5, -9.8, 0.66], [-5.5, -13.5, 0.44],
+      ];
+      outcrops.forEach(([x, z, scale], index) => {
+        const source = variants[Math.floor(random() * variants.length)];
+        const rock = instantiate(source);
+        this.propRoot.addChild(rock);
+        rock.setPosition(x, heightAt(x, z) + scale * 0.1, z);
+        rock.setRotationFromEuler((random() - 0.5) * 10, random() * 360, (random() - 0.5) * 12);
+        rock.setScale(scale * 1.16, scale * (0.58 + random() * 0.3), scale * 0.86);
+        this.addWorldShadow(x, z, scale * 0.95, 0.2);
+        const renderer = rock.getComponent(MeshRenderer);
+        if (renderer) {
+          renderer.getSharedMaterial(0)?.setProperty('mainColor', new Color(176, 181, 158, 255));
+          renderer.receiveShadowForInspector = true;
+          renderer.shadowCastingMode = index < 3
+            ? MeshRenderer.ShadowCastingMode.ON : MeshRenderer.ShadowCastingMode.OFF;
         }
       });
       for (let index = 0; index < 22; index += 1) {
@@ -1854,6 +1979,7 @@ export class Bootstrap extends Component {
         rock.setPosition(coast.x, y + size * 0.07, coast.z);
         rock.setRotationFromEuler((random() - 0.5) * 8, random() * 360, (random() - 0.5) * 12);
         rock.setScale(size, size * (0.68 + random() * 0.38), size * 0.9);
+        this.addWorldShadow(coast.x, coast.z, size * 1.02, 0.24);
         const renderer = rock.getComponent(MeshRenderer);
         if (renderer) {
           renderer.getSharedMaterial(0)?.setProperty('mainColor', new Color(188, 186, 168, 255));
@@ -2648,19 +2774,19 @@ export class Bootstrap extends Component {
       if (aspect >= 1.15) {
         const widePullback = aspect > 1.9 ? Math.max(0.86, 1.9 / aspect) : 1;
         this.cameraPosition.set(
-          0.2 + (5.2 - 0.2) * widePullback,
-          2.4 + (13.1 - 2.4) * widePullback,
-          -0.6 + (30.8 + 0.6) * widePullback,
+          0.3 + 8.9 * widePullback,
+          1.9 + 10.7 * widePullback,
+          -0.9 + 40.2 * widePullback,
         );
-        this.targetLook.set(0.2, 1.42, -0.6);
+        this.targetLook.set(0.3, 0.85, -0.9);
       } else {
         const portrait = Math.max(1, 1.23 / Math.max(0.5, aspect));
         this.cameraPosition.set(
           this.heroPosition.x,
-          this.heroPosition.y + 11.6 * portrait,
-          this.heroPosition.z + 14.4 * portrait,
+          this.heroPosition.y + 10.6 * portrait,
+          this.heroPosition.z + 15.5 * portrait,
         );
-        this.targetLook.set(this.heroPosition.x, this.heroPosition.y + 1.45, this.heroPosition.z);
+        this.targetLook.set(this.heroPosition.x, this.heroPosition.y + 1.35, this.heroPosition.z);
       }
     }
     const factor = immediate ? 1 : 1 - Math.exp(-dt * 4.8);

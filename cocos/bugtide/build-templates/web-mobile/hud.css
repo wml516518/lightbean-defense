@@ -81,14 +81,14 @@ button { font: inherit; }
 }
 
 .status-card {
-  width: min(382px, calc(100vw - 170px));
-  padding: 14px 18px 15px;
-  background: linear-gradient(135deg, rgba(9, 32, 36, 0.94), rgba(6, 20, 23, 0.78));
-  border: 1px solid var(--line);
+  width: min(352px, calc(100vw - 170px));
+  padding: 11px 15px 9px;
+  background: linear-gradient(112deg, rgba(8, 29, 33, 0.91), rgba(5, 19, 22, 0.62));
+  border: 1px solid rgba(154, 223, 213, 0.2);
   border-left: 2px solid var(--amber);
-  border-radius: 0 3px 3px 0;
-  box-shadow: var(--shadow);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
   backdrop-filter: blur(8px);
 }
 
@@ -97,7 +97,7 @@ button { font: inherit; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 
 .eyebrow {
@@ -120,37 +120,41 @@ button { font: inherit; }
 .wave-label b { color: var(--amber-soft); font-size: 15px; letter-spacing: 0.04em; }
 .wave-label em { font-style: normal; opacity: 0.55; }
 
-.stat-line, .stat-grid {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.stat-row {
+  display: grid;
+  grid-template-columns: 32px minmax(80px, 1fr) 78px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
 }
-.stat-line span, .stat-grid span {
+.stat-row span, .status-foot span {
   color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 9px;
+  letter-spacing: 0.1em;
 }
-.stat-line b {
+.stat-row b {
   color: var(--text);
-  font-size: 17px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.stat-grid { margin-top: 8px; }
-.stat-grid div { display: flex; align-items: baseline; gap: 8px; }
-.stat-grid b {
-  color: var(--amber-soft);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.status-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(154, 223, 213, 0.11);
 }
+.status-foot b { color: var(--amber-soft); font-size: 10px; font-variant-numeric: tabular-nums; }
+.status-foot i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(154, 223, 213, 0.2), transparent); }
 
 .bar {
   position: relative;
-  height: 7px;
-  margin-top: 5px;
+  height: 5px;
+  margin-top: 0;
   overflow: hidden;
   background: rgba(157, 220, 210, 0.12);
   border-radius: 1px;
@@ -170,19 +174,19 @@ button { font: inherit; }
   box-shadow: 0 0 13px rgba(118, 225, 206, 0.42);
   transition: width 0.16s ease-out, background 0.2s ease;
 }
-.bar.core { height: 5px; margin-top: 7px; }
+.bar.core { height: 4px; margin-top: 0; }
 .bar.core i { background: linear-gradient(90deg, #b67a32, var(--amber)); box-shadow: 0 0 13px rgba(242, 182, 96, 0.32); }
 .status-card.low-hp .bar.hp i { background: linear-gradient(90deg, #9d2b27, var(--danger)); box-shadow: 0 0 16px rgba(255, 110, 95, 0.62); }
 .status-card.low-hp #hp-number { color: var(--danger); }
 
 .score-card {
-  min-width: 102px;
-  padding: 12px 14px;
+  min-width: 92px;
+  padding: 10px 12px;
   text-align: right;
   background: linear-gradient(135deg, rgba(9, 32, 36, 0.86), rgba(6, 20, 23, 0.56));
   border: 1px solid var(--line);
   border-top: 1px solid rgba(242, 182, 96, 0.65);
-  box-shadow: var(--shadow);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
   backdrop-filter: blur(8px);
 }
 .score-card b {
@@ -190,7 +194,7 @@ button { font: inherit; }
   margin: 4px 0 2px;
   color: var(--amber-soft);
   font-family: var(--serif);
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.04em;
@@ -212,7 +216,7 @@ button { font: inherit; }
 
 .objective {
   position: absolute;
-  top: calc(148px + env(safe-area-inset-top));
+  top: calc(136px + env(safe-area-inset-top));
   left: calc(20px + env(safe-area-inset-left));
   width: min(470px, calc(100vw - 40px));
   padding-left: 15px;
@@ -224,7 +228,7 @@ button { font: inherit; }
   margin-top: 3px;
   color: #f3fbf7;
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
   letter-spacing: 0.08em;
 }
@@ -548,16 +552,17 @@ button { font: inherit; }
 
 @media (max-width: 760px) {
   .hud-header { top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; gap: 8px; }
-  .status-card { width: calc(100vw - 128px); padding: 10px 12px 11px; }
-  .score-card { min-width: 86px; padding: 9px 10px; }
-  .score-card b { font-size: 20px; }
+  .status-card { width: calc(100vw - 112px); padding: 8px 10px 7px; }
+  .score-card { min-width: 78px; padding: 8px 9px; }
+  .score-card b { font-size: 18px; }
   .status-head { margin-bottom: 7px; }
   .status-head .eyebrow { font-size: 7px; letter-spacing: 0.08em; }
   .wave-label { font-size: 8px; }
   .wave-label b { font-size: 13px; }
-  .stat-line b { font-size: 15px; }
-  .stat-grid { margin-top: 6px; }
-  .objective { top: calc(124px + env(safe-area-inset-top)); left: 14px; width: calc(100vw - 28px); }
+  .stat-row { grid-template-columns: 26px minmax(52px, 1fr) 66px; gap: 5px; margin-top: 4px; }
+  .stat-row b { font-size: 9px; }
+  .status-foot { margin-top: 5px; padding-top: 5px; }
+  .objective { top: calc(112px + env(safe-area-inset-top)); left: 14px; width: calc(100vw - 28px); }
   .objective strong { font-size: 19px; }
   .objective p { font-size: 10px; }
   .joystick { left: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 112px; height: 112px; }
@@ -585,21 +590,22 @@ button { font: inherit; }
 
 @media (orientation: landscape) and (max-height: 560px) {
   .hud-header { top: calc(8px + env(safe-area-inset-top)); left: 12px; right: 12px; }
-  .status-card { padding: 7px 10px 8px; width: min(300px, 46vw); }
+  .status-card { padding: 6px 10px 5px; width: min(284px, 46vw); }
   .status-head { margin-bottom: 4px; }
   .status-head .eyebrow { font-size: 7px; }
   .wave-label { font-size: 7px; }
   .wave-label b { font-size: 12px; }
-  .stat-line span, .stat-grid span { font-size: 8px; }
-  .stat-line b { font-size: 14px; }
-  .bar { height: 5px; margin-top: 3px; }
-  .bar.core { height: 4px; margin-top: 4px; }
-  .stat-grid { margin-top: 2px; }
-  .stat-grid b { font-size: 10px; }
-  .score-card { padding: 7px 10px; min-width: 82px; }
-  .score-card b { font-size: 18px; }
+  .stat-row { grid-template-columns: 25px minmax(50px, 1fr) 62px; gap: 5px; margin-top: 3px; }
+  .stat-row span, .status-foot span { font-size: 7px; }
+  .stat-row b { font-size: 9px; }
+  .bar { height: 4px; margin-top: 0; }
+  .bar.core { height: 3px; margin-top: 0; }
+  .status-foot { margin-top: 4px; padding-top: 4px; }
+  .status-foot b { font-size: 8px; }
+  .score-card { padding: 6px 9px; min-width: 74px; }
+  .score-card b { font-size: 16px; }
   .objective {
-    top: calc(102px + env(safe-area-inset-top));
+    top: calc(96px + env(safe-area-inset-top));
     left: 14px;
     width: min(360px, calc(100vw - 150px));
     padding-left: 10px;

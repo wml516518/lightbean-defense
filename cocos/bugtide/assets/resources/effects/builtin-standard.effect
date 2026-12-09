@@ -26,6 +26,8 @@ CCEffect %{
         normalMap:                        { value: normal }
         shoreMap:                         { value: white }
         shoreNormalMap:                   { value: normal }
+        cliffMap:                         { value: grey, editor: { parent: USE_TERRAIN_BLEND } }
+        cliffNormalMap:                   { value: normal, editor: { parent: USE_TERRAIN_BLEND } }
         pbrMap:                           { value: grey }
         occlusionMap:                     { value: white }
         emissiveMap:                      { value: grey }
@@ -213,6 +215,10 @@ CCProgram surface-fragment %{
     uniform sampler2D shoreMap;
     uniform sampler2D shoreNormalMap;
   #endif
+  #if USE_TERRAIN_BLEND
+    uniform sampler2D cliffMap;
+    uniform sampler2D cliffNormalMap;
+  #endif
   #pragma define-meta DEFAULT_UV options([v_uv, v_uv1])
   #if USE_PBR_MAP
     uniform sampler2D pbrMap;
@@ -257,6 +263,23 @@ CCProgram surface-fragment %{
         texColor = mix(texColor, texture(shoreMap, ALBEDO_UV * 1.2), FSInput_vertexColor.a);
       #endif
       texColor.rgb = SRGBToLinear(texColor.rgb);
+      #if USE_TERRAIN_BLEND
+        vec2 terrainP = FSInput_worldPos.xz * 0.19;
+        float macro = sin(terrainP.x * 1.7 + terrainP.y * 0.53)
+          * sin(terrainP.y * 1.27 - terrainP.x * 0.31)
+          * 0.5 + 0.5;
+        float fine = sin(FSInput_worldPos.x * 1.93 + FSInput_worldPos.z * 0.77)
+          * cos(FSInput_worldPos.z * 2.11 - FSInput_worldPos.x * 0.48)
+          * 0.5 + 0.5;
+        float slope = 1.0 - clamp(FSInput_worldNormal.y, 0.0, 1.0);
+        float rockBlend = smoothstep(0.24, 0.52, slope + (macro - 0.5) * 0.16);
+        vec4 cliffTex = texture(cliffMap, ALBEDO_UV * 0.62);
+        cliffTex.rgb = SRGBToLinear(cliffTex.rgb);
+        texColor.rgb = mix(texColor.rgb, cliffTex.rgb, rockBlend);
+        texColor.rgb *= 0.78 + (macro * 0.7 + fine * 0.3) * 0.29;
+        texColor.rgb *= mix(1.0, 0.77, smoothstep(0.1, 0.62, slope));
+        texColor.rgb = mix(texColor.rgb, texColor.rgb * vec3(0.92, 1.02, 0.9), 1.0 - rockBlend);
+      #endif
       baseColor *= texColor;
     #endif
 
@@ -301,6 +324,15 @@ CCProgram surface-fragment %{
       #if USE_SHORE_BLEND
         vec3 shoreNormal = texture(shoreNormalMap, NORMAL_UV * 1.2).xyz - vec3(0.5);
         nmmp = mix(nmmp, shoreNormal, FSInput_vertexColor.a);
+      #endif
+      #if USE_TERRAIN_BLEND
+        float slope = 1.0 - clamp(FSInput_worldNormal.y, 0.0, 1.0);
+        float rockBlend = smoothstep(0.24, 0.52, slope);
+        vec3 cliffNormal = texture(cliffNormalMap, NORMAL_UV * 0.62).xyz - vec3(0.5);
+        vec3 detailNormal = texture(normalMap, NORMAL_UV * 2.73 + vec2(0.19, -0.31)).xyz - vec3(0.5);
+        nmmp = mix(nmmp, cliffNormal, rockBlend);
+        nmmp.xy += detailNormal.xy * mix(0.2, 0.1, rockBlend);
+        nmmp *= mix(1.0, 1.22, rockBlend);
       #endif
       #if USE_COASTAL_WATER
         vec2 flow = NORMAL_UV * 0.59 + vec2(-cc_time.x * 0.072, cc_time.x * 0.046);
@@ -383,6 +415,10 @@ CCProgram surface-fragment %{
     #endif
     #if USE_SHORE_BLEND
       pbr.y = mix(pbr.y, 0.66, FSInput_vertexColor.a);
+    #endif
+    #if USE_TERRAIN_BLEND
+      float terrainSlope = 1.0 - clamp(FSInput_worldNormal.y, 0.0, 1.0);
+      pbr.y = mix(pbr.y, 0.9, smoothstep(0.24, 0.52, terrainSlope));
     #endif
 
     return pbr;
