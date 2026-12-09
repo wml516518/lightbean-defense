@@ -1652,23 +1652,23 @@ export class Bootstrap extends Component {
 
   private async loadAssets(): Promise<void> {
     const entries: Array<[string, string, string]> = [
-      ['tree', 'models/island_tree_dense/island_tree_dense/island_tree_dense', '海岸树'],
-      ['tree-alt', 'models/island_tree_alt/island_tree_alt/island_tree_alt', '风折树'],
-      ['rock-detail', 'models/rock_moss_set/rock_moss_set/rock_moss_set', '海岸礁岩'],
-      ['sea-stack', 'models/boulder_coast/boulder_coast/boulder_coast', '海蚀巨岩'],
-      ['driftwood-log', 'models/driftwood_log/driftwood_log/driftwood_log', '海岸漂流木'],
-      ['fern', 'models/coastal_fern/coastal_fern/coastal_fern', '海岸蕨类'],
       ['hero', 'models/hero/hero', '英雄'],
       ['worker', 'models/worker/worker', '潮汐虫'],
+      ['lighthouse', 'models/lighthouse/lighthouse', '灯塔'],
+      ['tree', 'models/island_tree_dense/island_tree_dense/island_tree_dense', '海岸树'],
+      ['rock-detail', 'models/rock_moss_set/rock_moss_set/rock_moss_set', '海岸礁岩'],
+      ['dock', 'models/dock-terrace/dock-terrace', '码头'],
+      ['relay', 'models/relay-station/relay-station', '中继站'],
+      ['cottage', 'models/keeper-cottage/keeper-cottage', '守塔人小屋'],
+      ['tree-alt', 'models/island_tree_alt/island_tree_alt/island_tree_alt', '风折树'],
+      ['sea-stack', 'models/boulder_coast/boulder_coast/boulder_coast', '海蚀巨岩'],
+      ['shipwreck', 'models/shipwreck/shipwreck', '沉船'],
+      ['fern', 'models/coastal_fern/coastal_fern/coastal_fern', '海岸蕨类'],
+      ['driftwood-log', 'models/driftwood_log/driftwood_log/driftwood_log', '海岸漂流木'],
+      ['vessel', 'models/evacuation-vessel/evacuation-vessel', '撤离船'],
       ['swift', 'models/swift/swift', '疾行虫'],
       ['armor', 'models/armor/armor', '铁甲虫'],
       ['boss', 'models/boss/boss', '虫王'],
-      ['lighthouse', 'models/lighthouse/lighthouse', '灯塔'],
-      ['dock', 'models/dock-terrace/dock-terrace', '码头'],
-      ['relay', 'models/relay-station/relay-station', '中继站'],
-      ['shipwreck', 'models/shipwreck/shipwreck', '沉船'],
-      ['cottage', 'models/keeper-cottage/keeper-cottage', '守塔人小屋'],
-      ['vessel', 'models/evacuation-vessel/evacuation-vessel', '撤离船'],
     ];
     const initial = entries.filter(([key]) => key === 'hero' || key === 'worker' || key === 'lighthouse');
     const deferred = entries.filter(([key]) => !initial.some(([initialKey]) => initialKey === key));
@@ -1683,7 +1683,7 @@ export class Bootstrap extends Component {
     this.hud()?.showStart?.();
     this.updateCamera(0.016, true);
     this.pushHud(true);
-    window.setTimeout(() => { void this.loadModelEntries(deferred, 2, false); }, 250);
+    window.setTimeout(() => { void this.loadModelEntries(deferred, 3, false); }, 250);
   }
 
   private async loadModelEntries(
