@@ -24,6 +24,19 @@ Poly Haven 授权说明：<https://polyhaven.com/license>
 以上资产均为 CC0，可商用且不要求署名。项目仍在文档中保留来源和作者，便于
 后续替换、质量追溯和发布审计。
 
+## 地表扫描材质
+
+草地、砂石和土路改成 Poly Haven 的 1K 扫描贴图，并同时保留法线贴图。它们
+比原先 256–512 px 的程序材质在近景和斜视角下更清晰，配合 8× 各向异性过滤
+减少地面拉伸。主角单独使用 2K 底色贴图，虫群保持 1K，避免移动端首包继续
+膨胀。
+
+| 用途 | 文件前缀 | 原始材质 | 作者 |
+| --- | --- | --- | --- |
+| 岛内草地与碎石 | `terrain-ground-*` | [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02) | Amal Kumar |
+| 沙滩 | `terrain-sand-*` | [Coast Sand 02](https://polyhaven.com/a/coast_sand_02) | Rob Tuytel |
+| 中继站土路 | `terrain-path-*` | [Grass Path 2](https://polyhaven.com/a/grass_path_2) | Rob Tuytel |
+
 ## 本地处理
 
 源 glTF 的数量级不适合手机 H5。统一使用项目脚本减面、限制贴图尺寸、禁用

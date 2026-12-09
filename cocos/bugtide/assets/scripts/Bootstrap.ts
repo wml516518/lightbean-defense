@@ -88,7 +88,7 @@ const WORLD_RZ = 20;
 const HERO_MAX_HP = 100;
 const CORE_MAX_HP = 100;
 const HERO_SPEED = 6.4;
-const HERO_RADIUS = 0.58;
+const HERO_RADIUS = 0.42;
 const CORE_RADIUS = 2.35;
 const CORE_STOP_DISTANCE = 2.75;
 const DECK_POSITION = new Vec3(-16.2, 0.16, 8.8);
@@ -120,7 +120,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 9,
     coreDamage: 3,
     radius: 0.72,
-    scale: 1.58,
+    scale: 1.5,
     score: 10,
     attackInterval: 1.35,
   },
@@ -130,7 +130,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 7,
     coreDamage: 3,
     radius: 0.56,
-    scale: 1.42,
+    scale: 1.35,
     score: 14,
     attackInterval: 1.15,
   },
@@ -140,7 +140,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 14,
     coreDamage: 5,
     radius: 0.92,
-    scale: 1.9,
+    scale: 1.75,
     score: 26,
     attackInterval: 1.55,
   },
@@ -150,7 +150,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
     damage: 20,
     coreDamage: 8,
     radius: 1.55,
-    scale: 3.05,
+    scale: 2.75,
     score: 180,
     attackInterval: 1.85,
   },
@@ -458,17 +458,18 @@ export class Bootstrap extends Component {
 
   private loadSurfaceTextures(): Promise<void> {
     const entries: Array<[string, string]> = [
-      ['grass', 'textures/grass-color/texture'],
-      ['path', 'textures/path-color/texture'],
+      ['grass', 'textures/terrain-ground-color/texture'],
+      ['path', 'textures/terrain-path-color/texture'],
       ['bark', 'textures/bark/texture'],
       ['leaves', 'textures/oak-leaves/texture'],
       ['water', 'textures/water-detail/texture'],
       ['water-normal', 'textures/water-normal/texture'],
-      ['grass-normal', 'textures/grass-normal/texture'],
-      ['path-normal', 'textures/path-normal/texture'],
+      ['grass-normal', 'textures/terrain-ground-normal/texture'],
+      ['path-normal', 'textures/terrain-path-normal/texture'],
       ['cliff-normal', 'textures/cliff-normal/texture'],
       ['cliff-color', 'textures/cliff-color/texture'],
-      ['sand', 'textures/sand-color/texture'],
+      ['sand', 'textures/terrain-sand-color/texture'],
+      ['sand-normal', 'textures/terrain-sand-normal/texture'],
     ];
     return Promise.all(entries.map(([key, path], index) => new Promise<void>((resolve) => {
       this.showLoading('正在铺开海岸', index / entries.length);
@@ -481,6 +482,7 @@ export class Bootstrap extends Component {
         texture.setWrapMode(Texture2D.WrapMode.REPEAT, Texture2D.WrapMode.REPEAT);
         texture.setFilters(Texture2D.Filter.LINEAR, Texture2D.Filter.LINEAR);
         texture.setMipFilter(Texture2D.Filter.LINEAR);
+        texture.setAnisotropy(8);
         this.surfaceTextures.set(key, texture);
         resolve();
       });
@@ -559,7 +561,7 @@ export class Bootstrap extends Component {
     if (scene) {
       const globals = scene.globals;
       globals.ambient.skyLightingColor = new Color(89, 134, 166, 255);
-      globals.ambient.skyIllum = 16500;
+      globals.ambient.skyIllum = 18500;
       globals.ambient.groundLightingColor = new Color(54, 52, 42, 255);
       globals.shadows.enabled = true;
       globals.shadows.shadowColor = new Color(0, 0, 0, 110);
@@ -582,7 +584,7 @@ export class Bootstrap extends Component {
     this.lightNode = this.node.scene.getChildByName('Main Light') as Node;
     this.light = this.lightNode.getComponent(DirectionalLight);
     this.light.color = new Color(255, 224, 186, 255);
-    this.light.illuminance = 72000;
+    this.light.illuminance = 76000;
     this.light.shadowEnabled = true;
     this.light.shadowDistance = 28;
     this.light.shadowPcf = this.economy || sys.isMobile ? 0 : 1;
@@ -776,30 +778,30 @@ export class Bootstrap extends Component {
         const normal = terrainNormal(x, z);
         positions.push(x, y, z);
         normals.push(normal.x, normal.y, normal.z);
-        uvs.push(x / 2.9, -z / 2.9);
+        uvs.push(x / 2.5, -z / 2.5);
         const tangent = new Vec3(normal.y, -normal.x, 0).normalize();
         tangents.push(tangent.x, tangent.y, tangent.z, 1);
         const slope = 1 - clamp01(normal.y);
         const broad = smoothstep(-0.9, 0.9, Math.sin(x * 0.23 + z * 0.16) * Math.cos(z * 0.3 - x * 0.11));
         const grain = Math.sin(x * 1.13 + z * 0.71) * Math.sin(z * 1.47 - x * 0.43);
         const dryPatch = smoothstep(0.2, 0.88, broad * 0.62 + grain * 0.38);
-        const shade = 0.77 + 0.23 * broad + 0.08 * grain;
+        const shade = 0.88 + 0.12 * broad + 0.035 * grain;
         const sandEdge = 0.014 * Math.sin(angle * 9) + 0.011 * Math.cos(angle * 17);
         const sand = smoothstep(0.885, 0.958, t - sandEdge);
         const wet = smoothstep(0.968, 1, t);
         const rock = smoothstep(0.32, 0.58, slope);
-        let r = lerp(0.23, 0.38, broad) * shade;
-        let g = lerp(0.38, 0.49, broad) * shade;
-        let b = lerp(0.17, 0.27, broad) * shade;
-        r = lerp(r, 0.53, rock);
-        g = lerp(g, 0.49, rock);
-        b = lerp(b, 0.4, rock);
-        r = lerp(r, 0.4, dryPatch * 0.2);
-        g = lerp(g, 0.37, dryPatch * 0.2);
-        b = lerp(b, 0.23, dryPatch * 0.2);
-        r = lerp(r, 1.0 - wet * 0.28, sand);
-        g = lerp(g, 0.96 - wet * 0.25, sand);
-        b = lerp(b, 0.87 - wet * 0.2, sand);
+        let r = lerp(0.78, 0.96, broad) * shade;
+        let g = lerp(0.87, 1.0, broad) * shade;
+        let b = lerp(0.76, 0.86, broad) * shade;
+        r = lerp(r, 0.92, rock);
+        g = lerp(g, 0.88, rock);
+        b = lerp(b, 0.82, rock);
+        r = lerp(r, 0.92, dryPatch * 0.18);
+        g = lerp(g, 0.88, dryPatch * 0.18);
+        b = lerp(b, 0.72, dryPatch * 0.18);
+        r = lerp(r, 1.0 - wet * 0.14, sand);
+        g = lerp(g, 0.98 - wet * 0.12, sand);
+        b = lerp(b, 0.91 - wet * 0.09, sand);
         colors.push(r, g, b, sand);
       }
     }
@@ -830,12 +832,13 @@ export class Bootstrap extends Component {
         roughness: 0.96,
         texture: this.surfaceTextures.get('grass'),
         normalMap: this.surfaceTextures.get('grass-normal'),
-        normalStrength: 1.35,
+        normalStrength: 1.15,
         shore: true,
       },
     ));
     terrainMaterial.setProperty('shoreMap', this.surfaceTextures.get('sand'));
-    terrainMaterial.setProperty('shoreNormalMap', this.surfaceTextures.get('path-normal'));
+    terrainMaterial.setProperty('shoreNormalMap', this.surfaceTextures.get('sand-normal'));
+    terrainMaterial.setProperty('albedoScale', new Vec3(2.15, 2.19, 1.76));
     this.addMesh('Island', { positions, normals, tangents, uvs, colors, indices }, terrainMaterial, this.world, false);
 
     this.buildCliff(segments);
@@ -935,9 +938,9 @@ export class Bootstrap extends Component {
         texture: this.surfaceTextures.get('water'),
         normalMap: this.surfaceTextures.get('water-normal'),
         normalStrength: 1.35,
-        roughness: 0.2,
-        metallic: 0.1,
-        specular: 0.95,
+        roughness: 0.62,
+        metallic: 0,
+        specular: 0.25,
         tiling: [74, 74],
         coastalWater: true,
       },
@@ -1027,15 +1030,15 @@ export class Bootstrap extends Component {
           roughness: 1,
           texture: this.surfaceTextures.get('path'),
           normalMap: this.surfaceTextures.get('path-normal'),
-          normalStrength: 0.78,
+          normalStrength: 1.05,
           tiling: [1.2, 24],
         },
       ));
       this.addMesh('Path', { positions, normals, tangents, uvs, indices }, material, this.world, false);
     };
 
-    createRibbon(1.22, 0.04, new Color(104, 94, 79, 255));
-    createRibbon(0.9, 0.072, new Color(151, 127, 95, 255));
+    createRibbon(1.22, 0.04, new Color(132, 122, 105, 255));
+    createRibbon(0.9, 0.072, new Color(190, 176, 150, 255));
   }
 
   private buildGrass(): void {
@@ -1641,7 +1644,7 @@ export class Bootstrap extends Component {
       this.heroVisual = instantiate(prefab);
       this.heroVisual.name = 'HeroModel';
       this.heroRoot.addChild(this.heroVisual);
-      this.heroVisual.setScale(1.5, 1.5, 1.5);
+      this.heroVisual.setScale(1.02, 1.02, 1.02);
       this.setupModelShadows(this.heroVisual);
     } else {
       this.heroVisual = new Node('HeroFallback');
@@ -1693,7 +1696,7 @@ export class Bootstrap extends Component {
     if (!this.spawnedProps.has('relay')) {
       if (this.models.has('relay')) {
         RELAYS.forEach(({ position: { x, z } }, index) => {
-          this.addProp('relay', new Vec3(x, heightAt(x, z), z), 0.73, 25 - 32 * index);
+          this.addProp('relay', new Vec3(x, heightAt(x, z), z), 0.84, 25 - 32 * index);
         });
         this.spawnedProps.add('relay');
       }
@@ -1705,7 +1708,7 @@ export class Bootstrap extends Component {
     if (!this.spawnedProps.has('cottage')) {
       const x = 14.1;
       const z = -7.1;
-      if (this.addProp('cottage', new Vec3(x, heightAt(x, z) - 0.16, z), 0.78, -62)) this.spawnedProps.add('cottage');
+      if (this.addProp('cottage', new Vec3(x, heightAt(x, z) - 0.16, z), 0.9, -62)) this.spawnedProps.add('cottage');
     }
     if (!this.spawnedProps.has('vessel')) {
       if (this.addProp('vessel', new Vec3(-22.6, -1.9, -10.8), 0.68, 122, false)) this.spawnedProps.add('vessel');
@@ -2645,11 +2648,11 @@ export class Bootstrap extends Component {
       if (aspect >= 1.15) {
         const widePullback = aspect > 1.9 ? Math.max(0.86, 1.9 / aspect) : 1;
         this.cameraPosition.set(
-          0.2 + (4.4 - 0.2) * widePullback,
-          2.4 + (13.8 - 2.4) * widePullback,
-          -0.6 + (35.0 + 0.6) * widePullback,
+          0.2 + (5.2 - 0.2) * widePullback,
+          2.4 + (13.1 - 2.4) * widePullback,
+          -0.6 + (30.8 + 0.6) * widePullback,
         );
-        this.targetLook.set(0.2, 2.6, -0.6);
+        this.targetLook.set(0.2, 1.42, -0.6);
       } else {
         const portrait = Math.max(1, 1.23 / Math.max(0.5, aspect));
         this.cameraPosition.set(

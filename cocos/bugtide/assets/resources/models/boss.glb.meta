@@ -5,26 +5,6 @@
   "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494",
   "files": [],
   "subMetas": {
-    "42465": {
-      "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@42465",
-      "displayName": "",
-      "id": "42465",
-      "name": "boss-armor-orm-1.image",
-      "userData": {
-        "gltfIndex": 1,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".jpg",
-        ".json"
-      ],
-      "subMetas": {}
-    },
     "d2d5a": {
       "importer": "gltf-mesh",
       "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@d2d5a",
@@ -33,7 +13,7 @@
       "name": "BugBody.mesh",
       "userData": {
         "gltfIndex": 0,
-        "triangleCount": 5670
+        "triangleCount": 10671
       },
       "ver": "1.1.1",
       "imported": true,
@@ -51,7 +31,7 @@
       "name": "Crown blade.mesh",
       "userData": {
         "gltfIndex": 1,
-        "triangleCount": 384
+        "triangleCount": 496
       },
       "ver": "1.1.1",
       "imported": true,
@@ -61,14 +41,34 @@
       ],
       "subMetas": {}
     },
-    "4cdfd": {
+    "a42dd": {
       "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@4cdfd",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@a42dd",
       "displayName": "",
-      "id": "4cdfd",
-      "name": "boss-armor-normal-0.image",
+      "id": "a42dd",
+      "name": "01.image",
       "userData": {
         "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "e7576": {
+      "importer": "gltf-embeded-image",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@e7576",
+      "displayName": "",
+      "id": "e7576",
+      "name": "02.image",
+      "userData": {
+        "gltfIndex": 1,
         "fixAlphaTransparencyArtifacts": true,
         "hasAlpha": false,
         "type": "texture"
@@ -81,12 +81,12 @@
       ],
       "subMetas": {}
     },
-    "7a9b6": {
+    "545ae": {
       "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@7a9b6",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@545ae",
       "displayName": "",
-      "id": "7a9b6",
-      "name": "boss-armor-albedo-2.image",
+      "id": "545ae",
+      "name": "00.image",
       "userData": {
         "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
@@ -98,46 +98,6 @@
       "files": [
         ".jpg",
         ".json"
-      ],
-      "subMetas": {}
-    },
-    "8b782": {
-      "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@8b782",
-      "displayName": "",
-      "id": "8b782",
-      "name": "boss-armor-normal-3.image",
-      "userData": {
-        "gltfIndex": 3,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".json",
-        ".png"
-      ],
-      "subMetas": {}
-    },
-    "c8483": {
-      "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@c8483",
-      "displayName": "",
-      "id": "c8483",
-      "name": "boss-armor-orm-4.image",
-      "userData": {
-        "gltfIndex": 4,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".json",
-        ".png"
       ],
       "subMetas": {}
     },
@@ -155,7 +115,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@7a9b6"
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@545ae"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -178,7 +138,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@4cdfd"
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@a42dd"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -201,53 +161,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@42465"
-      },
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
-        ".json"
-      ],
-      "subMetas": {}
-    },
-    "9b633": {
-      "importer": "texture",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b633",
-      "displayName": "",
-      "id": "9b633",
-      "name": "UnnamedTexture-3.texture",
-      "userData": {
-        "wrapModeS": "repeat",
-        "wrapModeT": "repeat",
-        "minfilter": "linear",
-        "magfilter": "linear",
-        "mipfilter": "linear",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@8b782"
-      },
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
-        ".json"
-      ],
-      "subMetas": {}
-    },
-    "9b782": {
-      "importer": "texture",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b782",
-      "displayName": "",
-      "id": "9b782",
-      "name": "UnnamedTexture-4.texture",
-      "userData": {
-        "wrapModeS": "repeat",
-        "wrapModeT": "repeat",
-        "minfilter": "linear",
-        "magfilter": "linear",
-        "mipfilter": "linear",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@c8483"
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@e7576"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -340,24 +254,16 @@
   "userData": {
     "imageMetas": [
       {
-        "name": "boss-armor-normal",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@4cdfd"
+        "name": "01",
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@a42dd"
       },
       {
-        "name": "boss-armor-orm",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@42465"
+        "name": "02",
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@e7576"
       },
       {
-        "name": "boss-armor-albedo",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@7a9b6"
-      },
-      {
-        "name": "boss-armor-normal",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@8b782"
-      },
-      {
-        "name": "boss-armor-orm",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@c8483"
+        "name": "00",
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@545ae"
       }
     ],
     "lods": {
@@ -387,9 +293,7 @@
       "textures": [
         "e6e70c07-b7c1-4f7d-8b90-83966286e494@3effa",
         "e6e70c07-b7c1-4f7d-8b90-83966286e494@221a5",
-        "e6e70c07-b7c1-4f7d-8b90-83966286e494@0089c",
-        "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b633",
-        "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b782"
+        "e6e70c07-b7c1-4f7d-8b90-83966286e494@0089c"
       ],
       "materials": [
         "e6e70c07-b7c1-4f7d-8b90-83966286e494@9ece1",

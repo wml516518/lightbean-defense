@@ -191,26 +191,6 @@
       ],
       "subMetas": {}
     },
-    "d531e": {
-      "importer": "gltf-embeded-image",
-      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d531e",
-      "displayName": "",
-      "id": "d531e",
-      "name": "hero-head-orm.image",
-      "userData": {
-        "gltfIndex": 3,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".jpg",
-        ".json"
-      ],
-      "subMetas": {}
-    },
     "a38c4": {
       "importer": "gltf-embeded-image",
       "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4",
@@ -218,7 +198,7 @@
       "id": "a38c4",
       "name": "Scarf salt-worn weave.image",
       "userData": {
-        "gltfIndex": 4,
+        "gltfIndex": 3,
         "fixAlphaTransparencyArtifacts": true,
         "hasAlpha": false,
         "type": "texture"
@@ -306,29 +286,6 @@
       "displayName": "",
       "id": "9b633",
       "name": "UnnamedTexture-3.texture",
-      "userData": {
-        "wrapModeS": "repeat",
-        "wrapModeT": "repeat",
-        "minfilter": "linear",
-        "magfilter": "linear",
-        "mipfilter": "linear",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d531e"
-      },
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
-        ".json"
-      ],
-      "subMetas": {}
-    },
-    "9b782": {
-      "importer": "texture",
-      "uuid": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b782",
-      "displayName": "",
-      "id": "9b782",
-      "name": "UnnamedTexture-4.texture",
       "userData": {
         "wrapModeS": "repeat",
         "wrapModeT": "repeat",
@@ -538,10 +495,6 @@
         "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9d28a"
       },
       {
-        "name": "hero-head-orm",
-        "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@d531e"
-      },
-      {
         "name": "Scarf salt-worn weave",
         "uri": "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@a38c4"
       }
@@ -579,8 +532,7 @@
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@3effa",
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@221a5",
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@0089c",
-        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b633",
-        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b782"
+        "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@9b633"
       ],
       "materials": [
         "cdc9c314-c366-4f20-be4e-3a2f4a6d5f33@50d06",

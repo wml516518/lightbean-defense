@@ -43,12 +43,12 @@
       ],
       "subMetas": {}
     },
-    "255a6": {
+    "56f41": {
       "importer": "gltf-embeded-image",
-      "uuid": "d3111a5a-a547-436b-a21d-8716aa286017@255a6",
+      "uuid": "d3111a5a-a547-436b-a21d-8716aa286017@56f41",
       "displayName": "",
-      "id": "255a6",
-      "name": "worker-normal.image",
+      "id": "56f41",
+      "name": "worker-orm.image",
       "userData": {
         "gltfIndex": 1,
         "fixAlphaTransparencyArtifacts": true,
@@ -58,17 +58,17 @@
       "ver": "1.0.3",
       "imported": true,
       "files": [
-        ".json",
-        ".png"
+        ".jpg",
+        ".json"
       ],
       "subMetas": {}
     },
-    "56f41": {
+    "255a6": {
       "importer": "gltf-embeded-image",
-      "uuid": "d3111a5a-a547-436b-a21d-8716aa286017@56f41",
+      "uuid": "d3111a5a-a547-436b-a21d-8716aa286017@255a6",
       "displayName": "",
-      "id": "56f41",
-      "name": "worker-orm.image",
+      "id": "255a6",
+      "name": "worker-normal.image",
       "userData": {
         "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
@@ -78,8 +78,8 @@
       "ver": "1.0.3",
       "imported": true,
       "files": [
-        ".json",
-        ".png"
+        ".jpg",
+        ".json"
       ],
       "subMetas": {}
     },
@@ -208,12 +208,12 @@
         "uri": "d3111a5a-a547-436b-a21d-8716aa286017@0ba3d"
       },
       {
-        "name": "worker-normal",
-        "uri": "d3111a5a-a547-436b-a21d-8716aa286017@255a6"
-      },
-      {
         "name": "worker-orm",
         "uri": "d3111a5a-a547-436b-a21d-8716aa286017@56f41"
+      },
+      {
+        "name": "worker-normal",
+        "uri": "d3111a5a-a547-436b-a21d-8716aa286017@255a6"
       }
     ],
     "lods": {

@@ -23,12 +23,12 @@
       ],
       "subMetas": {}
     },
-    "c8bf8": {
+    "687ff": {
       "importer": "gltf-embeded-image",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@c8bf8",
+      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@687ff",
       "displayName": "",
-      "id": "c8bf8",
-      "name": "swift-normal-0.image",
+      "id": "687ff",
+      "name": "swift-albedo.image",
       "userData": {
         "gltfIndex": 0,
         "fixAlphaTransparencyArtifacts": true,
@@ -43,12 +43,12 @@
       ],
       "subMetas": {}
     },
-    "fe125": {
+    "26d57": {
       "importer": "gltf-embeded-image",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@fe125",
+      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@26d57",
       "displayName": "",
-      "id": "fe125",
-      "name": "swift-orm-1.image",
+      "id": "26d57",
+      "name": "swift-orm.image",
       "userData": {
         "gltfIndex": 1,
         "fixAlphaTransparencyArtifacts": true,
@@ -63,12 +63,12 @@
       ],
       "subMetas": {}
     },
-    "23a8d": {
+    "57a67": {
       "importer": "gltf-embeded-image",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@23a8d",
+      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@57a67",
       "displayName": "",
-      "id": "23a8d",
-      "name": "swift-albedo-2.image",
+      "id": "57a67",
+      "name": "swift-normal.image",
       "userData": {
         "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
@@ -80,46 +80,6 @@
       "files": [
         ".jpg",
         ".json"
-      ],
-      "subMetas": {}
-    },
-    "faa5e": {
-      "importer": "gltf-embeded-image",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@faa5e",
-      "displayName": "",
-      "id": "faa5e",
-      "name": "swift-normal-3.image",
-      "userData": {
-        "gltfIndex": 3,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".json",
-        ".png"
-      ],
-      "subMetas": {}
-    },
-    "fb4d1": {
-      "importer": "gltf-embeded-image",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@fb4d1",
-      "displayName": "",
-      "id": "fb4d1",
-      "name": "swift-orm-4.image",
-      "userData": {
-        "gltfIndex": 4,
-        "fixAlphaTransparencyArtifacts": true,
-        "hasAlpha": false,
-        "type": "texture"
-      },
-      "ver": "1.0.3",
-      "imported": true,
-      "files": [
-        ".json",
-        ".png"
       ],
       "subMetas": {}
     },
@@ -137,7 +97,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@23a8d"
+        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@687ff"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -160,7 +120,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@c8bf8"
+        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@57a67"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -183,53 +143,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@fe125"
-      },
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
-        ".json"
-      ],
-      "subMetas": {}
-    },
-    "9b633": {
-      "importer": "texture",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@9b633",
-      "displayName": "",
-      "id": "9b633",
-      "name": "UnnamedTexture-3.texture",
-      "userData": {
-        "wrapModeS": "repeat",
-        "wrapModeT": "repeat",
-        "minfilter": "linear",
-        "magfilter": "linear",
-        "mipfilter": "linear",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@faa5e"
-      },
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
-        ".json"
-      ],
-      "subMetas": {}
-    },
-    "9b782": {
-      "importer": "texture",
-      "uuid": "207fc23c-c7ae-4690-afb6-f1acba2ac949@9b782",
-      "displayName": "",
-      "id": "9b782",
-      "name": "UnnamedTexture-4.texture",
-      "userData": {
-        "wrapModeS": "repeat",
-        "wrapModeT": "repeat",
-        "minfilter": "linear",
-        "magfilter": "linear",
-        "mipfilter": "linear",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@fb4d1"
+        "imageUuidOrDatabaseUri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@26d57"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -290,24 +204,16 @@
   "userData": {
     "imageMetas": [
       {
-        "name": "swift-normal",
-        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@c8bf8"
-      },
-      {
-        "name": "swift-orm",
-        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@fe125"
-      },
-      {
         "name": "swift-albedo",
-        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@23a8d"
-      },
-      {
-        "name": "swift-normal",
-        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@faa5e"
+        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@687ff"
       },
       {
         "name": "swift-orm",
-        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@fb4d1"
+        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@26d57"
+      },
+      {
+        "name": "swift-normal",
+        "uri": "207fc23c-c7ae-4690-afb6-f1acba2ac949@57a67"
       }
     ],
     "lods": {
@@ -336,9 +242,7 @@
       "textures": [
         "207fc23c-c7ae-4690-afb6-f1acba2ac949@3effa",
         "207fc23c-c7ae-4690-afb6-f1acba2ac949@221a5",
-        "207fc23c-c7ae-4690-afb6-f1acba2ac949@0089c",
-        "207fc23c-c7ae-4690-afb6-f1acba2ac949@9b633",
-        "207fc23c-c7ae-4690-afb6-f1acba2ac949@9b782"
+        "207fc23c-c7ae-4690-afb6-f1acba2ac949@0089c"
       ],
       "materials": [
         "207fc23c-c7ae-4690-afb6-f1acba2ac949@7afd3",
