@@ -1,0 +1,1354 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4",
+  "files": [],
+  "subMetas": {
+    "10486": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@10486",
+      "displayName": "",
+      "id": "10486",
+      "name": "UnnamedTexture-16.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3aca8"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "14738": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@14738",
+      "displayName": "",
+      "id": "14738",
+      "name": "UnnamedTexture-20.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@37f48"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "50743": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@50743",
+      "displayName": "",
+      "id": "50743",
+      "name": "UnnamedTexture-5.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "55257": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@55257",
+      "displayName": "",
+      "id": "55257",
+      "name": "UnnamedTexture-12.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "59548": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@59548",
+      "displayName": "",
+      "id": "59548",
+      "name": "Reflective rescue markings.material",
+      "userData": {
+        "gltfIndex": 7
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "98962": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@98962",
+      "displayName": "",
+      "id": "98962",
+      "name": "UnnamedTexture-19.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "da9b4": {
+      "importer": "gltf-mesh",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@da9b4",
+      "displayName": "",
+      "id": "da9b4",
+      "name": "VesselHull.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 1438
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "852b3": {
+      "importer": "gltf-mesh",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@852b3",
+      "displayName": "",
+      "id": "852b3",
+      "name": "Cambered deck.mesh",
+      "userData": {
+        "gltfIndex": 1,
+        "triangleCount": 8788
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "5b0c4": {
+      "importer": "gltf-mesh",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@5b0c4",
+      "displayName": "",
+      "id": "5b0c4",
+      "name": "Lower deckhouse.mesh",
+      "userData": {
+        "gltfIndex": 2,
+        "triangleCount": 4994
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c172e": {
+      "importer": "gltf-mesh",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@c172e",
+      "displayName": "",
+      "id": "c172e",
+      "name": "Cube.013.mesh",
+      "userData": {
+        "gltfIndex": 3,
+        "triangleCount": 5176
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a200a": {
+      "importer": "gltf-mesh",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@a200a",
+      "displayName": "",
+      "id": "a200a",
+      "name": "Cone.098.mesh",
+      "userData": {
+        "gltfIndex": 4,
+        "triangleCount": 2076
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "ee139": {
+      "importer": "gltf-mesh",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ee139",
+      "displayName": "",
+      "id": "ee139",
+      "name": "Cone.115.mesh",
+      "userData": {
+        "gltfIndex": 5,
+        "triangleCount": 6294
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9e80": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@f9e80",
+      "displayName": "",
+      "id": "f9e80",
+      "name": "hull-normal.image",
+      "userData": {
+        "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "357bc": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc",
+      "displayName": "",
+      "id": "357bc",
+      "name": "contact-occlusion.image",
+      "userData": {
+        "gltfIndex": 1,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "13e77": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@13e77",
+      "displayName": "",
+      "id": "13e77",
+      "name": "hull-color.image",
+      "userData": {
+        "gltfIndex": 2,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0077d": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0077d",
+      "displayName": "",
+      "id": "0077d",
+      "name": "hull-orm.image",
+      "userData": {
+        "gltfIndex": 3,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "97e86": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@97e86",
+      "displayName": "",
+      "id": "97e86",
+      "name": "deck-normal.image",
+      "userData": {
+        "gltfIndex": 4,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "7c7f2": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@7c7f2",
+      "displayName": "",
+      "id": "7c7f2",
+      "name": "deck-color.image",
+      "userData": {
+        "gltfIndex": 5,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "204a4": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@204a4",
+      "displayName": "",
+      "id": "204a4",
+      "name": "deck-orm.image",
+      "userData": {
+        "gltfIndex": 6,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "ea0e1": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ea0e1",
+      "displayName": "",
+      "id": "ea0e1",
+      "name": "ivory-normal.image",
+      "userData": {
+        "gltfIndex": 7,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "2fe3d": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@2fe3d",
+      "displayName": "",
+      "id": "2fe3d",
+      "name": "ivory-color.image",
+      "userData": {
+        "gltfIndex": 8,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "cdf92": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@cdf92",
+      "displayName": "",
+      "id": "cdf92",
+      "name": "ivory-orm.image",
+      "userData": {
+        "gltfIndex": 9,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "3aca8": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3aca8",
+      "displayName": "",
+      "id": "3aca8",
+      "name": "glass-color.image",
+      "userData": {
+        "gltfIndex": 10,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "914cb": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@914cb",
+      "displayName": "",
+      "id": "914cb",
+      "name": "orange-normal.image",
+      "userData": {
+        "gltfIndex": 11,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "37f48": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@37f48",
+      "displayName": "",
+      "id": "37f48",
+      "name": "orange-color.image",
+      "userData": {
+        "gltfIndex": 12,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "d1efc": {
+      "importer": "gltf-embeded-image",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d1efc",
+      "displayName": "",
+      "id": "d1efc",
+      "name": "orange-orm.image",
+      "userData": {
+        "gltfIndex": 13,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "3effa": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3effa",
+      "displayName": "",
+      "id": "3effa",
+      "name": "UnnamedTexture-0.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@f9e80"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "221a5": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@221a5",
+      "displayName": "",
+      "id": "221a5",
+      "name": "UnnamedTexture-1.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0089c": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0089c",
+      "displayName": "",
+      "id": "0089c",
+      "name": "UnnamedTexture-2.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@13e77"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b633": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@9b633",
+      "displayName": "",
+      "id": "9b633",
+      "name": "UnnamedTexture-3.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0077d"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b782": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@9b782",
+      "displayName": "",
+      "id": "9b782",
+      "name": "UnnamedTexture-4.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@97e86"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "99ea5": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@99ea5",
+      "displayName": "",
+      "id": "99ea5",
+      "name": "UnnamedTexture-6.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@7c7f2"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "006bd": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@006bd",
+      "displayName": "",
+      "id": "006bd",
+      "name": "UnnamedTexture-7.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@204a4"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "531b0": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@531b0",
+      "displayName": "",
+      "id": "531b0",
+      "name": "UnnamedTexture-8.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9c3d2": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@9c3d2",
+      "displayName": "",
+      "id": "9c3d2",
+      "name": "UnnamedTexture-9.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f7e17": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@f7e17",
+      "displayName": "",
+      "id": "f7e17",
+      "name": "UnnamedTexture-10.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a2905": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@a2905",
+      "displayName": "",
+      "id": "a2905",
+      "name": "UnnamedTexture-11.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ea0e1"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "809d9": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@809d9",
+      "displayName": "",
+      "id": "809d9",
+      "name": "UnnamedTexture-13.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@2fe3d"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "b4841": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@b4841",
+      "displayName": "",
+      "id": "b4841",
+      "name": "UnnamedTexture-14.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@cdf92"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3c999": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3c999",
+      "displayName": "",
+      "id": "3c999",
+      "name": "UnnamedTexture-15.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d4524": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d4524",
+      "displayName": "",
+      "id": "d4524",
+      "name": "UnnamedTexture-17.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d932b": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d932b",
+      "displayName": "",
+      "id": "d932b",
+      "name": "UnnamedTexture-18.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@914cb"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0c93e": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0c93e",
+      "displayName": "",
+      "id": "0c93e",
+      "name": "UnnamedTexture-21.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d1efc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "50f7f": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@50f7f",
+      "displayName": "",
+      "id": "50f7f",
+      "name": "UnnamedTexture-22.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "d0968": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d0968",
+      "displayName": "",
+      "id": "d0968",
+      "name": "UnnamedTexture-23.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0dd94": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0dd94",
+      "displayName": "",
+      "id": "0dd94",
+      "name": "UnnamedTexture-24.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "bcb27": {
+      "importer": "texture",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@bcb27",
+      "displayName": "",
+      "id": "bcb27",
+      "name": "UnnamedTexture-25.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "37bc2": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@37bc2",
+      "displayName": "",
+      "id": "37bc2",
+      "name": "Marine enamel weathered white.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "eafcf": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@eafcf",
+      "displayName": "",
+      "id": "eafcf",
+      "name": "Deck nonskid.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "bb34e": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@bb34e",
+      "displayName": "",
+      "id": "bb34e",
+      "name": "Rubber gaskets and fenders.material",
+      "userData": {
+        "gltfIndex": 2
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "4c0dc": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@4c0dc",
+      "displayName": "",
+      "id": "4c0dc",
+      "name": "Brushed stainless fittings.material",
+      "userData": {
+        "gltfIndex": 3
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "ff056": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ff056",
+      "displayName": "",
+      "id": "ff056",
+      "name": "Salt stained braided rope.material",
+      "userData": {
+        "gltfIndex": 4
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "7a71d": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@7a71d",
+      "displayName": "",
+      "id": "7a71d",
+      "name": "Salt aged cabin ivory.material",
+      "userData": {
+        "gltfIndex": 5
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "8728f": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@8728f",
+      "displayName": "",
+      "id": "8728f",
+      "name": "Wheelhouse annealed glass.material",
+      "userData": {
+        "gltfIndex": 6
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e413e": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@e413e",
+      "displayName": "",
+      "id": "e413e",
+      "name": "Rescue orange marine paint.material",
+      "userData": {
+        "gltfIndex": 8
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "04434": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@04434",
+      "displayName": "",
+      "id": "04434",
+      "name": "Weathered gunmetal fittings.material",
+      "userData": {
+        "gltfIndex": 9
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "dbe71": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@dbe71",
+      "displayName": "",
+      "id": "dbe71",
+      "name": "Searchlight lens.material",
+      "userData": {
+        "gltfIndex": 10
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a0492": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@a0492",
+      "displayName": "",
+      "id": "a0492",
+      "name": "Port navigation lamp.material",
+      "userData": {
+        "gltfIndex": 11
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e4e06": {
+      "importer": "gltf-material",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@e4e06",
+      "displayName": "",
+      "id": "e4e06",
+      "name": "Starboard navigation lamp.material",
+      "userData": {
+        "gltfIndex": 12
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "da3b9": {
+      "importer": "gltf-scene",
+      "uuid": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@da3b9",
+      "displayName": "",
+      "id": "da3b9",
+      "name": "evacuation-vessel.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [
+      {
+        "name": "hull-normal",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@f9e80"
+      },
+      {
+        "name": "contact-occlusion",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@357bc"
+      },
+      {
+        "name": "hull-color",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@13e77"
+      },
+      {
+        "name": "hull-orm",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0077d"
+      },
+      {
+        "name": "deck-normal",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@97e86"
+      },
+      {
+        "name": "deck-color",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@7c7f2"
+      },
+      {
+        "name": "deck-orm",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@204a4"
+      },
+      {
+        "name": "ivory-normal",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ea0e1"
+      },
+      {
+        "name": "ivory-color",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@2fe3d"
+      },
+      {
+        "name": "ivory-orm",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@cdf92"
+      },
+      {
+        "name": "glass-color",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3aca8"
+      },
+      {
+        "name": "orange-normal",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@914cb"
+      },
+      {
+        "name": "orange-color",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@37f48"
+      },
+      {
+        "name": "orange-orm",
+        "uri": "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d1efc"
+      }
+    ],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@da9b4",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@852b3",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@5b0c4",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@c172e",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@a200a",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ee139"
+      ],
+      "skeletons": [],
+      "textures": [
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3effa",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@221a5",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0089c",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@9b633",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@9b782",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@50743",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@99ea5",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@006bd",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@531b0",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@9c3d2",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@f7e17",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@a2905",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@55257",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@809d9",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@b4841",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@3c999",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@10486",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d4524",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d932b",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@98962",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@14738",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0c93e",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@50f7f",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@d0968",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@0dd94",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@bcb27"
+      ],
+      "materials": [
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@37bc2",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@eafcf",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@bb34e",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@4c0dc",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@ff056",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@7a71d",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@8728f",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@59548",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@e413e",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@04434",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@dbe71",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@a0492",
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@e4e06"
+      ],
+      "scenes": [
+        "cfb7a45b-5830-46f1-a283-4b7b46f8b6c4@da3b9"
+      ]
+    }
+  }
+}

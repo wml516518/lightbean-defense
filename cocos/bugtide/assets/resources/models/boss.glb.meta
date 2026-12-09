@@ -5,6 +5,26 @@
   "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494",
   "files": [],
   "subMetas": {
+    "42465": {
+      "importer": "gltf-embeded-image",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@42465",
+      "displayName": "",
+      "id": "42465",
+      "name": "boss-armor-orm-1.image",
+      "userData": {
+        "gltfIndex": 1,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
     "d2d5a": {
       "importer": "gltf-mesh",
       "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@d2d5a",
@@ -41,12 +61,12 @@
       ],
       "subMetas": {}
     },
-    "a4f31": {
+    "4cdfd": {
       "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@a4f31",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@4cdfd",
       "displayName": "",
-      "id": "a4f31",
-      "name": "boss-armor-normal.image",
+      "id": "4cdfd",
+      "name": "boss-armor-normal-0.image",
       "userData": {
         "gltfIndex": 0,
         "fixAlphaTransparencyArtifacts": true,
@@ -61,14 +81,14 @@
       ],
       "subMetas": {}
     },
-    "6e487": {
+    "7a9b6": {
       "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@6e487",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@7a9b6",
       "displayName": "",
-      "id": "6e487",
-      "name": "boss-armor-orm.image",
+      "id": "7a9b6",
+      "name": "boss-armor-albedo-2.image",
       "userData": {
-        "gltfIndex": 1,
+        "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
         "hasAlpha": false,
         "type": "texture"
@@ -81,14 +101,14 @@
       ],
       "subMetas": {}
     },
-    "e1438": {
+    "8b782": {
       "importer": "gltf-embeded-image",
-      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@e1438",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@8b782",
       "displayName": "",
-      "id": "e1438",
-      "name": "boss-armor-albedo.image",
+      "id": "8b782",
+      "name": "boss-armor-normal-3.image",
       "userData": {
-        "gltfIndex": 2,
+        "gltfIndex": 3,
         "fixAlphaTransparencyArtifacts": true,
         "hasAlpha": false,
         "type": "texture"
@@ -96,8 +116,28 @@
       "ver": "1.0.3",
       "imported": true,
       "files": [
-        ".jpg",
-        ".json"
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "c8483": {
+      "importer": "gltf-embeded-image",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@c8483",
+      "displayName": "",
+      "id": "c8483",
+      "name": "boss-armor-orm-4.image",
+      "userData": {
+        "gltfIndex": 4,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
       ],
       "subMetas": {}
     },
@@ -115,7 +155,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@e1438"
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@7a9b6"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -138,7 +178,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@a4f31"
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@4cdfd"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -161,7 +201,53 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@6e487"
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@42465"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b633": {
+      "importer": "texture",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b633",
+      "displayName": "",
+      "id": "9b633",
+      "name": "UnnamedTexture-3.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@8b782"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b782": {
+      "importer": "texture",
+      "uuid": "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b782",
+      "displayName": "",
+      "id": "9b782",
+      "name": "UnnamedTexture-4.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@c8483"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -255,15 +341,23 @@
     "imageMetas": [
       {
         "name": "boss-armor-normal",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@a4f31"
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@4cdfd"
       },
       {
         "name": "boss-armor-orm",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@6e487"
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@42465"
       },
       {
         "name": "boss-armor-albedo",
-        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@e1438"
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@7a9b6"
+      },
+      {
+        "name": "boss-armor-normal",
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@8b782"
+      },
+      {
+        "name": "boss-armor-orm",
+        "uri": "e6e70c07-b7c1-4f7d-8b90-83966286e494@c8483"
       }
     ],
     "lods": {
@@ -293,7 +387,9 @@
       "textures": [
         "e6e70c07-b7c1-4f7d-8b90-83966286e494@3effa",
         "e6e70c07-b7c1-4f7d-8b90-83966286e494@221a5",
-        "e6e70c07-b7c1-4f7d-8b90-83966286e494@0089c"
+        "e6e70c07-b7c1-4f7d-8b90-83966286e494@0089c",
+        "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b633",
+        "e6e70c07-b7c1-4f7d-8b90-83966286e494@9b782"
       ],
       "materials": [
         "e6e70c07-b7c1-4f7d-8b90-83966286e494@9ece1",

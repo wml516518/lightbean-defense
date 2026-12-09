@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>守望海角 · 虫潮</title>
-  <meta name="description" content="《守望海角 · 虫潮》Cocos Creator 3D 垂直切片：守住灯塔，撑过三波虫潮。">
+  <meta name="description" content="《守望海角 · 虫潮》：顶住虫群，修复三座中继站，击退虫王，给撤离船指明方向。">
   <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@
       <section class="status-card" id="status-card">
         <div class="status-head">
           <span class="eyebrow">守望海角 / WATCHER 01</span>
-          <span class="wave-label">WAVE <b id="wave-number">01</b><em>/ 03</em></span>
+          <span class="wave-label">阶段 <b id="wave-number">01</b><em>/ 04</em></span>
         </div>
         <div class="stat-line">
           <span>生命</span>
@@ -51,13 +51,15 @@
         <span class="eyebrow">SCORE</span>
         <b id="score">0000</b>
         <small>海岸防线</small>
+        <button id="economy-button" type="button" class="economy-button" aria-pressed="false">省电：关</button>
       </div>
     </header>
 
     <div class="objective">
       <span class="eyebrow">当前目标</span>
-      <strong>守住灯塔核心</strong>
-      <p id="objective-copy">虫潮正从海岸涌来。移动、瞄准，别让核心熄灭。</p>
+      <strong id="objective-title">修复中继站</strong>
+      <p id="objective-copy">前往发光的中继站，停留 4 秒完成维修。</p>
+      <progress id="relay-progress" class="relay-progress" max="1" value="0" aria-label="中继站维修进度" hidden></progress>
     </div>
 
     <div class="boss-wrap" id="boss-wrap">
@@ -97,10 +99,10 @@
         <span class="eyebrow">VERTICAL SLICE · 01</span>
         <h1>守望海角</h1>
         <p class="start-lead">虫灾吞没了群岛。灯塔是最后的中继，也是撤离船唯一的方向。</p>
-        <p class="start-story">潮水退去后，礁石缝里爬出了成群的虫。你是海角最后一名守望者。守住灯塔，撑到黎明。</p>
+        <p class="start-story">你是海角最后一名守望者。按顺序修复三座发光的中继站，每座停留 4 秒，再击退虫王，让撤离船找到海岸。</p>
         <div class="start-actions">
           <button class="primary-button" id="start-button" type="button">开始防守 <span>→</span></button>
-          <div class="control-hint"><kbd>WASD</kbd> 移动 <kbd>空格</kbd> 超载 <span>手机用左侧摇杆</span></div>
+          <div class="control-hint"><kbd>WASD</kbd> 移动 <kbd>按住左键</kbd> 手动瞄准 <kbd>空格</kbd> 超载 <span>松开自动索敌，手机用摇杆移动</span></div>
         </div>
       </div>
       <div class="start-aside">
@@ -113,9 +115,9 @@
     </div>
 
     <div class="screen upgrade-screen hidden" id="upgrade-screen">
-      <span class="eyebrow">BETWEEN WAVES</span>
+      <span class="eyebrow">FIELD RESUPPLY</span>
       <h2>选择一项强化</h2>
-      <p>潮水会再来。把这次喘息用在下一波。</p>
+      <p>中继站已恢复。选一项补给，再向下一站出发。</p>
       <div class="upgrade-grid" id="upgrade-grid"></div>
     </div>
 

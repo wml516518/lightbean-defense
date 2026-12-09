@@ -1,0 +1,212 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75",
+  "files": [],
+  "subMetas": {
+    "41ac8": {
+      "importer": "gltf-mesh",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@41ac8",
+      "displayName": "",
+      "id": "41ac8",
+      "name": "Cube.001.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 8560
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c472a": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@c472a",
+      "displayName": "",
+      "id": "c472a",
+      "name": "Cottage foundation.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "ff359": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@ff359",
+      "displayName": "",
+      "id": "ff359",
+      "name": "Salt plaster.material",
+      "userData": {
+        "gltfIndex": 1
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "0caf7": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@0caf7",
+      "displayName": "",
+      "id": "0caf7",
+      "name": "Cottage timber.material",
+      "userData": {
+        "gltfIndex": 2
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "548bf": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@548bf",
+      "displayName": "",
+      "id": "548bf",
+      "name": "Aged copper roof.material",
+      "userData": {
+        "gltfIndex": 3
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1a66b": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@1a66b",
+      "displayName": "",
+      "id": "1a66b",
+      "name": "Folded copper seams.material",
+      "userData": {
+        "gltfIndex": 4
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "09bf7": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@09bf7",
+      "displayName": "",
+      "id": "09bf7",
+      "name": "Cottage shadow.material",
+      "userData": {
+        "gltfIndex": 5
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "4213d": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@4213d",
+      "displayName": "",
+      "id": "4213d",
+      "name": "Cottage ironwork.material",
+      "userData": {
+        "gltfIndex": 6
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "a092e": {
+      "importer": "gltf-material",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@a092e",
+      "displayName": "",
+      "id": "a092e",
+      "name": "Cottage window.material",
+      "userData": {
+        "gltfIndex": 7
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1524f": {
+      "importer": "gltf-scene",
+      "uuid": "9746caf5-8187-46c0-984a-3a2e04306f75@1524f",
+      "displayName": "",
+      "id": "1524f",
+      "name": "keeper-cottage.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "9746caf5-8187-46c0-984a-3a2e04306f75@41ac8"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [
+        "9746caf5-8187-46c0-984a-3a2e04306f75@c472a",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@ff359",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@0caf7",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@548bf",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@1a66b",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@09bf7",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@4213d",
+        "9746caf5-8187-46c0-984a-3a2e04306f75@a092e"
+      ],
+      "scenes": [
+        "9746caf5-8187-46c0-984a-3a2e04306f75@1524f"
+      ]
+    }
+  }
+}

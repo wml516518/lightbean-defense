@@ -38,3 +38,17 @@ test('victory and defeat both dismiss the combat controls', () => {
   assert.match(css, /\.phase-defeat \.joystick/);
   assert.match(css, /\.phase-defeat \.fire-button/);
 });
+
+test('Cocos insect models retain the baked surface maps and four gait targets', () => {
+  for (const kind of ['worker', 'swift', 'armor', 'boss']) {
+    const buffer = readFileSync(new URL(`../cocos/bugtide/assets/resources/models/${kind}.glb`, import.meta.url));
+    const model = JSON.parse(buffer.subarray(20, 20 + buffer.readUInt32LE(12)).toString());
+    const shell = model.materials.find(material => material.name.includes('shell'));
+    assert.ok(shell.normalTexture, `${kind}: normal texture`);
+    assert.ok(shell.pbrMetallicRoughness.metallicRoughnessTexture, `${kind}: roughness texture`);
+    assert.ok(shell.occlusionTexture, `${kind}: occlusion texture`);
+    const body = model.meshes.find(mesh => mesh.extras?.targetNames?.includes('StrideForward'));
+    assert.deepEqual(body.extras.targetNames, ['StrideForward', 'StrideBack', 'LiftTripodA', 'LiftTripodB']);
+    assert.ok(body.primitives.every(primitive => primitive.targets.length === 4));
+  }
+});

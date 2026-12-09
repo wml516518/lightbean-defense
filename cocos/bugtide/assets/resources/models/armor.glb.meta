@@ -23,12 +23,12 @@
       ],
       "subMetas": {}
     },
-    "8fa1f": {
+    "8ab58": {
       "importer": "gltf-embeded-image",
-      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8fa1f",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8ab58",
       "displayName": "",
-      "id": "8fa1f",
-      "name": "armor-normal.image",
+      "id": "8ab58",
+      "name": "armor-normal-0.image",
       "userData": {
         "gltfIndex": 0,
         "fixAlphaTransparencyArtifacts": true,
@@ -43,12 +43,12 @@
       ],
       "subMetas": {}
     },
-    "6459f": {
+    "d2bcd": {
       "importer": "gltf-embeded-image",
-      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@6459f",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@d2bcd",
       "displayName": "",
-      "id": "6459f",
-      "name": "armor-orm.image",
+      "id": "d2bcd",
+      "name": "armor-orm-1.image",
       "userData": {
         "gltfIndex": 1,
         "fixAlphaTransparencyArtifacts": true,
@@ -63,12 +63,12 @@
       ],
       "subMetas": {}
     },
-    "e32bf": {
+    "eacc2": {
       "importer": "gltf-embeded-image",
-      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@e32bf",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@eacc2",
       "displayName": "",
-      "id": "e32bf",
-      "name": "armor-albedo.image",
+      "id": "eacc2",
+      "name": "armor-albedo-2.image",
       "userData": {
         "gltfIndex": 2,
         "fixAlphaTransparencyArtifacts": true,
@@ -80,6 +80,46 @@
       "files": [
         ".jpg",
         ".json"
+      ],
+      "subMetas": {}
+    },
+    "0fd7d": {
+      "importer": "gltf-embeded-image",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@0fd7d",
+      "displayName": "",
+      "id": "0fd7d",
+      "name": "armor-normal-3.image",
+      "userData": {
+        "gltfIndex": 3,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
+      ],
+      "subMetas": {}
+    },
+    "7b76b": {
+      "importer": "gltf-embeded-image",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@7b76b",
+      "displayName": "",
+      "id": "7b76b",
+      "name": "armor-orm-4.image",
+      "userData": {
+        "gltfIndex": 4,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".json",
+        ".png"
       ],
       "subMetas": {}
     },
@@ -97,7 +137,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@e32bf"
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@eacc2"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -120,7 +160,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8fa1f"
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8ab58"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -143,7 +183,53 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@6459f"
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@d2bcd"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b633": {
+      "importer": "texture",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@9b633",
+      "displayName": "",
+      "id": "9b633",
+      "name": "UnnamedTexture-3.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@0fd7d"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9b782": {
+      "importer": "texture",
+      "uuid": "9cf71af1-3998-4e4a-97d0-70075fed44ef@9b782",
+      "displayName": "",
+      "id": "9b782",
+      "name": "UnnamedTexture-4.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@7b76b"
       },
       "ver": "1.0.22",
       "imported": true,
@@ -205,15 +291,23 @@
     "imageMetas": [
       {
         "name": "armor-normal",
-        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8fa1f"
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@8ab58"
       },
       {
         "name": "armor-orm",
-        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@6459f"
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@d2bcd"
       },
       {
         "name": "armor-albedo",
-        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@e32bf"
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@eacc2"
+      },
+      {
+        "name": "armor-normal",
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@0fd7d"
+      },
+      {
+        "name": "armor-orm",
+        "uri": "9cf71af1-3998-4e4a-97d0-70075fed44ef@7b76b"
       }
     ],
     "lods": {
@@ -242,7 +336,9 @@
       "textures": [
         "9cf71af1-3998-4e4a-97d0-70075fed44ef@3effa",
         "9cf71af1-3998-4e4a-97d0-70075fed44ef@221a5",
-        "9cf71af1-3998-4e4a-97d0-70075fed44ef@0089c"
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@0089c",
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@9b633",
+        "9cf71af1-3998-4e4a-97d0-70075fed44ef@9b782"
       ],
       "materials": [
         "9cf71af1-3998-4e4a-97d0-70075fed44ef@af08c",

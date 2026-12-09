@@ -5,6 +5,11 @@
     moveX: 0,
     moveY: 0,
     overdriveHeld: false,
+    keyboardX: 0,
+    keyboardY: 0,
+    keyboardOverdrive: false,
+    pointerAim: null,
+    economy: window.localStorage?.getItem('bugtide.cocos.economy') === '1',
     started: false,
     upgradeChoice: -1,
     restart: false,
@@ -21,6 +26,11 @@
   const scoreValue = $('score');
   const killsValue = $('kills');
   const waveNumber = $('wave-number');
+  const objectiveTitle = $('objective-title');
+  const objectiveCopy = $('objective-copy');
+  const relayProgress = $('relay-progress');
+  const economyButton = $('economy-button');
+  const canvas = $('GameCanvas');
   const bossWrap = $('boss-wrap');
   const bossFill = $('boss-fill');
   const bossNumber = $('boss-number');
@@ -44,8 +54,13 @@
   let damageTimer = 0;
   let audioContext = null;
   let lastShotAt = 0;
+  let phase = 'intro';
+  let joystickPointer = null;
+  const pressedKeys = new Set();
 
-  function setPhase(phase) {
+  function setPhase(nextPhase) {
+    phase = nextPhase;
+    if (phase !== 'playing') clearInput();
     root.className = root.className.replace(/phase-\w+/g, '').trim();
     root.classList.add(`phase-${phase}`);
   }
@@ -73,6 +88,70 @@
     setPhase('playing');
   }
 
+  function syncKeyboard() {
+    input.keyboardX = (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight') ? 1 : 0)
+      - (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft') ? 1 : 0);
+    input.keyboardY = (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown') ? 1 : 0)
+      - (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp') ? 1 : 0);
+    input.keyboardOverdrive = pressedKeys.has('Space');
+  }
+  window.addEventListener('keydown', (event) => {
+    if (phase !== 'playing' || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(event.code)) return;
+    if (event.code === 'Space' && event.target?.tagName === 'BUTTON') return;
+    if (event.target?.tagName !== 'INPUT' && event.target?.tagName !== 'TEXTAREA') {
+      event.preventDefault();
+      pressedKeys.add(event.code);
+      syncKeyboard();
+    }
+  }, true);
+  window.addEventListener('keyup', (event) => {
+    pressedKeys.delete(event.code);
+    syncKeyboard();
+  }, true);
+  function clearInput() {
+    pressedKeys.clear();
+    syncKeyboard();
+    input.pointerAim = null;
+    input.overdriveHeld = false;
+    joystickPointer = null;
+    input.moveX = 0;
+    input.moveY = 0;
+    knob.style.transform = 'translate(0, 0)';
+  }
+  window.addEventListener('blur', clearInput);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInput();
+  });
+
+  function aimWithMouse(event) {
+    if (phase !== 'playing' || event.pointerType !== 'mouse' || !(event.buttons & 1)) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    input.pointerAim = { x: (event.clientX - rect.left) / rect.width, y: (rect.bottom - event.clientY) / rect.height };
+  }
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || event.pointerType !== 'mouse' || phase !== 'playing') return;
+    canvas.setPointerCapture(event.pointerId);
+    aimWithMouse(event);
+  });
+  canvas.addEventListener('pointermove', aimWithMouse);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(type, () => { input.pointerAim = null; });
+  }
+
+  function updateEconomyButton() {
+    economyButton.textContent = input.economy ? '省电：开' : '省电：关';
+    economyButton.setAttribute('aria-pressed', String(input.economy));
+  }
+  economyButton.addEventListener('click', () => {
+    input.economy = !input.economy;
+    window.localStorage?.setItem('bugtide.cocos.economy', input.economy ? '1' : '0');
+    updateEconomyButton();
+    if (phase === 'playing') canvas.focus({ preventScroll: true });
+  });
+  updateEconomyButton();
+
   function bannerFor(title, copy, ms) {
     bannerKicker.textContent = title === '虫王上岸' ? 'ELITE SIGNAL' : 'WAVE SIGNAL';
     bannerTitle.textContent = title;
@@ -92,6 +171,14 @@
     scoreValue.textContent = String(Math.max(0, Math.round(state.score))).padStart(4, '0');
     killsValue.textContent = String(state.kills);
     waveNumber.textContent = String(state.wave).padStart(2, '0');
+    objectiveTitle.textContent = state.relayName ? `维修 · ${state.relayName}` : '守住灯塔 · 击退虫王';
+    objectiveCopy.textContent = state.relayName
+      ? (state.relayNearby
+        ? `正在维修 · ${Number(state.relayCharge || 0).toFixed(1)} / 4.0 秒，保持在中继站附近。`
+        : '前往发光的中继站，停留 4 秒完成维修。')
+      : '中继已恢复，守住灯塔直到击退虫王。';
+    relayProgress.hidden = !state.relayName;
+    relayProgress.value = state.relayProgress;
     statusCard.classList.toggle('low-hp', hpRatio < 0.3);
 
     if (state.bossMaxHp > 0) {
@@ -245,14 +332,15 @@
     ensureAudio();
     input.started = true;
     hideStart();
+    document.getElementById('GameCanvas')?.focus();
   });
 
   $('restart-button').addEventListener('click', () => {
     ensureAudio();
     input.restart = true;
+    canvas.focus({ preventScroll: true });
   });
 
-  let joystickPointer = null;
   function updateJoystick(event) {
     const rect = joystick.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;

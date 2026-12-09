@@ -24,6 +24,8 @@ CCEffect %{
         addOnShadowBias:                  { value: 0.0, target: anisotropyParam.z }
         mainTexture:                      { value: grey, target: albedoMap, editor: { displayName: AlbedoMap } }
         normalMap:                        { value: normal }
+        shoreMap:                         { value: white }
+        shoreNormalMap:                   { value: normal }
         pbrMap:                           { value: grey }
         occlusionMap:                     { value: white }
         emissiveMap:                      { value: grey }
@@ -207,6 +209,10 @@ CCProgram surface-fragment %{
     uniform sampler2D normalMap;
     #pragma define-meta NORMAL_UV options([v_uv, v_uv1])
   #endif
+  #if USE_SHORE_BLEND
+    uniform sampler2D shoreMap;
+    uniform sampler2D shoreNormalMap;
+  #endif
   #pragma define-meta DEFAULT_UV options([v_uv, v_uv1])
   #if USE_PBR_MAP
     uniform sampler2D pbrMap;
@@ -240,11 +246,16 @@ CCProgram surface-fragment %{
 
     #if USE_VERTEX_COLOR
       baseColor.rgb *= SRGBToLinear(FSInput_vertexColor.rgb); // use linear
-      baseColor.a *= FSInput_vertexColor.a;
+      #if !USE_SHORE_BLEND
+        baseColor.a *= FSInput_vertexColor.a;
+      #endif
     #endif
 
     #if USE_ALBEDO_MAP
       vec4 texColor = texture(albedoMap, ALBEDO_UV);
+      #if USE_SHORE_BLEND
+        texColor = mix(texColor, texture(shoreMap, ALBEDO_UV * 1.2), FSInput_vertexColor.a);
+      #endif
       texColor.rgb = SRGBToLinear(texColor.rgb);
       baseColor *= texColor;
     #endif
@@ -254,6 +265,14 @@ CCProgram surface-fragment %{
     #endif
 
     baseColor.rgb *= albedoScaleAndCutoff.xyz;
+    #if USE_COASTAL_WATER
+      vec3 eye = normalize(cc_cameraPos.xyz - FSInput_worldPos.xyz);
+      float grazing = pow(1.0 - clamp(eye.y, 0.0, 1.0), 3.0);
+      vec2 flow = ALBEDO_UV * 0.56 + vec2(-cc_time.x * 0.052, cc_time.x * 0.039);
+      float swell = texture(albedoMap, flow).r;
+      baseColor.rgb *= mix(0.78, 1.48, swell);
+      baseColor.rgb = mix(baseColor.rgb, vec3(0.057, 0.19, 0.24), grazing * 0.62);
+    #endif
     return baseColor;
   }
 
@@ -279,6 +298,14 @@ CCProgram surface-fragment %{
     vec3 normal = FSInput_worldNormal;
     #if USE_NORMAL_MAP
       vec3 nmmp = texture(normalMap, NORMAL_UV).xyz - vec3(0.5);
+      #if USE_SHORE_BLEND
+        vec3 shoreNormal = texture(shoreNormalMap, NORMAL_UV * 1.2).xyz - vec3(0.5);
+        nmmp = mix(nmmp, shoreNormal, FSInput_vertexColor.a);
+      #endif
+      #if USE_COASTAL_WATER
+        vec2 flow = NORMAL_UV * 0.59 + vec2(-cc_time.x * 0.072, cc_time.x * 0.046);
+        nmmp.xy += (texture(normalMap, flow).xy - vec2(0.5)) * 0.72;
+      #endif
       normal = CalculateNormalFromTangentSpace(nmmp, emissiveScaleParam.w, normalize(normal.xyz), normalize(FSInput_worldTangent), FSInput_mirrorNormal);
     #endif
 
@@ -322,6 +349,17 @@ CCProgram surface-fragment %{
   vec3 SurfacesFragmentModifyEmissive()
   {
     vec3 emissive = emissive.rgb;
+    #if USE_COASTAL_WATER
+      vec2 seaPosition = FSInput_worldPos.xz * 0.16;
+      float time = cc_time.x;
+      float wind = sin(dot(seaPosition, vec2(0.23, 0.31)) + time * 0.45);
+      float swell = sin(dot(seaPosition, vec2(0.72, 1.4)) - time * 1.15 + wind * 1.8);
+      float ripple = sin(dot(seaPosition, vec2(-1.65, 2.25)) + time * 1.35 + swell * 1.4);
+      float crests = smoothstep(0.78, 0.995, swell * 0.52 + ripple * 0.48);
+      float distanceFade = 1.0 - smoothstep(45.0, 125.0, distance(cc_cameraPos.xyz, FSInput_worldPos.xyz));
+      emissive += vec3(0.009, 0.032, 0.039) * (0.5 + 0.5 * swell) * distanceFade;
+      emissive += vec3(0.026, 0.074, 0.086) * crests * distanceFade;
+    #endif
     #if USE_EMISSIVE_MAP
       emissive = SRGBToLinear(texture(emissiveMap, EMISSIVE_UV).rgb);
     #endif
@@ -342,6 +380,9 @@ CCProgram surface-fragment %{
     #endif
     #if USE_OCCLUSION_MAP
       pbr.x = mix(1.0, texture(occlusionMap, DEFAULT_UV).OCCLUSION_CHANNEL, pbrParams.x);
+    #endif
+    #if USE_SHORE_BLEND
+      pbr.y = mix(pbr.y, 0.66, FSInput_vertexColor.a);
     #endif
 
     return pbr;

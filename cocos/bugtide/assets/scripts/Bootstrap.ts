@@ -5,14 +5,11 @@ import {
   Component,
   DirectionalLight,
   EffectAsset,
-  EventKeyboard,
-  EventMouse,
-  Input,
-  KeyCode,
+  geometry,
   Material,
+  Mesh,
   MeshRenderer,
   Node,
-  PointLight,
   Prefab,
   Texture2D,
   Vec3,
@@ -29,11 +26,14 @@ import {
   tween,
   utils,
 } from 'cc';
+import { advanceGait } from './BeetleGait';
+import type { GaitState } from './BeetleGait';
+import { chargeRelay, missionEnemySpeed, RELAY_CHARGE_SECONDS } from './RelayMission';
 
 const { ccclass } = _decorator;
 
 type EnemyKind = 'worker' | 'swift' | 'armor' | 'boss';
-type Phase = 'loading' | 'intro' | 'playing' | 'upgrade' | 'result';
+type Phase = 'loading' | 'intro' | 'playing' | 'repair' | 'upgrade' | 'result';
 
 interface EnemyStats {
   hp: number;
@@ -56,6 +56,9 @@ interface Enemy {
   hitPulse: number;
   phase: number;
   baseScale: number;
+  visual: Node | null;
+  gait: GaitState;
+  morphs: Array<{ renderer: MeshRenderer; subMesh: number }>;
 }
 
 interface Bullet {
@@ -79,19 +82,6 @@ interface Upgrade {
   apply: () => void;
 }
 
-interface WaveUnit {
-  kind: EnemyKind;
-  count: number;
-}
-
-interface Wave {
-  title: string;
-  subtitle: string;
-  units: WaveUnit[];
-  interval: number;
-  upgrade: boolean;
-}
-
 const TAU = Math.PI * 2;
 const WORLD_RX = 24;
 const WORLD_RZ = 20;
@@ -104,6 +94,12 @@ const CORE_STOP_DISTANCE = 2.75;
 const DECK_POSITION = new Vec3(-16.2, 0.16, 8.8);
 const HERO_START = new Vec3(-10.2, 0, 5.6);
 const LIGHTHOUSE_POSITION = new Vec3(10, 0, -8);
+const RELAYS = [
+  { name: '码头中继站', position: new Vec3(-6.8, 0, 6.4) },
+  { name: '北坡中继站', position: new Vec3(-1, 0, -6) },
+  { name: '灯塔中继站', position: new Vec3(8.4, 0, -3.3) },
+];
+const RELAY_RADIUS = 2.7;
 const PATH_POINTS = [
   new Vec3(-15.2, 0, 8.6),
   new Vec3(-10.2, 0, 5.6),
@@ -114,36 +110,8 @@ const PATH_POINTS = [
   new Vec3(10, 0, -8),
 ];
 
-const WAVES: Wave[] = [
-  {
-    title: '第一波 · 潮汐虫群',
-    subtitle: '它们从礁石缝里爬上来，先守住灯塔。',
-    units: [{ kind: 'worker', count: 9 }],
-    interval: 0.72,
-    upgrade: true,
-  },
-  {
-    title: '第二波 · 疾行潮',
-    subtitle: '海雾里有东西在加速，别让它们靠近核心。',
-    units: [
-      { kind: 'swift', count: 10 },
-      { kind: 'worker', count: 5 },
-    ],
-    interval: 0.54,
-    upgrade: true,
-  },
-  {
-    title: '第三波 · 铁甲虫王',
-    subtitle: '最后一波。灯塔亮着，船就能找到回家的方向。',
-    units: [
-      { kind: 'armor', count: 6 },
-      { kind: 'swift', count: 6 },
-      { kind: 'boss', count: 1 },
-    ],
-    interval: 0.82,
-    upgrade: false,
-  },
-];
+const BOSS_REINFORCEMENTS: EnemyKind[] = ['swift', 'armor', 'boss', 'worker', 'swift', 'armor'];
+const STRIDE_LENGTH = { worker: 1, swift: 0.75, armor: 1.35, boss: 2.3 };
 
 const ENEMY_STATS: Record<EnemyKind, EnemyStats> = {
   worker: {
@@ -409,19 +377,14 @@ export class Bootstrap extends Component {
   private coreNode: Node;
   private coreOrb: Node;
   private coreRing: Node;
-  private coreLight: PointLight;
   private boss: Enemy | null = null;
   private phase: Phase = 'loading';
   private ready = false;
-  private waveIndex = 0;
   private waveSpawnQueue: EnemyKind[] = [];
   private waveSpawnTimer = 0;
-  private waveClearTimer = 0;
   private enemies: Enemy[] = [];
   private bullets: Bullet[] = [];
   private particles: Particle[] = [];
-  private keys = new Set<KeyCode>();
-  private keyOverdrive = false;
   private hudTimer = 0;
   private elapsed = 0;
   private introAngle = 0.4;
@@ -451,31 +414,61 @@ export class Bootstrap extends Component {
   private spawnedProps = new Set<string>();
   private grassMaterial: Material;
   private waterMaterial: Material;
-  private waterTiling = new Vec4(64, 64, 0, 0);
+  private relayMarkers: Node[] = [];
+  private relayMission = { repaired: 0, charge: 0 };
+  private relayNearby = false;
+  private readonly aimRay = new geometry.Ray();
+  private readonly movement = new Vec3();
+  private lastFrameRate = 0;
+  private economy = false;
+  private waterTiling = new Vec4(120, 120, 0, 0);
   private materials = new Map<string, Material>();
   private surfaceTextures = new Map<string, Texture2D>();
+  private effectMeshes = new Map<string, Mesh>();
 
   start(): void {
+    this.applyPerformanceProfile();
     this.showLoading('正在点亮灯塔', 0);
     void this.bootstrap();
+  }
+
+  private applyPerformanceProfile(): void {
+    const economy = Boolean(this.controls().economy);
+    if (this.lastFrameRate === 0 || this.economy !== economy) {
+      this.economy = economy;
+      const maxDensity = economy ? 1 : (sys.isMobile ? 1.3 : 1.2);
+      const pipeline = director.root?.pipeline;
+      if (pipeline) pipeline.shadingScale = Math.min(1, maxDensity / screen.devicePixelRatio);
+      if (this.light) this.light.shadowPcf = economy || sys.isMobile ? 0 : 1;
+    }
+    const combat = this.phase === 'playing' || this.phase === 'repair';
+    const fps = economy || !combat ? 30 : sys.isMobile ? 45 : 60;
+    if (fps !== this.lastFrameRate) {
+      game.frameRate = fps;
+      this.lastFrameRate = fps;
+    }
   }
 
   private async bootstrap(): Promise<void> {
     await this.loadShaderEffects();
     await this.loadSurfaceTextures();
     this.buildScene();
-    this.bindInput();
     await this.loadAssets();
   }
 
   private loadSurfaceTextures(): Promise<void> {
     const entries: Array<[string, string]> = [
-      ['grass', 'textures/terrain-grass/texture'],
-      ['path', 'textures/terrain-path/texture'],
+      ['grass', 'textures/grass-color/texture'],
+      ['path', 'textures/path-color/texture'],
       ['bark', 'textures/bark/texture'],
       ['leaves', 'textures/oak-leaves/texture'],
       ['water', 'textures/water-detail/texture'],
       ['water-normal', 'textures/water-normal/texture'],
+      ['grass-normal', 'textures/grass-normal/texture'],
+      ['path-normal', 'textures/path-normal/texture'],
+      ['cliff-normal', 'textures/cliff-normal/texture'],
+      ['cliff-color', 'textures/cliff-color/texture'],
+      ['sand', 'textures/sand-color/texture'],
     ];
     return Promise.all(entries.map(([key, path], index) => new Promise<void>((resolve) => {
       this.showLoading('正在铺开海岸', index / entries.length);
@@ -487,6 +480,7 @@ export class Bootstrap extends Component {
         }
         texture.setWrapMode(Texture2D.WrapMode.REPEAT, Texture2D.WrapMode.REPEAT);
         texture.setFilters(Texture2D.Filter.LINEAR, Texture2D.Filter.LINEAR);
+        texture.setMipFilter(Texture2D.Filter.LINEAR);
         this.surfaceTextures.set(key, texture);
         resolve();
       });
@@ -508,10 +502,7 @@ export class Bootstrap extends Component {
   }
 
   onDestroy(): void {
-    input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
-    input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
-    input.off(Input.EventType.MOUSE_DOWN, this.onMouseDown, this);
-    input.off(Input.EventType.MOUSE_UP, this.onMouseUp, this);
+    for (const mesh of this.effectMeshes.values()) mesh.destroy();
   }
 
   private hud(): any {
@@ -558,6 +549,7 @@ export class Bootstrap extends Component {
     this.buildGrass();
     this.buildTrees();
     this.buildCore();
+    this.buildRelayMarkers();
     this.buildHeroRoot();
   }
 
@@ -567,15 +559,15 @@ export class Bootstrap extends Component {
     const scene = director.getScene();
     if (scene) {
       const globals = scene.globals;
-      globals.ambient.skyColor = new Color(89, 134, 166, 255);
-      globals.ambient.skyIllum = 19500;
-      globals.ambient.groundAlbedo = new Color(54, 52, 42, 255);
+      globals.ambient.skyLightingColor = new Color(89, 134, 166, 255);
+      globals.ambient.skyIllum = 16500;
+      globals.ambient.groundLightingColor = new Color(54, 52, 42, 255);
       globals.shadows.enabled = true;
       globals.shadows.shadowColor = new Color(0, 0, 0, 110);
       globals.fog.enabled = true;
-      globals.fog.fogColor = new Color(28, 86, 104, 255);
-      globals.fog.fogStart = 80;
-      globals.fog.fogEnd = 260;
+      globals.fog.fogColor = new Color(58, 118, 136, 255);
+      globals.fog.fogStart = 55;
+      globals.fog.fogEnd = 210;
       globals.skybox.enabled = false;
     }
 
@@ -591,10 +583,11 @@ export class Bootstrap extends Component {
     this.lightNode = this.node.scene.getChildByName('Main Light') as Node;
     this.light = this.lightNode.getComponent(DirectionalLight);
     this.light.color = new Color(255, 224, 186, 255);
-    this.light.illuminance = 62000;
+    this.light.illuminance = 72000;
     this.light.shadowEnabled = true;
-    this.light.shadowDistance = 34;
-    this.light.shadowPcf = 2;
+    this.light.shadowDistance = 28;
+    this.light.shadowPcf = this.economy || sys.isMobile ? 0 : 1;
+    this.light.shadowNormalBias = 0.8;
   }
 
   private material(
@@ -609,8 +602,11 @@ export class Bootstrap extends Component {
       emissive?: Color;
       texture?: Texture2D;
       normalMap?: Texture2D;
+      normalStrength?: number;
       tiling?: [number, number];
       alphaTest?: number;
+      shore?: boolean;
+      coastalWater?: boolean;
     } = {},
   ): Material {
     const material = new Material();
@@ -628,6 +624,8 @@ export class Bootstrap extends Component {
     if (options.alphaTest !== undefined) {
       defines.USE_ALPHA_TEST = true;
     }
+    if (options.shore) defines.USE_SHORE_BLEND = true;
+    if (options.coastalWater) defines.USE_COASTAL_WATER = true;
     material.initialize({
       effectName,
       technique: options.transparent ? 1 : 0,
@@ -639,6 +637,7 @@ export class Bootstrap extends Component {
     }
     if (options.normalMap) {
       material.setProperty('normalMap', options.normalMap);
+      material.setProperty('normalStrength', options.normalStrength ?? 1);
     }
     if (options.tiling) {
       material.setProperty('tilingOffset', new Vec4(options.tiling[0], options.tiling[1], 0, 0));
@@ -673,7 +672,7 @@ export class Bootstrap extends Component {
 
   private addMesh(
     name: string,
-    geometry: any,
+    geometry: any | (() => any),
     material: Material,
     parent: Node = this.world,
     castShadow = true,
@@ -681,9 +680,18 @@ export class Bootstrap extends Component {
     const node = new Node(name);
     parent.addChild(node);
     const renderer = node.addComponent(MeshRenderer);
-    renderer.mesh = utils.createMesh(geometry);
-    renderer.material = material;
-    renderer.receiveShadow = true;
+    if (typeof geometry === 'function') {
+      let mesh = this.effectMeshes.get(name);
+      if (!mesh) {
+        mesh = utils.createMesh(geometry());
+        this.effectMeshes.set(name, mesh);
+      }
+      renderer.mesh = mesh;
+    } else {
+      renderer.mesh = utils.createMesh(geometry);
+    }
+    renderer.setSharedMaterial(material, 0);
+    renderer.receiveShadowForInspector = true;
     renderer.shadowCastingMode = castShadow
       ? MeshRenderer.ShadowCastingMode.ON
       : MeshRenderer.ShadowCastingMode.OFF;
@@ -742,10 +750,11 @@ export class Bootstrap extends Component {
   }
 
   private buildTerrain(): void {
-    const rings = 62;
+    const rings = 78;
     const segments = 152;
     const positions: number[] = [];
     const normals: number[] = [];
+    const tangents: number[] = [];
     const uvs: number[] = [];
     const colors: number[] = [];
     const indices: number[] = [];
@@ -753,8 +762,9 @@ export class Bootstrap extends Component {
     const center = new Vec3(0, heightAt(0, 0), 0);
     positions.push(center.x, center.y, center.z);
     normals.push(0, 1, 0);
-    uvs.push(0.5, 0.5);
-    colors.push(0.36, 0.48, 0.28, 1);
+    uvs.push(0, 0);
+    tangents.push(1, 0, 0, 1);
+    colors.push(0.36, 0.48, 0.28, 0);
 
     for (let ring = 1; ring <= rings; ring += 1) {
       const t = ring / rings;
@@ -767,11 +777,15 @@ export class Bootstrap extends Component {
         const normal = terrainNormal(x, z);
         positions.push(x, y, z);
         normals.push(normal.x, normal.y, normal.z);
-        uvs.push(segment / segments, t);
+        uvs.push(x / 3.3, -z / 3.3);
+        const tangent = new Vec3(normal.y, -normal.x, 0).normalize();
+        tangents.push(tangent.x, tangent.y, tangent.z, 1);
         const slope = 1 - clamp01(normal.y);
         const broad = smoothstep(-0.9, 0.9, Math.sin(x * 0.23 + z * 0.16) * Math.cos(z * 0.3 - x * 0.11));
         const shade = 0.82 + 0.18 * broad + 0.09 * Math.sin(x * 0.75 + z * 0.42) * Math.sin(z * 0.61 - x * 0.2);
-        const sand = smoothstep(0.9, 0.985, t);
+        const sandEdge = 0.014 * Math.sin(angle * 9) + 0.011 * Math.cos(angle * 17);
+        const sand = smoothstep(0.885, 0.958, t - sandEdge);
+        const wet = smoothstep(0.968, 1, t);
         const rock = smoothstep(0.32, 0.58, slope);
         let r = lerp(0.23, 0.38, broad) * shade;
         let g = lerp(0.38, 0.49, broad) * shade;
@@ -779,10 +793,10 @@ export class Bootstrap extends Component {
         r = lerp(r, 0.53, rock);
         g = lerp(g, 0.49, rock);
         b = lerp(b, 0.4, rock);
-        r = lerp(r, 0.78, sand);
-        g = lerp(g, 0.64, sand);
-        b = lerp(b, 0.43, sand);
-        colors.push(r, g, b, 1);
+        r = lerp(r, 1.0 - wet * 0.28, sand);
+        g = lerp(g, 0.96 - wet * 0.25, sand);
+        b = lerp(b, 0.87 - wet * 0.2, sand);
+        colors.push(r, g, b, sand);
       }
     }
 
@@ -811,10 +825,14 @@ export class Bootstrap extends Component {
         vertexColor: true,
         roughness: 0.96,
         texture: this.surfaceTextures.get('grass'),
-        tiling: [18, 12],
+        normalMap: this.surfaceTextures.get('grass-normal'),
+        normalStrength: 1.15,
+        shore: true,
       },
     ));
-    this.addMesh('Island', { positions, normals, uvs, colors, indices }, terrainMaterial);
+    terrainMaterial.setProperty('shoreMap', this.surfaceTextures.get('sand'));
+    terrainMaterial.setProperty('shoreNormalMap', this.surfaceTextures.get('path-normal'));
+    this.addMesh('Island', { positions, normals, tangents, uvs, colors, indices }, terrainMaterial, this.world, false);
 
     this.buildCliff(segments);
     this.buildFoam(segments);
@@ -823,24 +841,28 @@ export class Bootstrap extends Component {
   private buildCliff(segments: number): void {
     const positions: number[] = [];
     const normals: number[] = [];
+    const tangents: number[] = [];
     const uvs: number[] = [];
     const colors: number[] = [];
     const indices: number[] = [];
-    const bottom = -1.8;
+    const bottom = -0.78;
 
     for (let segment = 0; segment < segments; segment += 1) {
       const angle = (segment / segments) * TAU;
       const point = edgePoint(angle, 1);
       const topY = heightAt(point.x, point.z) - 0.04;
       const outward = new Vec3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+      const tangent = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
       positions.push(point.x, topY, point.z);
       normals.push(outward.x, 0.15, outward.z);
-      uvs.push(segment / segments, 1);
-      colors.push(0.43, 0.39, 0.31, 1);
+      tangents.push(tangent.x, 0, tangent.z, -1);
+      uvs.push(segment / segments * 47, 1);
+      colors.push(0.5, 0.47, 0.39, 1);
       positions.push(point.x, bottom, point.z);
       normals.push(outward.x, 0.05, outward.z);
-      uvs.push(segment / segments, 0);
-      colors.push(0.25, 0.29, 0.28, 1);
+      tangents.push(tangent.x, 0, tangent.z, -1);
+      uvs.push(segment / segments * 47, 0);
+      colors.push(0.36, 0.39, 0.35, 1);
     }
     for (let segment = 0; segment < segments; segment += 1) {
       const next = (segment + 1) % segments;
@@ -852,9 +874,9 @@ export class Bootstrap extends Component {
     const material = this.cachedMaterial('cliff', () => this.material(
       'builtin-standard',
       new Color(255, 255, 255, 255),
-      { vertexColor: true, roughness: 1 },
+      { vertexColor: true, roughness: 0.88, texture: this.surfaceTextures.get('cliff-color'), normalMap: this.surfaceTextures.get('cliff-normal'), normalStrength: 1.4 },
     ));
-    this.addMesh('Cliff', { positions, normals, uvs, colors, indices }, material);
+    this.addMesh('Cliff', { positions, normals, tangents, uvs, colors, indices }, material);
   }
 
   private buildFoam(segments: number): void {
@@ -867,12 +889,14 @@ export class Bootstrap extends Component {
       for (let segment = 0; segment < segments; segment += 1) {
         const angle = (segment / segments) * TAU;
         const edge = edgePoint(angle, 1);
-        const innerPoint = edge.clone().multiplyScalar(inner);
-        const outerPoint = edge.clone().multiplyScalar(outer);
+        const breakUp = Math.sin(angle * 12) * 0.009 + Math.sin(angle * 27) * 0.005;
+        const innerPoint = edge.clone().multiplyScalar(inner + breakUp);
+        const outerPoint = edge.clone().multiplyScalar(outer + breakUp);
         positions.push(innerPoint.x, y, innerPoint.z, outerPoint.x, y, outerPoint.z);
         normals.push(0, 1, 0, 0, 1, 0);
         uvs.push(segment / segments, 0, segment / segments, 1);
-        colors.push(1, 1, 1, alpha, 1, 1, 1, 0);
+        const crest = 0.63 + 0.37 * Math.sin(angle * 23 + Math.cos(angle * 7));
+        colors.push(1, 1, 1, alpha * crest, 1, 1, 1, 0);
       }
       for (let segment = 0; segment < segments; segment += 1) {
         const next = (segment + 1) % segments;
@@ -890,56 +914,58 @@ export class Bootstrap extends Component {
     };
     createRing(1, 1.19, -0.97, 0.18, new Color(57, 137, 145, 255));
     createRing(0.995, 1.034, -0.82, 0.45, new Color(220, 247, 244, 255));
-    createRing(1.065, 1.085, -0.87, 0.22, new Color(220, 247, 244, 255));
-  }
-
-  private buildClouds(): void {
-    const cloudMaterial = this.cachedMaterial('cloud', () => this.material(
-      'builtin-unlit',
-      new Color(242, 248, 245, 220),
-      { transparent: true },
-    ));
-    const cloudPositions = [
-      new Vec3(-30, 19, -24),
-      new Vec3(26, 22, -32),
-      new Vec3(34, 17, 18),
-      new Vec3(-34, 20, 25),
-    ];
-    cloudPositions.forEach((position, index) => {
-      const cloud = new Node(`Cloud-${index}`);
-      this.world.addChild(cloud);
-      cloud.setPosition(position);
-      for (let piece = 0; piece < 4; piece += 1) {
-        const puff = this.addMesh(
-          'Puff',
-          primitives.sphere(1, { segments: 10 }),
-          cloudMaterial,
-          cloud,
-          false,
-        );
-        puff.setScale(3.2 + piece * 0.6, 0.72, 1.4 + piece * 0.3);
-        puff.setPosition((piece - 1.5) * 2.8, Math.sin(piece * 1.7) * 0.4, Math.cos(piece) * 1.2);
-      }
-    });
   }
 
   private buildOcean(): void {
     this.waterMaterial = this.cachedMaterial('water', () => this.material(
-      'builtin-unlit',
-      new Color(24, 76, 94, 255),
+      'builtin-standard',
+      new Color(38, 104, 128, 255),
       {
         texture: this.surfaceTextures.get('water'),
-        tiling: [44, 44],
+        normalMap: this.surfaceTextures.get('water-normal'),
+        normalStrength: 1.35,
+        roughness: 0.2,
+        metallic: 0.1,
+        specular: 0.95,
+        tiling: [74, 74],
+        coastalWater: true,
       },
     ));
+    const plane = primitives.plane({ width: 800, length: 800, widthSegments: 48, lengthSegments: 48 });
+    const positions = plane.positions!;
+    for (let index = 0; index < positions.length; index += 3) {
+      const x = positions[index];
+      const z = positions[index + 2];
+      positions[index + 1] = Math.sin(x * 0.31 + z * 0.13) * 0.09
+        + Math.sin(x * 0.17 - z * 0.42) * 0.055
+        + Math.cos(x * 0.65 + z * 0.37) * 0.018;
+    }
+    const normals = plane.normals!;
+    const sample = (x: number, z: number): number => Math.sin(x * 0.31 + z * 0.13) * 0.09
+      + Math.sin(x * 0.17 - z * 0.42) * 0.055
+      + Math.cos(x * 0.65 + z * 0.37) * 0.018;
+    const step = 2.4;
+    for (let index = 0; index < positions.length; index += 3) {
+      const x = positions[index];
+      const z = positions[index + 2];
+      const tangent = new Vec3(step, sample(x + step, z) - sample(x - step, z), 0).normalize();
+      const bitangent = new Vec3(0, sample(x, z + step) - sample(x, z - step), step).normalize();
+      const normal = Vec3.cross(new Vec3(), bitangent, tangent).normalize();
+      normals[index] = normal.x;
+      normals[index + 1] = normal.y;
+      normals[index + 2] = normal.z;
+    }
+    plane.tangents = [];
+    for (let index = 0; index < positions.length; index += 3) plane.tangents.push(1, 0, 0, 1);
     const water = this.addMesh(
       'Sea',
-      primitives.plane({ width: 800, length: 800, widthSegments: 1, lengthSegments: 1 }),
+      plane,
       this.waterMaterial,
       this.world,
       false,
     );
     water.setPosition(0, -1.08, 0);
+    water.getComponent(MeshRenderer).receiveShadowForInspector = false;
   }
 
   private buildPath(): void {
@@ -953,6 +979,7 @@ export class Bootstrap extends Component {
     const createRibbon = (width: number, yOffset: number, color: Color): void => {
       const positions: number[] = [];
       const normals: number[] = [];
+      const tangents: number[] = [];
       const uvs: number[] = [];
       const indices: number[] = [];
       for (let index = 0; index < this.pathSamples.length; index += 1) {
@@ -961,10 +988,19 @@ export class Bootstrap extends Component {
         const next = this.pathSamples[Math.min(this.pathSamples.length - 1, index + 1)];
         const tangent = new Vec3(next.x - previous.x, 0, next.z - previous.z).normalize();
         const normal = new Vec3(-tangent.z, 0, tangent.x).normalize();
-        const left = new Vec3(point.x + normal.x * width, point.y + yOffset, point.z + normal.z * width);
-        const right = new Vec3(point.x - normal.x * width, point.y + yOffset, point.z - normal.z * width);
+        const left = new Vec3(point.x + normal.x * width, 0, point.z + normal.z * width);
+        const right = new Vec3(point.x - normal.x * width, 0, point.z - normal.z * width);
+        left.y = heightAt(left.x, left.z) + yOffset;
+        right.y = heightAt(right.x, right.z) + yOffset;
         positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
-        normals.push(0, 1, 0, 0, 1, 0);
+        for (const edge of [left, right]) {
+          const surfaceNormal = terrainNormal(edge.x, edge.z);
+          const across = new Vec3(-normal.x, 0, -normal.z);
+          across.y = -(surfaceNormal.x * across.x + surfaceNormal.z * across.z) / surfaceNormal.y;
+          across.normalize();
+          normals.push(surfaceNormal.x, surfaceNormal.y, surfaceNormal.z);
+          tangents.push(across.x, across.y, across.z, -1);
+        }
         uvs.push(0, index / this.pathSamples.length, 1, index / this.pathSamples.length);
         if (index > 0) {
           const a = (index - 1) * 2;
@@ -979,14 +1015,16 @@ export class Bootstrap extends Component {
         {
           roughness: 1,
           texture: this.surfaceTextures.get('path'),
+          normalMap: this.surfaceTextures.get('path-normal'),
+          normalStrength: 0.78,
           tiling: [1.2, 24],
         },
       ));
-      this.addMesh('Path', { positions, normals, uvs, indices }, material, this.world, false);
+      this.addMesh('Path', { positions, normals, tangents, uvs, indices }, material, this.world, false);
     };
 
-    createRibbon(1.22, 0.04, new Color(91, 78, 57, 255));
-    createRibbon(0.9, 0.072, new Color(169, 130, 83, 255));
+    createRibbon(1.22, 0.04, new Color(104, 94, 79, 255));
+    createRibbon(0.9, 0.072, new Color(151, 127, 95, 255));
   }
 
   private buildGrass(): void {
@@ -1003,26 +1041,26 @@ export class Bootstrap extends Component {
       const edge = edgePoint(angle, t);
       const x = edge.x + (random() - 0.5) * 2;
       const z = edge.z + (random() - 0.5) * 2;
-      if (islandT(x, z) > 0.95 || distanceToPath(x, z, this.pathSamples) < 1.25) {
+      if (islandT(x, z) > 0.88 || distanceToPath(x, z, this.pathSamples) < 1.25) {
         continue;
       }
       if (Math.hypot(x - LIGHTHOUSE_POSITION.x, z - LIGHTHOUSE_POSITION.z) < 3.7) {
         continue;
       }
       const y = heightAt(x, z) + 0.035;
-      const height = 0.28 + random() * 0.42;
-      const green = 0.35 + random() * 0.18;
-      for (let blade = 0; blade < 3; blade += 1) {
+      const height = 0.14 + random() * 0.34;
+      const green = 0.28 + random() * 0.16;
+      for (let blade = 0; blade < 5; blade += 1) {
         const offsetAngle = random() * TAU;
-        const dx = Math.cos(offsetAngle) * 0.08;
-        const dz = Math.sin(offsetAngle) * 0.08;
+        const dx = Math.cos(offsetAngle) * 0.033;
+        const dz = Math.sin(offsetAngle) * 0.033;
         const tipOffset = (random() - 0.5) * 0.22;
         positions.push(x - dx, y, z - dz);
         positions.push(x + dx, y, z + dz);
         positions.push(x + tipOffset, y + height, z + tipOffset * 0.4);
         for (let n = 0; n < 3; n += 1) {
           normals.push(0, 1, 0);
-          colors.push(0.29, green, 0.24, 1);
+          colors.push(n === 2 ? 0.35 : 0.18, green * (n === 2 ? 1.12 : 0.74), 0.17, 1);
         }
         indices.push(vertex, vertex + 1, vertex + 2);
         vertex += 3;
@@ -1048,9 +1086,8 @@ export class Bootstrap extends Component {
     const leafMaterials = [
       this.cachedMaterial('leaf-canopy-a', () => this.material(
         'builtin-standard',
-        new Color(112, 166, 91, 255),
+        new Color(134, 188, 104, 255),
         {
-          transparent: true,
           vertexColor: true,
           roughness: 0.9,
           texture: this.surfaceTextures.get('leaves'),
@@ -1059,9 +1096,8 @@ export class Bootstrap extends Component {
       )),
       this.cachedMaterial('leaf-canopy-b', () => this.material(
         'builtin-standard',
-        new Color(94, 143, 75, 255),
+        new Color(112, 164, 84, 255),
         {
-          transparent: true,
           vertexColor: true,
           roughness: 0.92,
           texture: this.surfaceTextures.get('leaves'),
@@ -1070,9 +1106,8 @@ export class Bootstrap extends Component {
       )),
       this.cachedMaterial('leaf-canopy-c', () => this.material(
         'builtin-standard',
-        new Color(126, 174, 99, 255),
+        new Color(148, 198, 112, 255),
         {
-          transparent: true,
           vertexColor: true,
           roughness: 0.9,
           texture: this.surfaceTextures.get('leaves'),
@@ -1096,24 +1131,35 @@ export class Bootstrap extends Component {
       [19.2, -5.6, 0.94],
       [14.3, -15.6, 1.09],
       [-1.6, 17.2, 0.88],
+      [-20.8, 4.2, 1.18],
+      [-15.4, 11.1, 0.96],
+      [-12.4, -8.2, 1.24],
+      [1.8, -13.6, 1.08],
+      [7.4, 10.6, 1.16],
+      [13.4, -13.4, 1.2],
+      [18.6, -10.2, 0.98],
+      [19.4, 10.8, 1.16],
+      [-9.8, 14.6, 0.9],
     ];
     const random = seededRandom(44103);
     treePositions.forEach(([seedX, seedZ, scale], index) => {
       const x = seedX + (random() - 0.5) * 0.7;
       const z = seedZ + (random() - 0.5) * 0.7;
+      if (distanceToPath(x, z, this.pathSamples) < 1.8) return;
+      if (RELAYS.some(relay => flatDistance(relay.position, new Vec3(x, 0, z)) < 2.2)) return;
       const baseY = heightAt(x, z);
       const tree = new Node(`Tree-${index}`);
       this.propRoot.addChild(tree);
       tree.setPosition(x, baseY, z);
-      const shape = treeSkeleton(4.3, 7400 + index * 137);
+      const shape = treeSkeleton(3.1 + random() * 2.4, 7400 + index * 137);
       const branchMesh = this.buildBranchMesh(shape.branches);
       const branches = this.addMesh('Branches', branchMesh, trunkMaterial, tree);
       branches.name = 'TreeBranches';
       const leafMesh = this.buildLeafMesh(shape.foliage);
-      const leaves = this.addMesh('Leaves', leafMesh, leafMaterials[index % leafMaterials.length], tree);
+      const leaves = this.addMesh('Leaves', leafMesh, leafMaterials[index % leafMaterials.length], tree, index % 4 === 0);
       leaves.name = 'TreeLeaves';
       tree.setScale(scale, scale, scale);
-      tree.setRotationFromEuler(0, random() * TAU, 0);
+      tree.setRotationFromEuler(0, random() * 360, 0);
     });
 
     this.buildBushes(leafMaterials[1]);
@@ -1307,7 +1353,7 @@ export class Bootstrap extends Component {
       for (let cluster = 0; cluster < 3; cluster += 1) {
         foliage.push({
           position: base.clone().add(new Vec3((random() - 0.5) * 0.48, 0.02, (random() - 0.5) * 0.48)),
-          size: 0.38 + random() * 0.24,
+          size: 0.5 + random() * 0.32,
           yaw: random() * TAU,
           lean: (random() - 0.5) * 0.5,
           shade: 0.66 + random() * 0.25,
@@ -1315,7 +1361,7 @@ export class Bootstrap extends Component {
       }
     }
     if (foliage.length > 0) {
-      this.addMesh('Shrubs', this.buildLeafMesh(foliage), leafMaterial, this.propRoot);
+      this.addMesh('Shrubs', this.buildLeafMesh(foliage), leafMaterial, this.propRoot, false);
     }
   }
 
@@ -1397,13 +1443,43 @@ export class Bootstrap extends Component {
     this.coreRing.setPosition(0, 0.12, 0);
     this.coreRing.setRotationFromEuler(0, 0, 0);
 
-    const lightNode = new Node('CoreLight');
-    this.coreNode.addChild(lightNode);
-    lightNode.setPosition(0, 2.1, 0);
-    this.coreLight = lightNode.addComponent(PointLight);
-    this.coreLight.color = new Color(95, 238, 213, 255);
-    this.coreLight.range = 10;
-    this.coreLight.illuminance = 920;
+  }
+
+  private buildRelayMarkers(): void {
+    const ringMaterial = this.material('builtin-unlit', new Color(255, 197, 103, 210), { transparent: true });
+    const beamMaterial = this.material('builtin-unlit', new Color(96, 235, 211, 62), { transparent: true });
+    RELAYS.forEach((relay, index) => {
+      const marker = new Node(`RelayMarker-${index}`);
+      this.world.addChild(marker);
+      marker.setPosition(relay.position.x, heightAt(relay.position.x, relay.position.z) + 0.08, relay.position.z);
+      const ring = this.addMesh(
+        'RelayRing',
+        primitives.torus(2.56, 0.032, { radialSegments: 40, tubularSegments: 6 }),
+        ringMaterial,
+        marker,
+        false,
+      );
+      ring.name = 'RelayRing';
+      const beam = this.addMesh(
+        'RelayBeam',
+        primitives.cylinder(0.34, 0.72, 2.7, { radialSegments: 16 }),
+        beamMaterial,
+        marker,
+        false,
+      );
+      beam.setPosition(0, 1.2, 0);
+      beam.name = 'RelayBeam';
+      marker.active = false;
+      this.relayMarkers.push(marker);
+    });
+  }
+
+  private refreshRelayMarkers(): void {
+    this.relayMarkers.forEach((marker, index) => {
+      marker.active = index === this.relayMission.repaired;
+      const beam = marker.getChildByName('RelayBeam');
+      if (beam) beam.active = index === this.relayMission.repaired;
+    });
   }
 
   private buildHeroRoot(): void {
@@ -1485,6 +1561,8 @@ export class Bootstrap extends Component {
       ['relay', 'models/relay-station/relay-station', '中继站'],
       ['rocks', 'models/rocks/rocks', '礁石'],
       ['shipwreck', 'models/shipwreck/shipwreck', '沉船'],
+      ['cottage', 'models/keeper-cottage/keeper-cottage', '守塔人小屋'],
+      ['vessel', 'models/evacuation-vessel/evacuation-vessel', '撤离船'],
     ];
     const initial = entries.filter(([key]) => key === 'hero' || key === 'worker' || key === 'lighthouse');
     const deferred = entries.filter(([key]) => !initial.some(([initialKey]) => initialKey === key));
@@ -1559,7 +1637,7 @@ export class Bootstrap extends Component {
       this.heroRoot.addChild(this.heroVisual);
       const body = this.addMesh(
         'Body',
-        primitives.capsule(0.4, 1.5, { radialSegments: 12 }),
+        primitives.capsule(0.4, 0.4, 1.5, { sides: 12 }),
         this.material('builtin-standard', new Color(207, 209, 194, 255), { roughness: 0.7 }),
         this.heroVisual,
       );
@@ -1572,11 +1650,11 @@ export class Bootstrap extends Component {
   private setupModelShadows(root: Node): void {
     for (const renderer of root.getComponentsInChildren(MeshRenderer)) {
       renderer.shadowCastingMode = MeshRenderer.ShadowCastingMode.ON;
-      renderer.receiveShadow = true;
+      renderer.receiveShadowForInspector = true;
     }
   }
 
-  private addProp(key: string, position: Vec3, scale: number, rotationY = 0): Node | null {
+  private addProp(key: string, position: Vec3, scale: number, rotationY = 0, castShadow = true): Node | null {
     const prefab = this.models.get(key);
     if (!prefab) {
       return null;
@@ -1587,7 +1665,7 @@ export class Bootstrap extends Component {
     node.setPosition(position);
     node.setScale(scale, scale, scale);
     node.setRotationFromEuler(0, rotationY, 0);
-    this.setupModelShadows(node);
+    if (castShadow) this.setupModelShadows(node);
     return node;
   }
 
@@ -1602,26 +1680,27 @@ export class Bootstrap extends Component {
       if (dock) this.spawnedProps.add('dock');
     }
     if (!this.spawnedProps.has('relay')) {
-      const relay = this.addProp('relay', new Vec3(0.6, heightAt(0.6, 0.2), 0.2), 0.82, 18);
-      if (relay) this.spawnedProps.add('relay');
+      if (this.models.has('relay')) {
+        RELAYS.forEach(({ position: { x, z } }, index) => {
+          this.addProp('relay', new Vec3(x, heightAt(x, z), z), 0.73, 25 - 32 * index);
+        });
+        this.spawnedProps.add('relay');
+      }
     }
     if (!this.spawnedProps.has('shipwreck')) {
-      const shipwreck = this.addProp('shipwreck', new Vec3(-28, -0.42, -16.5), 2.4, 24);
+      const shipwreck = this.addProp('shipwreck', new Vec3(-28, -1.38, -16.5), 1.12, 34, false);
       if (shipwreck) this.spawnedProps.add('shipwreck');
     }
-
-    const rockPositions: Array<[number, number, number]> = [
-      [-14.2, 0.1, 1.15],
-      [7.2, 4.2, 0.88],
-      [14.8, -13.4, 1.35],
-      [-3.8, -8.6, 0.7],
-      [17.1, 2.2, 0.94],
-      [4.4, 11.6, 0.82],
-    ];
+    if (!this.spawnedProps.has('cottage')) {
+      const x = 14.1;
+      const z = -7.1;
+      if (this.addProp('cottage', new Vec3(x, heightAt(x, z) - 0.16, z), 0.78, -62)) this.spawnedProps.add('cottage');
+    }
+    if (!this.spawnedProps.has('vessel')) {
+      if (this.addProp('vessel', new Vec3(-22.6, -1.9, -10.8), 0.68, 122, false)) this.spawnedProps.add('vessel');
+    }
     if (!this.spawnedProps.has('rocks') && this.models.has('rocks')) {
-      rockPositions.forEach(([x, z, scale], index) => {
-        this.addProp('rocks', new Vec3(x, heightAt(x, z) - 0.08, z), scale, index * 31);
-      });
+      this.buildRockClusters(this.models.get('rocks')!);
       this.spawnedProps.add('rocks');
     }
 
@@ -1629,6 +1708,63 @@ export class Bootstrap extends Component {
       this.addDockDetails();
       this.spawnedProps.add('dock-details');
     }
+  }
+
+  private buildRockClusters(prefab: Prefab): void {
+    const template = instantiate(prefab);
+    const variants = template.getComponentsInChildren(MeshRenderer).map((renderer) => renderer.node);
+    const random = seededRandom(88217);
+    const material = this.material('builtin-standard', new Color(194, 190, 177, 255), {
+      vertexColor: true,
+      texture: this.surfaceTextures.get('cliff-color'),
+      roughness: 0.94,
+      tiling: [1.6, 1.6],
+    });
+    const clusters = [
+      [-19.3, 2.1, 1.4], [-16.1, -8.4, 1.6], [14.8, -13.4, 1.8], [16.9, 3.7, 1.1],
+      [4.5, 13.4, 1.3], [-4.6, 16.2, 1.0], [24, 3, 1.5], [19, -17.7, 1.6],
+      [-42, -24, 3.9], [-38, -28, 2.8], [36, -38, 4.0], [41, -39, 3.1],
+    ];
+    if (variants.length) clusters.forEach(([centerX, centerZ, size], index) => {
+      for (let piece = 0; piece < (index < 8 ? 3 : 2); piece += 1) {
+        const scale = size * (piece === 0 ? 1 : 0.32 + random() * 0.34);
+        const angle = random() * TAU;
+        const offset = piece === 0 ? 0 : size * (0.85 + random() * 0.5);
+        const x = centerX + Math.cos(angle) * offset;
+        const z = centerZ + Math.sin(angle) * offset;
+        const y = Math.max(-1.53, heightAt(x, z));
+        const source = variants[Math.floor(random() * variants.length)];
+        const rock = instantiate(source);
+        this.propRoot.addChild(rock);
+        rock.setPosition(x, y + scale * (y < 0 ? 0.32 : 0.53), z);
+        rock.setRotationFromEuler(0, random() * 360, 0);
+        rock.setScale(scale * 1.22, scale * (0.64 + random() * 0.45), scale * 0.88);
+        const renderer = rock.getComponent(MeshRenderer)!;
+        renderer.setSharedMaterial(material, 0);
+        renderer.receiveShadowForInspector = true;
+        renderer.shadowCastingMode = index < 8 && piece === 0
+          ? MeshRenderer.ShadowCastingMode.ON : MeshRenderer.ShadowCastingMode.OFF;
+      }
+    });
+    if (variants.length) {
+      for (let index = 0; index < 16; index += 1) {
+        const angle = (index / 16) * TAU + random() * 0.24;
+        if (angle > 2.55 && angle < 3.35) continue;
+        const coast = edgePoint(angle, 1.025 + random() * 0.055);
+        const source = variants[Math.floor(random() * variants.length)];
+        const rock = instantiate(source);
+        this.propRoot.addChild(rock);
+        const size = 0.28 + random() * 0.62;
+        rock.setPosition(coast.x, Math.max(-1.45, heightAt(coast.x, coast.z)) + size * 0.2, coast.z);
+        rock.setRotationFromEuler(0, random() * 360, (random() - 0.5) * 12);
+        rock.setScale(size, size * (0.72 + random() * 0.5), size * 0.88);
+        const renderer = rock.getComponent(MeshRenderer)!;
+        renderer.setSharedMaterial(material, 0);
+        renderer.receiveShadowForInspector = false;
+        renderer.shadowCastingMode = MeshRenderer.ShadowCastingMode.OFF;
+      }
+    }
+    template.destroy();
   }
 
   private addDockDetails(): void {
@@ -1653,68 +1789,40 @@ export class Bootstrap extends Component {
     }
   }
 
-  private bindInput(): void {
-    input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
-    input.on(Input.EventType.KEY_UP, this.onKeyUp, this);
-    input.on(Input.EventType.MOUSE_DOWN, this.onMouseDown, this);
-    input.on(Input.EventType.MOUSE_UP, this.onMouseUp, this);
-  }
-
-  private onKeyDown(event: EventKeyboard): void {
-    this.keys.add(event.keyCode);
-    if (event.keyCode === KeyCode.SPACE) {
-      this.keyOverdrive = true;
-    }
-  }
-
-  private onKeyUp(event: EventKeyboard): void {
-    this.keys.delete(event.keyCode);
-    if (event.keyCode === KeyCode.SPACE) {
-      this.keyOverdrive = false;
-    }
-  }
-
-  private onMouseDown(event: EventMouse): void {
-    if (event.getButton() === EventMouse.BUTTON_LEFT) {
-      this.keyOverdrive = true;
-    }
-  }
-
-  private onMouseUp(event: EventMouse): void {
-    if (event.getButton() === EventMouse.BUTTON_LEFT) {
-      this.keyOverdrive = false;
-    }
-  }
-
   private startRun(): void {
     if (this.phase !== 'intro') {
       return;
     }
-    this.phase = 'playing';
     this.hud()?.hideStart?.();
+    this.startRepair();
+  }
+
+  private startRepair(): void {
+    this.phase = 'repair';
+    this.relayNearby = false;
+    this.waveSpawnTimer = 1.8;
+    this.refreshRelayMarkers();
     this.hud()?.setPhase?.('playing');
-    this.startWave(0);
+    this.hud()?.banner?.(RELAYS[this.relayMission.repaired].name, '进入光圈附近，停留 4 秒恢复信号。', 1900);
+    this.pushHud();
     (window as any).BugTideSfx?.play?.('wave');
   }
 
-  private startWave(index: number): void {
-    this.waveIndex = index;
-    const wave = WAVES[index];
-    this.waveSpawnQueue = [];
-    for (const unit of wave.units) {
-      for (let count = 0; count < unit.count; count += 1) {
-        this.waveSpawnQueue.push(unit.kind);
-      }
-    }
-    this.waveSpawnTimer = 1.15;
-    this.waveClearTimer = 0;
-    this.boss = null;
+  private startBossBattle(): void {
+    this.waveSpawnQueue = [...BOSS_REINFORCEMENTS];
+    this.waveSpawnTimer = 0.9;
     this.phase = 'playing';
-    this.hud()?.banner?.(wave.title, wave.subtitle, 2200);
-    this.pushHud(true);
+    this.hud()?.banner?.('最后的防线', '撤离信号已接通。守住灯塔，击退虫王。', 2200);
+    (window as any).BugTideSfx?.play?.('wave');
+    this.pushHud();
   }
 
-  private update(dt: number): void {
+  private isCombat(): boolean {
+    return this.phase === 'playing' || this.phase === 'repair';
+  }
+
+  update(dt: number): void {
+    this.applyPerformanceProfile();
     const delta = Math.min(0.05, dt);
     this.elapsed += delta;
     this.animateWorld(delta);
@@ -1747,15 +1855,15 @@ export class Bootstrap extends Component {
       return;
     }
 
-    if (this.phase !== 'playing') {
-      return;
-    }
+    if (!this.isCombat()) return;
 
+    this.updateOverdrive(delta);
     this.updateHero(delta);
     this.updateBullets(delta);
+    if (!this.isCombat()) return;
     this.updateEnemies(delta);
-    this.updateWave(delta);
-    this.updateOverdrive(delta);
+    if (this.phase === 'repair') this.updateRepair(delta);
+    else if (this.phase === 'playing') this.updateBossWave(delta);
   }
 
   private animateWorld(dt: number): void {
@@ -1772,9 +1880,6 @@ export class Bootstrap extends Component {
     if (this.coreRing) {
       this.coreRing.setRotationFromEuler(0, this.elapsed * 18, 0);
     }
-    if (this.coreLight) {
-      this.coreLight.illuminance = 2300 + Math.sin(this.elapsed * 2.2) * 300;
-    }
   }
 
   private idleHero(dt: number): void {
@@ -1787,7 +1892,8 @@ export class Bootstrap extends Component {
   private updateOverdrive(dt: number): void {
     this.overdriveCooldown = Math.max(0, this.overdriveCooldown - dt);
     this.overdrive = Math.max(0, this.overdrive - dt);
-    const wantsOverdrive = this.keyOverdrive || this.controls().overdriveHeld;
+    const controls = this.controls();
+    const wantsOverdrive = controls.overdriveHeld || controls.keyboardOverdrive;
     if (wantsOverdrive && this.overdriveCooldown <= 0 && this.overdrive <= 0) {
       this.overdrive = 2.8;
       this.overdriveCooldown = 8.5;
@@ -1797,16 +1903,10 @@ export class Bootstrap extends Component {
   }
 
   private updateHero(dt: number): void {
-    let moveX = 0;
-    let moveZ = 0;
-    if (this.keys.has(KeyCode.KEY_A) || this.keys.has(KeyCode.ARROW_LEFT)) moveX -= 1;
-    if (this.keys.has(KeyCode.KEY_D) || this.keys.has(KeyCode.ARROW_RIGHT)) moveX += 1;
-    if (this.keys.has(KeyCode.KEY_W) || this.keys.has(KeyCode.ARROW_UP)) moveZ -= 1;
-    if (this.keys.has(KeyCode.KEY_S) || this.keys.has(KeyCode.ARROW_DOWN)) moveZ += 1;
     const controls = this.controls();
-    moveX += Number(controls.moveX) || 0;
-    moveZ += Number(controls.moveY) || 0;
-    const movement = new Vec3(moveX, 0, moveZ);
+    const moveX = (controls.keyboardX || 0) + controls.moveX;
+    const moveZ = (controls.keyboardY || 0) + controls.moveY;
+    const movement = this.movement.set(moveX, 0, moveZ);
     if (movement.lengthSqr() > 1) {
       movement.normalize();
     }
@@ -1824,10 +1924,11 @@ export class Bootstrap extends Component {
     this.heroPosition.y = lerp(this.heroPosition.y, targetY, 1 - Math.exp(-dt * 14));
     this.heroRoot.setPosition(this.heroPosition);
 
-    const target = this.nearestEnemy();
-    if (target) {
+    const manualAim = this.aimAtPointer(controls.pointerAim);
+    const target = manualAim ? null : this.nearestEnemy();
+    if (!manualAim && target) {
       this.heroAim.set(target.node.position.x - this.heroPosition.x, 0, target.node.position.z - this.heroPosition.z);
-    } else if (movement.lengthSqr() > 0.001) {
+    } else if (!manualAim && movement.lengthSqr() > 0.001) {
       this.heroAim.set(movement.x, 0, movement.z);
     }
     if (this.heroAim.lengthSqr() > 0.001) {
@@ -1842,25 +1943,36 @@ export class Bootstrap extends Component {
     this.heroVisual.setRotationFromEuler(0, 0, moving ? Math.sin(this.elapsed * 9) * 2.2 : 0);
 
     this.fireTimer -= dt;
-    if (target && flatDistance(this.heroPosition, target.node.position) < 18 && this.fireTimer <= 0) {
+    if (this.fireTimer <= 0 && (manualAim || (target && flatDistance(this.heroPosition, target.node.position) < 18))) {
       this.fireAt(target);
     }
     this.heroInvulnerable = Math.max(0, this.heroInvulnerable - dt);
   }
 
-  private fireAt(target: Enemy): void {
-    const targetDirection = new Vec3(
-      LIGHTHOUSE_POSITION.x - target.node.position.x,
-      0,
-      LIGHTHOUSE_POSITION.z - target.node.position.z,
-    ).normalize();
-    const travelTime = flatDistance(this.heroPosition, target.node.position) / 27;
-    const aimX = target.node.position.x + targetDirection.x * target.stats.speed * travelTime;
-    const aimZ = target.node.position.z + targetDirection.z * target.stats.speed * travelTime;
-    const baseYaw = Math.atan2(
-      aimX - this.heroPosition.x,
-      aimZ - this.heroPosition.z,
-    );
+  private aimAtPointer(pointer: { x: number; y: number } | null): boolean {
+    if (!pointer) return false;
+    const size = screen.resolution;
+    const ray = this.camera.screenPointToRay(pointer.x * size.width, pointer.y * size.height, this.aimRay);
+    const dy = ray.d.y;
+    if (dy >= -0.001) return false;
+    const distance = (this.heroPosition.y - ray.o.y) / dy;
+    const x = ray.o.x + ray.d.x * distance - this.heroPosition.x;
+    const z = ray.o.z + ray.d.z * distance - this.heroPosition.z;
+    if (x * x + z * z > 0.01) this.heroAim.set(x, 0, z);
+    return true;
+  }
+
+  private fireAt(target: Enemy | null): void {
+    let baseYaw = Math.atan2(this.heroAim.x, this.heroAim.z);
+    if (target) {
+      const targetPosition = target.node.position;
+      const targetDirection = new Vec3(LIGHTHOUSE_POSITION.x - targetPosition.x, 0, LIGHTHOUSE_POSITION.z - targetPosition.z);
+      if (targetDirection.length() <= CORE_STOP_DISTANCE) targetDirection.set(0, 0, 0);
+      else targetDirection.normalize();
+      const lead = target.stats.speed * missionEnemySpeed(this.relayMission.repaired) * flatDistance(this.heroPosition, targetPosition) / 27;
+      baseYaw = Math.atan2(targetPosition.x + targetDirection.x * lead - this.heroPosition.x,
+        targetPosition.z + targetDirection.z * lead - this.heroPosition.z);
+    }
     const spreadStep = 0.105;
     const start = -(this.bulletCount - 1) * 0.5;
     let muzzle = new Vec3();
@@ -1877,7 +1989,7 @@ export class Bootstrap extends Component {
       bulletNode.setPosition(muzzle);
       const core = this.addMesh(
         'BulletCore',
-        primitives.sphere(0.105, { segments: 7 }),
+        () => primitives.sphere(0.105, { segments: 7 }),
         this.cachedMaterial('bullet-core', () => this.material(
           'builtin-unlit',
           new Color(255, 218, 128, 255),
@@ -1888,7 +2000,7 @@ export class Bootstrap extends Component {
       );
       const glow = this.addMesh(
         'BulletGlow',
-        primitives.sphere(0.3, { segments: 7 }),
+        () => primitives.sphere(0.25, { segments: 6 }),
         this.cachedMaterial('bullet-glow', () => this.material(
           'builtin-unlit',
           new Color(255, 171, 70, 90),
@@ -1917,7 +2029,7 @@ export class Bootstrap extends Component {
     node.setPosition(position);
     this.addMesh(
       'Flash',
-      primitives.sphere(0.2, { segments: 6 }),
+      () => primitives.sphere(0.2, { segments: 6 }),
       this.cachedMaterial('muzzle', () => this.material('builtin-unlit', new Color(255, 205, 116, 220), { transparent: true })),
       node,
       false,
@@ -1961,6 +2073,7 @@ export class Bootstrap extends Component {
         bullet.node.destroy();
         this.bullets.splice(index, 1);
       }
+      if (!this.isCombat()) return;
     }
   }
 
@@ -1988,18 +2101,21 @@ export class Bootstrap extends Component {
     if (this.boss === enemy) {
       this.boss = null;
       this.trauma = 0.75;
+      this.endRun(true);
+      return;
     }
     (window as any).BugTideSfx?.play?.('kill');
   }
 
   private spawnBurst(position: Vec3, color: Color, count: number, scale: number): void {
+    count = Math.min(count, (this.economy ? 20 : 48) - this.particles.length);
     for (let index = 0; index < count; index += 1) {
       const node = new Node('Spark');
       this.effects.addChild(node);
       node.setPosition(position);
       const spark = this.addMesh(
         'SparkMesh',
-        primitives.sphere(0.09, { segments: 5 }),
+        () => primitives.sphere(0.09, { segments: 5 }),
         this.cachedMaterial(`spark-${color.r}`, () => this.material('builtin-unlit', color, { transparent: true })),
         node,
         false,
@@ -2020,10 +2136,11 @@ export class Bootstrap extends Component {
     const node = new Node('Shockwave');
     this.effects.addChild(node);
     node.setPosition(position.x, position.y + 0.08, position.z);
-    const material = this.material('builtin-unlit', color, { transparent: true });
+    const material = this.cachedMaterial(`shockwave-${color.r}-${color.g}-${color.b}-${color.a}`,
+      () => this.material('builtin-unlit', color, { transparent: true }));
     const ring = this.addMesh(
       'Ring',
-      primitives.torus(1, 0.035, { radialSegments: 30, tubularSegments: 5 }),
+      () => primitives.torus(1, 0.035, { radialSegments: 24, tubularSegments: 5 }),
       material,
       node,
       false,
@@ -2057,9 +2174,12 @@ export class Bootstrap extends Component {
 
   private updateEnemies(dt: number): void {
     const corePosition = new Vec3(LIGHTHOUSE_POSITION.x, heightAt(LIGHTHOUSE_POSITION.x, LIGHTHOUSE_POSITION.z), LIGHTHOUSE_POSITION.z);
+    const speedMultiplier = missionEnemySpeed(this.relayMission.repaired);
     for (const enemy of this.enemies) {
       if (enemy.hp <= 0) continue;
       const position = enemy.node.position;
+      const previousX = position.x;
+      const previousZ = position.z;
       const direction = new Vec3(corePosition.x - position.x, 0, corePosition.z - position.z);
       const distance = direction.length();
       if (distance > 0.001) {
@@ -2069,12 +2189,20 @@ export class Bootstrap extends Component {
         Math.sin(this.elapsed * 1.8 + enemy.phase) * 0.16,
       );
       if (distance > CORE_STOP_DISTANCE) {
-        const nextX = position.x + (direction.x + wander.x) * enemy.stats.speed * dt;
-        const nextZ = position.z + (direction.z + wander.z) * enemy.stats.speed * dt;
+        const nextX = position.x + (direction.x + wander.x) * enemy.stats.speed * speedMultiplier * dt;
+        const nextZ = position.z + (direction.z + wander.z) * enemy.stats.speed * speedMultiplier * dt;
         enemy.node.setPosition(nextX, Math.max(-0.42, heightAt(nextX, nextZ)) + 0.03, nextZ);
       }
       const yaw = toDegrees(Math.atan2(direction.x, direction.z));
       enemy.node.setRotationFromEuler(0, yaw, 0);
+      const travel = Math.hypot(enemy.node.position.x - previousX, enemy.node.position.z - previousZ);
+      advanceGait(enemy.gait, travel, dt, STRIDE_LENGTH[enemy.kind]);
+      for (const { renderer, subMesh } of enemy.morphs) {
+        renderer.setWeights(enemy.gait.weights, subMesh);
+      }
+      if (enemy.visual) {
+        enemy.visual.setPosition(0, Math.abs(Math.sin(enemy.gait.phase)) * enemy.gait.drive * 0.025, 0);
+      }
 
       enemy.attackTimer -= dt;
       if (distance <= CORE_STOP_DISTANCE + 0.5 && enemy.attackTimer <= 0) {
@@ -2088,6 +2216,7 @@ export class Bootstrap extends Component {
           this.damageHero(enemy.stats.damage);
         }
       }
+      if (!this.isCombat()) return;
 
       enemy.hitPulse = Math.max(0, enemy.hitPulse - dt);
       const punch = enemy.hitPulse > 0 ? 1 + enemy.hitPulse * 0.55 : 1;
@@ -2095,23 +2224,33 @@ export class Bootstrap extends Component {
     }
   }
 
-  private updateWave(dt: number): void {
-    if (this.waveSpawnQueue.length > 0) {
-      this.waveSpawnTimer -= dt;
-      if (this.waveSpawnTimer <= 0) {
-        const kind = this.waveSpawnQueue.shift();
-        if (kind) {
-          this.spawnEnemy(kind);
-        }
-        this.waveSpawnTimer = WAVES[this.waveIndex].interval;
-      }
+  private updateRepair(dt: number): void {
+    const station = this.relayMission.repaired;
+    this.relayNearby = flatDistance(this.heroPosition, RELAYS[station].position) <= RELAY_RADIUS;
+    chargeRelay(this.relayMission, this.relayNearby, dt);
+    if (station !== this.relayMission.repaired) {
+      this.refreshRelayMarkers();
+      this.score += 40;
+      if (this.relayMission.repaired === RELAYS.length) this.startBossBattle();
+      else this.showUpgrade();
       return;
     }
-    if (this.enemies.length === 0) {
-      this.waveClearTimer += dt;
-      if (this.waveClearTimer > 1.3) {
-        this.finishWave();
-      }
+    this.waveSpawnTimer -= dt;
+    if (this.waveSpawnTimer > 0 || this.enemies.length >= 12) return;
+    const roll = Math.random();
+    const kind: EnemyKind = station === 2 && roll < 0.3 ? 'armor' : station > 0 && roll < 0.65 ? 'swift' : 'worker';
+    if (this.models.has(kind)) this.spawnEnemy(kind);
+    else this.spawnEnemy('worker');
+    this.waveSpawnTimer = 3.4 - station * 0.55;
+  }
+
+  private updateBossWave(dt: number): void {
+    this.waveSpawnTimer -= dt;
+    if (this.waveSpawnTimer > 0) return;
+    const kind = this.waveSpawnQueue.shift();
+    if (kind) {
+      this.spawnEnemy(kind);
+      this.waveSpawnTimer = 1.25;
     }
   }
 
@@ -2125,11 +2264,24 @@ export class Bootstrap extends Component {
     node.setPosition(position);
     node.setScale(stats.scale, stats.scale, stats.scale);
     const prefab = this.models.get(kind);
+    let visual: Node | null = null;
+    const morphs: Enemy['morphs'] = [];
     if (prefab) {
-      const visual = instantiate(prefab);
+      visual = instantiate(prefab);
       visual.name = 'EnemyModel';
       node.addChild(visual);
       this.setupModelShadows(visual);
+      for (const renderer of visual.getComponentsInChildren(MeshRenderer)) {
+        for (const material of renderer.sharedMaterials) {
+          if (material?.name.includes('shell')) material.setProperty('occlusion', 0.75);
+        }
+        renderer.mesh?.struct.morph?.subMeshMorphs.forEach((morph, subMesh) => {
+          if (morph?.targets.length === 4) {
+            renderer.enableMorph = true;
+            morphs.push({ renderer, subMesh });
+          }
+        });
+      }
     } else {
       const fallback = this.addMesh(
         'Fallback',
@@ -2151,22 +2303,17 @@ export class Bootstrap extends Component {
       hitPulse: 0,
       phase: Math.random() * TAU,
       baseScale: stats.scale,
+      visual,
+      gait: { phase: Math.random() * TAU, drive: 0, weights: [0, 0, 0, 0] },
+      morphs,
     };
     this.enemies.push(enemy);
     if (kind === 'boss') {
       this.boss = enemy;
-      this.hud()?.banner?.('虫王上岸', '它的甲壳能挡住普通弹药，集中火力。', 2000);
+      this.hud()?.banner?.('虫王上岸', '拦住它，别让它靠近灯塔。空格开启超载。', 2000);
       this.trauma = 0.5;
     }
     this.spawnRing(position, new Color(255, 127, 86, 190), 0.5, 1.8);
-  }
-
-  private finishWave(): void {
-    if (WAVES[this.waveIndex].upgrade) {
-      this.showUpgrade();
-      return;
-    }
-    this.endRun(true);
   }
 
   private showUpgrade(): void {
@@ -2222,23 +2369,14 @@ export class Bootstrap extends Component {
       this.upgradeChoices[choice].apply();
       this.controls().upgradeChoice = -1;
       this.hud()?.hideUpgrade?.();
-      this.nextWave();
+      this.startRepair();
       return;
     }
     if (this.upgradeTimer > 14) {
       this.upgradeChoices[0].apply();
       this.hud()?.hideUpgrade?.();
-      this.nextWave();
+      this.startRepair();
     }
-  }
-
-  private nextWave(): void {
-    if (this.waveIndex + 1 >= WAVES.length) {
-      this.endRun(true);
-      return;
-    }
-    this.startWave(this.waveIndex + 1);
-    (window as any).BugTideSfx?.play?.('wave');
   }
 
   private damageCore(amount: number): void {
@@ -2284,7 +2422,7 @@ export class Bootstrap extends Component {
       kills: this.kills,
       coreHp: this.coreHp,
       heroHp: this.heroHp,
-      wave: Math.min(this.waveIndex + 1, WAVES.length),
+      wave: this.relayMission.repaired + 1,
     });
     this.hud()?.setPhase?.(victory ? 'victory' : 'defeat');
     this.controls().restart = false;
@@ -2305,14 +2443,18 @@ export class Bootstrap extends Component {
     }
     this.particles = [];
     this.boss = null;
+    this.waveSpawnQueue = [];
+    this.relayMission = { repaired: 0, charge: 0 };
     this.heroHp = HERO_MAX_HP;
     this.coreHp = CORE_MAX_HP;
     this.kills = 0;
     this.score = 0;
     this.fireInterval = 0.26;
+    this.fireTimer = 0;
     this.bulletDamage = 13;
     this.bulletCount = 1;
     this.heroSpeed = HERO_SPEED;
+    this.heroInvulnerable = 0;
     this.overdrive = 0;
     this.overdriveCooldown = 0;
     this.trauma = 0;
@@ -2321,7 +2463,7 @@ export class Bootstrap extends Component {
     this.controls().restart = false;
     this.controls().upgradeChoice = -1;
     this.hud()?.hideResult?.();
-    this.startWave(0);
+    this.startRepair();
   }
 
   private updateCamera(dt: number, immediate = false): void {
@@ -2336,10 +2478,10 @@ export class Bootstrap extends Component {
         const widePullback = aspect > 1.9 ? Math.max(0.86, 1.9 / aspect) : 1;
         this.cameraPosition.set(
           0.2 + (4.4 - 0.2) * widePullback,
-          3.5 + (19.6 - 3.5) * widePullback,
-          -0.6 + (36.0 + 0.6) * widePullback,
+          2.4 + (13.8 - 2.4) * widePullback,
+          -0.6 + (35.0 + 0.6) * widePullback,
         );
-        this.targetLook.set(0.2, 3.5, -0.6);
+        this.targetLook.set(0.2, 2.6, -0.6);
       } else {
         const portrait = Math.max(1, 1.23 / Math.max(0.5, aspect));
         this.cameraPosition.set(
@@ -2380,8 +2522,11 @@ export class Bootstrap extends Component {
       heroMaxHp: HERO_MAX_HP,
       coreHp: this.coreHp,
       coreMaxHp: CORE_MAX_HP,
-      wave: this.waveIndex + 1,
-      waveTotal: WAVES.length,
+      wave: this.relayMission.repaired + 1,
+      relayName: RELAYS[this.relayMission.repaired]?.name,
+      relayNearby: this.relayNearby,
+      relayProgress: this.relayMission.charge / RELAY_CHARGE_SECONDS,
+      relayCharge: this.relayMission.charge,
       kills: this.kills,
       score: this.score,
       overdrive: this.overdrive,
