@@ -547,7 +547,6 @@ export class Bootstrap extends Component {
     this.buildOcean();
     this.buildPath();
     this.buildGrass();
-    this.buildTrees();
     this.buildCore();
     this.buildRelayMarkers();
     this.buildHeroRoot();
@@ -777,12 +776,14 @@ export class Bootstrap extends Component {
         const normal = terrainNormal(x, z);
         positions.push(x, y, z);
         normals.push(normal.x, normal.y, normal.z);
-        uvs.push(x / 3.3, -z / 3.3);
+        uvs.push(x / 2.9, -z / 2.9);
         const tangent = new Vec3(normal.y, -normal.x, 0).normalize();
         tangents.push(tangent.x, tangent.y, tangent.z, 1);
         const slope = 1 - clamp01(normal.y);
         const broad = smoothstep(-0.9, 0.9, Math.sin(x * 0.23 + z * 0.16) * Math.cos(z * 0.3 - x * 0.11));
-        const shade = 0.82 + 0.18 * broad + 0.09 * Math.sin(x * 0.75 + z * 0.42) * Math.sin(z * 0.61 - x * 0.2);
+        const grain = Math.sin(x * 1.13 + z * 0.71) * Math.sin(z * 1.47 - x * 0.43);
+        const dryPatch = smoothstep(0.2, 0.88, broad * 0.62 + grain * 0.38);
+        const shade = 0.77 + 0.23 * broad + 0.08 * grain;
         const sandEdge = 0.014 * Math.sin(angle * 9) + 0.011 * Math.cos(angle * 17);
         const sand = smoothstep(0.885, 0.958, t - sandEdge);
         const wet = smoothstep(0.968, 1, t);
@@ -793,6 +794,9 @@ export class Bootstrap extends Component {
         r = lerp(r, 0.53, rock);
         g = lerp(g, 0.49, rock);
         b = lerp(b, 0.4, rock);
+        r = lerp(r, 0.4, dryPatch * 0.2);
+        g = lerp(g, 0.37, dryPatch * 0.2);
+        b = lerp(b, 0.23, dryPatch * 0.2);
         r = lerp(r, 1.0 - wet * 0.28, sand);
         g = lerp(g, 0.96 - wet * 0.25, sand);
         b = lerp(b, 0.87 - wet * 0.2, sand);
@@ -826,7 +830,7 @@ export class Bootstrap extends Component {
         roughness: 0.96,
         texture: this.surfaceTextures.get('grass'),
         normalMap: this.surfaceTextures.get('grass-normal'),
-        normalStrength: 1.15,
+        normalStrength: 1.35,
         shore: true,
       },
     ));
@@ -845,31 +849,38 @@ export class Bootstrap extends Component {
     const uvs: number[] = [];
     const colors: number[] = [];
     const indices: number[] = [];
-    const bottom = -0.78;
+    const rows = [
+      { radius: 1.004, drop: 0.02, normalY: 0.16, color: [0.57, 0.53, 0.44] },
+      { radius: 1.02, drop: 0.2, normalY: 0.08, color: [0.52, 0.49, 0.41] },
+      { radius: 1.012, drop: 0.52, normalY: 0.03, color: [0.45, 0.44, 0.37] },
+      { radius: 0.995, drop: 1.12, normalY: -0.04, color: [0.31, 0.35, 0.32] },
+    ];
 
     for (let segment = 0; segment < segments; segment += 1) {
       const angle = (segment / segments) * TAU;
-      const point = edgePoint(angle, 1);
-      const topY = heightAt(point.x, point.z) - 0.04;
+      const edge = edgePoint(angle, 1);
+      const topY = heightAt(edge.x, edge.z);
+      const craggy = Math.sin(angle * 19) * 0.007 + Math.sin(angle * 37 + 0.7) * 0.003;
       const outward = new Vec3(Math.cos(angle), 0, Math.sin(angle)).normalize();
       const tangent = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
-      positions.push(point.x, topY, point.z);
-      normals.push(outward.x, 0.15, outward.z);
-      tangents.push(tangent.x, 0, tangent.z, -1);
-      uvs.push(segment / segments * 47, 1);
-      colors.push(0.5, 0.47, 0.39, 1);
-      positions.push(point.x, bottom, point.z);
-      normals.push(outward.x, 0.05, outward.z);
-      tangents.push(tangent.x, 0, tangent.z, -1);
-      uvs.push(segment / segments * 47, 0);
-      colors.push(0.36, 0.39, 0.35, 1);
+      rows.forEach((row, rowIndex) => {
+        const radial = rowIndex === 0 || rowIndex === rows.length - 1 ? row.radius : row.radius + craggy;
+        const point = edgePoint(angle, radial);
+        positions.push(point.x, topY - row.drop, point.z);
+        normals.push(outward.x, row.normalY, outward.z);
+        tangents.push(tangent.x, 0, tangent.z, -1);
+        uvs.push(segment / segments * 64, 1 - rowIndex / (rows.length - 1));
+        colors.push(row.color[0], row.color[1], row.color[2], 1);
+      });
     }
     for (let segment = 0; segment < segments; segment += 1) {
       const next = (segment + 1) % segments;
-      const a = segment * 2;
-      const b = next * 2;
-      indices.push(a, b, a + 1);
-      indices.push(b, b + 1, a + 1);
+      for (let row = 0; row < rows.length - 1; row += 1) {
+        const a = segment * rows.length + row;
+        const b = next * rows.length + row;
+        indices.push(a, b, a + 1);
+        indices.push(b, b + 1, a + 1);
+      }
     }
     const material = this.cachedMaterial('cliff', () => this.material(
       'builtin-standard',
@@ -1035,7 +1046,7 @@ export class Bootstrap extends Component {
     const indices: number[] = [];
     let vertex = 0;
 
-    for (let tuft = 0; tuft < 760; tuft += 1) {
+    for (let tuft = 0; tuft < 520; tuft += 1) {
       const angle = random() * TAU;
       const t = 0.2 + random() * 0.74;
       const edge = edgePoint(angle, t);
@@ -1048,12 +1059,12 @@ export class Bootstrap extends Component {
         continue;
       }
       const y = heightAt(x, z) + 0.035;
-      const height = 0.14 + random() * 0.34;
-      const green = 0.28 + random() * 0.16;
-      for (let blade = 0; blade < 5; blade += 1) {
+      const height = 0.22 + random() * 0.46;
+      const green = 0.22 + random() * 0.2;
+      for (let blade = 0; blade < 7; blade += 1) {
         const offsetAngle = random() * TAU;
-        const dx = Math.cos(offsetAngle) * 0.033;
-        const dz = Math.sin(offsetAngle) * 0.033;
+        const dx = Math.cos(offsetAngle) * 0.045;
+        const dz = Math.sin(offsetAngle) * 0.045;
         const tipOffset = (random() - 0.5) * 0.22;
         positions.push(x - dx, y, z - dz);
         positions.push(x + dx, y, z + dz);
@@ -1063,6 +1074,7 @@ export class Bootstrap extends Component {
           colors.push(n === 2 ? 0.35 : 0.18, green * (n === 2 ? 1.12 : 0.74), 0.17, 1);
         }
         indices.push(vertex, vertex + 1, vertex + 2);
+        indices.push(vertex, vertex + 2, vertex + 1);
         vertex += 3;
       }
     }
@@ -1074,73 +1086,44 @@ export class Bootstrap extends Component {
   }
 
   private buildTrees(): void {
-    const trunkMaterial = this.cachedMaterial('trunk', () => this.material(
+    const treePrefab = this.models.get('tree');
+    const windsweptPrefab = this.models.get('tree-alt');
+    if (!treePrefab && !windsweptPrefab) {
+      return;
+    }
+    const treePositions: Array<[number, number, number]> = [
+      [-19.1, -1.9, 0.9],
+      [-17.7, 7.6, 0.78],
+      [-16.6, 13.4, 0.96],
+      [-12.3, -12.7, 0.88],
+      [-8.4, 16.1, 0.74],
+      [-4.3, -15.1, 0.98],
+      [-0.4, -10.8, 0.8],
+      [5.1, -15.2, 0.9],
+      [2.7, 11.2, 1.02],
+      [8.7, 8.1, 0.84],
+      [13.8, 12.1, 1.08],
+      [16.8, 4.1, 0.94],
+      [19.2, -5.6, 0.76],
+      [14.3, -15.6, 0.92],
+      [-1.6, 17.2, 0.82],
+      [-20.8, 4.2, 1.06],
+      [-12.4, -8.2, 1.02],
+      [1.8, -13.6, 0.8],
+      [13.4, -13.4, 0.96],
+      [18.6, -10.2, 0.78],
+      [-9.8, 14.6, 1.04],
+    ];
+    const canopyMaterial = this.cachedMaterial('canopy-fill', () => this.material(
       'builtin-standard',
-      new Color(166, 124, 86, 255),
+      new Color(148, 181, 118, 255),
       {
-        roughness: 0.97,
-        texture: this.surfaceTextures.get('bark'),
-        tiling: [1.2, 2.4],
+        vertexColor: true,
+        roughness: 0.94,
+        texture: this.surfaceTextures.get('leaves'),
+        alphaTest: 0.32,
       },
     ));
-    const leafMaterials = [
-      this.cachedMaterial('leaf-canopy-a', () => this.material(
-        'builtin-standard',
-        new Color(134, 188, 104, 255),
-        {
-          vertexColor: true,
-          roughness: 0.9,
-          texture: this.surfaceTextures.get('leaves'),
-          alphaTest: 0.38,
-        },
-      )),
-      this.cachedMaterial('leaf-canopy-b', () => this.material(
-        'builtin-standard',
-        new Color(112, 164, 84, 255),
-        {
-          vertexColor: true,
-          roughness: 0.92,
-          texture: this.surfaceTextures.get('leaves'),
-          alphaTest: 0.38,
-        },
-      )),
-      this.cachedMaterial('leaf-canopy-c', () => this.material(
-        'builtin-standard',
-        new Color(148, 198, 112, 255),
-        {
-          vertexColor: true,
-          roughness: 0.9,
-          texture: this.surfaceTextures.get('leaves'),
-          alphaTest: 0.38,
-        },
-      )),
-    ];
-    const treePositions: Array<[number, number, number]> = [
-      [-19.1, -1.9, 1.06],
-      [-17.7, 7.6, 0.92],
-      [-16.6, 13.4, 1.12],
-      [-12.3, -12.7, 1.03],
-      [-8.4, 16.1, 0.86],
-      [-4.3, -15.1, 1.16],
-      [-0.4, -10.8, 0.9],
-      [5.1, -15.2, 1.02],
-      [2.7, 11.2, 0.94],
-      [8.7, 8.1, 0.86],
-      [13.8, 12.1, 1.08],
-      [16.8, 4.1, 0.97],
-      [19.2, -5.6, 0.94],
-      [14.3, -15.6, 1.09],
-      [-1.6, 17.2, 0.88],
-      [-20.8, 4.2, 1.18],
-      [-15.4, 11.1, 0.96],
-      [-12.4, -8.2, 1.24],
-      [1.8, -13.6, 1.08],
-      [7.4, 10.6, 1.16],
-      [13.4, -13.4, 1.2],
-      [18.6, -10.2, 0.98],
-      [19.4, 10.8, 1.16],
-      [-9.8, 14.6, 0.9],
-    ];
     const random = seededRandom(44103);
     treePositions.forEach(([seedX, seedZ, scale], index) => {
       const x = seedX + (random() - 0.5) * 0.7;
@@ -1148,21 +1131,44 @@ export class Bootstrap extends Component {
       if (distanceToPath(x, z, this.pathSamples) < 1.8) return;
       if (RELAYS.some(relay => flatDistance(relay.position, new Vec3(x, 0, z)) < 2.2)) return;
       const baseY = heightAt(x, z);
-      const tree = new Node(`Tree-${index}`);
+      const windswept = islandT(x, z) > 0.64 || index % 3 === 0;
+      const prefab = windswept
+        ? (windsweptPrefab ?? treePrefab)
+        : (treePrefab ?? windsweptPrefab);
+      if (!prefab) return;
+      const tree = instantiate(prefab);
+      tree.name = `CoastalTree-${index}`;
       this.propRoot.addChild(tree);
-      tree.setPosition(x, baseY, z);
-      const shape = treeSkeleton(3.1 + random() * 2.4, 7400 + index * 137);
-      const branchMesh = this.buildBranchMesh(shape.branches);
-      const branches = this.addMesh('Branches', branchMesh, trunkMaterial, tree);
-      branches.name = 'TreeBranches';
-      const leafMesh = this.buildLeafMesh(shape.foliage);
-      const leaves = this.addMesh('Leaves', leafMesh, leafMaterials[index % leafMaterials.length], tree, index % 4 === 0);
-      leaves.name = 'TreeLeaves';
-      tree.setScale(scale, scale, scale);
+      tree.setPosition(x, baseY + 0.015, z);
+      const runtimeScale = scale * (prefab === treePrefab ? 1.32 : 1.08);
+      tree.setScale(runtimeScale, runtimeScale, runtimeScale);
       tree.setRotationFromEuler(0, random() * 360, 0);
+      const canopy: TreeLeaf[] = [];
+      const canopyRadius = windswept ? 0.95 : 1.45;
+      const canopyHeight = windswept ? 1.65 : 3.25;
+      for (let card = 0; card < 6; card += 1) {
+        const angle = random() * TAU;
+        const radius = canopyRadius * (0.3 + random() * 0.7);
+        canopy.push({
+          position: new Vec3(
+            Math.cos(angle) * radius,
+            canopyHeight + (random() - 0.5) * (windswept ? 0.7 : 1.15),
+            Math.sin(angle) * radius,
+          ),
+          size: (windswept ? 0.95 : 1.35) + random() * (windswept ? 0.35 : 0.55),
+          yaw: random() * TAU,
+          lean: (random() - 0.5) * 0.7,
+          shade: 0.74 + random() * 0.2,
+        });
+      }
+      this.addMesh('CanopyFill', this.buildLeafMesh(canopy), canopyMaterial, tree, false);
+      this.setupModelShadows(tree);
+      if (index % 3 === 2) {
+        for (const renderer of tree.getComponentsInChildren(MeshRenderer)) {
+          renderer.shadowCastingMode = MeshRenderer.ShadowCastingMode.OFF;
+        }
+      }
     });
-
-    this.buildBushes(leafMaterials[1]);
     this.buildGroundPebbles();
   }
 
@@ -1551,6 +1557,12 @@ export class Bootstrap extends Component {
 
   private async loadAssets(): Promise<void> {
     const entries: Array<[string, string, string]> = [
+      ['tree', 'models/island_tree_dense/island_tree_dense/island_tree_dense', '海岸树'],
+      ['tree-alt', 'models/island_tree_alt/island_tree_alt/island_tree_alt', '风折树'],
+      ['rock-detail', 'models/rock_moss_set/rock_moss_set/rock_moss_set', '海岸礁岩'],
+      ['sea-stack', 'models/boulder_coast/boulder_coast/boulder_coast', '海蚀巨岩'],
+      ['driftwood-log', 'models/driftwood_log/driftwood_log/driftwood_log', '海岸漂流木'],
+      ['fern', 'models/coastal_fern/coastal_fern/coastal_fern', '海岸蕨类'],
       ['hero', 'models/hero/hero', '英雄'],
       ['worker', 'models/worker/worker', '潮汐虫'],
       ['swift', 'models/swift/swift', '疾行虫'],
@@ -1559,7 +1571,6 @@ export class Bootstrap extends Component {
       ['lighthouse', 'models/lighthouse/lighthouse', '灯塔'],
       ['dock', 'models/dock-terrace/dock-terrace', '码头'],
       ['relay', 'models/relay-station/relay-station', '中继站'],
-      ['rocks', 'models/rocks/rocks', '礁石'],
       ['shipwreck', 'models/shipwreck/shipwreck', '沉船'],
       ['cottage', 'models/keeper-cottage/keeper-cottage', '守塔人小屋'],
       ['vessel', 'models/evacuation-vessel/evacuation-vessel', '撤离船'],
@@ -1577,7 +1588,7 @@ export class Bootstrap extends Component {
     this.hud()?.showStart?.();
     this.updateCamera(0.016, true);
     this.pushHud(true);
-    window.setTimeout(() => { void this.loadModelEntries(deferred, 2, false); }, 900);
+    window.setTimeout(() => { void this.loadModelEntries(deferred, 2, false); }, 250);
   }
 
   private async loadModelEntries(
@@ -1699,9 +1710,29 @@ export class Bootstrap extends Component {
     if (!this.spawnedProps.has('vessel')) {
       if (this.addProp('vessel', new Vec3(-22.6, -1.9, -10.8), 0.68, 122, false)) this.spawnedProps.add('vessel');
     }
+    if (
+      !this.spawnedProps.has('rock-detail')
+      && this.models.has('rock-detail')
+      && this.models.has('sea-stack')
+    ) {
+      this.buildDetailedRocks(this.models.get('rock-detail')!);
+      this.spawnedProps.add('rock-detail');
+    }
     if (!this.spawnedProps.has('rocks') && this.models.has('rocks')) {
       this.buildRockClusters(this.models.get('rocks')!);
       this.spawnedProps.add('rocks');
+    }
+    if (!this.spawnedProps.has('trees') && (this.models.has('tree') || this.models.has('tree-alt'))) {
+      this.buildTrees();
+      this.spawnedProps.add('trees');
+    }
+    if (!this.spawnedProps.has('driftwood') && this.models.has('driftwood-log')) {
+      this.buildDriftwood();
+      this.spawnedProps.add('driftwood');
+    }
+    if (!this.spawnedProps.has('understory') && this.models.has('fern')) {
+      this.buildUnderstory();
+      this.spawnedProps.add('understory');
     }
 
     if (!this.spawnedProps.has('dock-details')) {
@@ -1720,11 +1751,15 @@ export class Bootstrap extends Component {
       roughness: 0.94,
       tiling: [1.6, 1.6],
     });
-    const clusters = [
+    let clusters = [
       [-19.3, 2.1, 1.4], [-16.1, -8.4, 1.6], [14.8, -13.4, 1.8], [16.9, 3.7, 1.1],
       [4.5, 13.4, 1.3], [-4.6, 16.2, 1.0], [24, 3, 1.5], [19, -17.7, 1.6],
       [-42, -24, 3.9], [-38, -28, 2.8], [36, -38, 4.0], [41, -39, 3.1],
     ];
+    const detailedRocks = this.models.has('rock-detail');
+    if (detailedRocks) {
+      clusters = clusters.slice(-4);
+    }
     if (variants.length) clusters.forEach(([centerX, centerZ, size], index) => {
       for (let piece = 0; piece < (index < 8 ? 3 : 2); piece += 1) {
         const scale = size * (piece === 0 ? 1 : 0.32 + random() * 0.34);
@@ -1746,7 +1781,7 @@ export class Bootstrap extends Component {
           ? MeshRenderer.ShadowCastingMode.ON : MeshRenderer.ShadowCastingMode.OFF;
       }
     });
-    if (variants.length) {
+    if (variants.length && !detailedRocks) {
       for (let index = 0; index < 16; index += 1) {
         const angle = (index / 16) * TAU + random() * 0.24;
         if (angle > 2.55 && angle < 3.35) continue;
@@ -1765,6 +1800,139 @@ export class Bootstrap extends Component {
       }
     }
     template.destroy();
+  }
+
+  private buildDetailedRocks(prefab: Prefab): void {
+    const template = instantiate(prefab);
+    const variants = template.getComponentsInChildren(MeshRenderer).map((renderer) => renderer.node);
+    const seaStackPrefab = this.models.get('sea-stack');
+    const seaStackTemplate = seaStackPrefab ? instantiate(seaStackPrefab) : null;
+    const seaStackVariants = seaStackTemplate
+      ? seaStackTemplate.getComponentsInChildren(MeshRenderer).map((renderer) => renderer.node)
+      : [];
+    const random = seededRandom(91433);
+    const clusters: Array<[number, number, number]> = [
+      [-19.3, 2.1, 1.55], [-16.1, -8.4, 1.8], [14.8, -13.4, 1.95], [16.9, 3.7, 1.5],
+      [4.5, 13.4, 1.7], [-4.6, 16.2, 1.45], [19, -17.7, 1.8],
+    ];
+    if (variants.length) {
+      clusters.forEach(([centerX, centerZ, size], clusterIndex) => {
+        for (let piece = 0; piece < 3; piece += 1) {
+          const source = variants[Math.floor(random() * variants.length)];
+          const rock = instantiate(source);
+          this.propRoot.addChild(rock);
+          const angle = random() * TAU;
+          const offset = piece === 0 ? 0 : size * (0.35 + random() * 0.26);
+          const x = centerX + Math.cos(angle) * offset;
+          const z = centerZ + Math.sin(angle) * offset;
+          const scale = size * (piece === 0 ? 1 : 0.38 + random() * 0.34);
+          const y = heightAt(x, z);
+          rock.setPosition(x, y + scale * 0.08, z);
+          rock.setRotationFromEuler(0, random() * 360, (random() - 0.5) * 8);
+          rock.setScale(scale, scale * (0.78 + random() * 0.35), scale * (0.82 + random() * 0.28));
+          const renderer = rock.getComponent(MeshRenderer);
+          if (renderer) {
+            renderer.getSharedMaterial(0)?.setProperty('mainColor', new Color(188, 186, 168, 255));
+            renderer.receiveShadowForInspector = true;
+            renderer.shadowCastingMode = clusterIndex < 5 && piece === 0
+              ? MeshRenderer.ShadowCastingMode.ON : MeshRenderer.ShadowCastingMode.OFF;
+          }
+        }
+      });
+      for (let index = 0; index < 22; index += 1) {
+        const angle = (index / 22) * TAU + random() * 0.2;
+        if (angle > 2.55 && angle < 3.35) continue;
+        const coast = edgePoint(angle, 1.015 + random() * 0.065);
+        const source = variants[Math.floor(random() * variants.length)];
+        const rock = instantiate(source);
+        this.propRoot.addChild(rock);
+        const size = 0.5 + random() * 0.62;
+        const y = Math.max(-1.05, heightAt(coast.x, coast.z));
+        rock.setPosition(coast.x, y + size * 0.07, coast.z);
+        rock.setRotationFromEuler((random() - 0.5) * 8, random() * 360, (random() - 0.5) * 12);
+        rock.setScale(size, size * (0.68 + random() * 0.38), size * 0.9);
+        const renderer = rock.getComponent(MeshRenderer);
+        if (renderer) {
+          renderer.getSharedMaterial(0)?.setProperty('mainColor', new Color(188, 186, 168, 255));
+          renderer.receiveShadowForInspector = false;
+          renderer.shadowCastingMode = MeshRenderer.ShadowCastingMode.OFF;
+        }
+      }
+      const seaStacks: Array<[number, number, number, number]> = [
+        [-45, -22, 2.5, 12], [-39, -28, 1.8, 148], [37, -39, 2.8, 74], [45, -32, 1.9, 212],
+        [-31, -37, 1.5, 36], [54, -18, 1.4, 192], [-53, -9, 1.65, 96],
+      ];
+      const seaStackSources = seaStackVariants.length ? seaStackVariants : variants;
+      seaStacks.forEach(([x, z, size, rotation], index) => {
+        const source = seaStackSources[(index + 1) % seaStackSources.length];
+        const rock = instantiate(source);
+        this.propRoot.addChild(rock);
+        rock.setPosition(x, Math.max(-1.25, heightAt(x, z)) + size * 0.34, z);
+        rock.setRotationFromEuler((random() - 0.5) * 7, rotation + (random() - 0.5) * 16, (random() - 0.5) * 9);
+        rock.setScale(size * 1.05, size * (0.78 + random() * 0.28), size * 0.92);
+        const renderer = rock.getComponent(MeshRenderer);
+        if (renderer) {
+          renderer.receiveShadowForInspector = false;
+          renderer.shadowCastingMode = MeshRenderer.ShadowCastingMode.OFF;
+        }
+      });
+    }
+    template.destroy();
+    seaStackTemplate?.destroy();
+  }
+
+  private buildDriftwood(): void {
+    const prefab = this.models.get('driftwood-log');
+    if (!prefab) return;
+    const random = seededRandom(72031);
+    const logs: Array<[number, number, number, number]> = [
+      [0.35, 0.94, 0.52, -8],
+      [2.15, 0.928, 0.42, 6],
+      [4.1, 0.948, 0.58, -4],
+      [5.35, 0.924, 0.46, 9],
+    ];
+    logs.forEach(([angle, radius, scale, roll], index) => {
+      const point = edgePoint(angle, radius + random() * 0.025);
+      const log = instantiate(prefab);
+      log.name = `Driftwood-${index}`;
+      this.propRoot.addChild(log);
+      log.setPosition(point.x, heightAt(point.x, point.z) + 0.08, point.z);
+      log.setRotationFromEuler((random() - 0.5) * 5, random() * 360, roll + (random() - 0.5) * 4);
+      log.setScale(scale, scale, scale);
+      this.setupModelShadows(log);
+    });
+  }
+
+  private buildUnderstory(): void {
+    const prefab = this.models.get('fern');
+    if (!prefab) return;
+    const random = seededRandom(30617);
+    const clusters: Array<[number, number, number]> = [
+      [-18.2, -2.8, 0.82], [-15.1, 9.4, 0.72], [-10.2, 13.8, 0.68],
+      [-1.4, 13.6, 0.76], [8.7, 7.2, 0.7], [14.2, 10.2, 0.84],
+      [15.1, -10.8, 0.78], [4.2, -8.8, 0.66], [-6.6, -11.8, 0.8],
+      [-19.4, 3.2, 0.72], [11.8, 2.4, 0.64], [3.4, 4.8, 0.6],
+      [7.1, -13.7, 0.74], [-13.2, -7.3, 0.7],
+    ];
+    clusters.forEach(([x, z, scale], index) => {
+      if (distanceToPath(x, z, this.pathSamples) < 1.5) return;
+      if (RELAYS.some(relay => flatDistance(relay.position, new Vec3(x, 0, z)) < 1.8)) return;
+      const fern = instantiate(prefab);
+      fern.name = `CoastalFern-${index}`;
+      this.propRoot.addChild(fern);
+      fern.setPosition(
+        x + (random() - 0.5) * 0.7,
+        heightAt(x, z) - 0.015,
+        z + (random() - 0.5) * 0.7,
+      );
+      fern.setRotationFromEuler(0, random() * 360, 0);
+      const size = scale * (0.84 + random() * 0.28);
+      fern.setScale(size, size, size);
+      for (const renderer of fern.getComponentsInChildren(MeshRenderer)) {
+        renderer.receiveShadowForInspector = true;
+        renderer.shadowCastingMode = MeshRenderer.ShadowCastingMode.OFF;
+      }
+    });
   }
 
   private addDockDetails(): void {

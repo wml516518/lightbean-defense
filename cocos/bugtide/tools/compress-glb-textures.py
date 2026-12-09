@@ -66,15 +66,16 @@ def main():
                     (max(1, round(decoded.width * scale)), max(1, round(decoded.height * scale))),
                     Image.Resampling.LANCZOS,
                 )
-                name = (image.get("name") or "").lower()
                 has_alpha = decoded.mode in ("RGBA", "LA") and "A" in decoded.getbands()
-                if "normal" in name or has_alpha:
+                if has_alpha:
+                    has_alpha = decoded.getchannel("A").getextrema()[0] < 250
+                if has_alpha:
                     encoded = io.BytesIO()
                     decoded.save(encoded, "PNG", optimize=True)
                     image["mimeType"] = "image/png"
                 else:
                     encoded = io.BytesIO()
-                    decoded.convert("RGB").save(encoded, "JPEG", quality=86, optimize=True)
+                    decoded.convert("RGB").save(encoded, "JPEG", quality=90, optimize=True)
                     image["mimeType"] = "image/jpeg"
                 payload = encoded.getvalue()
                 print(f"{image.get('name', image_index)}: {view['byteLength']} -> {len(payload)}")

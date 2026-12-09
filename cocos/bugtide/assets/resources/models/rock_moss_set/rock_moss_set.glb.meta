@@ -1,0 +1,305 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c",
+  "files": [],
+  "subMetas": {
+    "23299": {
+      "importer": "gltf-material",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@23299",
+      "displayName": "",
+      "id": "23299",
+      "name": "rock_moss_set_02.material",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "80768": {
+      "importer": "gltf-scene",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@80768",
+      "displayName": "",
+      "id": "80768",
+      "name": "rock_moss_set.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "352ef": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@352ef",
+      "displayName": "",
+      "id": "352ef",
+      "name": "low.001.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 6661
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9af3f": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@9af3f",
+      "displayName": "",
+      "id": "9af3f",
+      "name": "moss rock 10.001.mesh",
+      "userData": {
+        "gltfIndex": 1,
+        "triangleCount": 6571
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "8eb0c": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@8eb0c",
+      "displayName": "",
+      "id": "8eb0c",
+      "name": "moss rock 13.mesh",
+      "userData": {
+        "gltfIndex": 2,
+        "triangleCount": 6659
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "93f28": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@93f28",
+      "displayName": "",
+      "id": "93f28",
+      "name": "moss rock 14.001.mesh",
+      "userData": {
+        "gltfIndex": 3,
+        "triangleCount": 6601
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "760da": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@760da",
+      "displayName": "",
+      "id": "760da",
+      "name": "moss rock 11.001.mesh",
+      "userData": {
+        "gltfIndex": 4,
+        "triangleCount": 6661
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "baed9": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@baed9",
+      "displayName": "",
+      "id": "baed9",
+      "name": "moss rock 12.mesh",
+      "userData": {
+        "gltfIndex": 5,
+        "triangleCount": 6661
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "53fd5": {
+      "importer": "gltf-mesh",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@53fd5",
+      "displayName": "",
+      "id": "53fd5",
+      "name": "low.004.mesh",
+      "userData": {
+        "gltfIndex": 6,
+        "triangleCount": 8180
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c9d6c": {
+      "importer": "gltf-embeded-image",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@c9d6c",
+      "displayName": "",
+      "id": "c9d6c",
+      "name": "rock_moss_set_02_nor_gl_1k.image",
+      "userData": {
+        "gltfIndex": 0,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e77c0": {
+      "importer": "gltf-embeded-image",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@e77c0",
+      "displayName": "",
+      "id": "e77c0",
+      "name": "rock_moss_set_02_diff_1k.image",
+      "userData": {
+        "gltfIndex": 1,
+        "fixAlphaTransparencyArtifacts": true,
+        "hasAlpha": false,
+        "type": "texture"
+      },
+      "ver": "1.0.3",
+      "imported": true,
+      "files": [
+        ".jpg",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "3effa": {
+      "importer": "texture",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@3effa",
+      "displayName": "",
+      "id": "3effa",
+      "name": "UnnamedTexture-0.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a8450f56-44c0-409b-b104-d3f1e499944c@c9d6c"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "221a5": {
+      "importer": "texture",
+      "uuid": "a8450f56-44c0-409b-b104-d3f1e499944c@221a5",
+      "displayName": "",
+      "id": "221a5",
+      "name": "UnnamedTexture-1.texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a8450f56-44c0-409b-b104-d3f1e499944c@e77c0"
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [
+      {
+        "name": "rock_moss_set_02_nor_gl_1k",
+        "uri": "a8450f56-44c0-409b-b104-d3f1e499944c@c9d6c"
+      },
+      {
+        "name": "rock_moss_set_02_diff_1k",
+        "uri": "a8450f56-44c0-409b-b104-d3f1e499944c@e77c0"
+      }
+    ],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "a8450f56-44c0-409b-b104-d3f1e499944c@352ef",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@9af3f",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@8eb0c",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@93f28",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@760da",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@baed9",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@53fd5"
+      ],
+      "skeletons": [],
+      "textures": [
+        "a8450f56-44c0-409b-b104-d3f1e499944c@3effa",
+        "a8450f56-44c0-409b-b104-d3f1e499944c@221a5"
+      ],
+      "materials": [
+        "a8450f56-44c0-409b-b104-d3f1e499944c@23299"
+      ],
+      "scenes": [
+        "a8450f56-44c0-409b-b104-d3f1e499944c@80768"
+      ]
+    }
+  }
+}
