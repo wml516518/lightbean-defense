@@ -1,631 +1,977 @@
 :root {
-  --ink: #061417;
-  --panel: rgba(7, 24, 28, 0.88);
-  --panel-soft: rgba(9, 32, 36, 0.72);
-  --line: rgba(154, 223, 213, 0.24);
-  --text: #e7f5f1;
-  --muted: #8fb4b1;
-  --teal: #76e1ce;
-  --teal-deep: #2f9f95;
-  --amber: #f2b660;
-  --amber-soft: #ffd99a;
-  --danger: #ff6e5f;
-  --shadow: 0 18px 55px rgba(0, 0, 0, 0.38);
-  --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --serif: "Songti SC", "Noto Serif SC", "STSong", serif;
+  --ink:#03152c; --sky:#d5f1ff; --cyan:#59ddff; --steel:#8fc0de; --line:#397ca9;
+  --sans:"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  --left:max(env(safe-area-inset-left),1vw); --right:max(env(safe-area-inset-right),1vw);
+  --top:max(env(safe-area-inset-top),1.5vh); --bottom:max(env(safe-area-inset-bottom),1.5vh);
+  color-scheme:dark;
 }
-
-* { box-sizing: border-box; }
-html, body {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--text);
-  font-family: var(--sans);
-  -webkit-font-smoothing: antialiased;
+* {box-sizing:border-box}
+html,body,#GameDiv,#Cocos3dGameContainer,#GameCanvas,#bugtide-hud {
+  position:fixed; inset:0; width:100%;height:100%;margin:0;overflow:hidden;
 }
-body { overscroll-behavior: none; }
-button { font: inherit; }
-
-#GameDiv, #Cocos3dGameContainer, #GameCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* R6-B 真机适配: 全局禁用长按呼出/文本选中（配合 viewport 的
+   user-scalable=no 与各控件 touch-action:none 双击缩放不触发）。 */
+html,body {background:var(--ink);color:var(--sky);font-family:var(--sans);overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#GameCanvas {display:block;outline:0;touch-action:none}
+#bugtide-hud {pointer-events:none;user-select:none;-webkit-user-select:none;z-index:20;text-align:left}
+#bugtide-hud [hidden],#bugtide-hud .hidden,#bugtide-hud:not(.phase-playing) .combat {display:none}
+#bugtide-hud svg {display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:1.6em;height:1.6em}
+button {font:inherit;color:inherit;cursor:pointer}
+#bugtide-hud button {pointer-events:auto;touch-action:none;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(135deg,#0f365bdf,#061d39df 70%,#0b3156de);padding:.6em 1em;
+  box-shadow:inset 0 0 12px #148cda26,0 2px 8px #00123044;display:flex;align-items:center;justify-content:center;
+  transition:background-color .15s,box-shadow .15s,transform 80ms,filter 80ms; -webkit-tap-highlight-color:transparent}
+#bugtide-hud .primary,#bugtide-hud button:enabled:is(:hover,:focus-visible) {
+  border-color:#87e5ff;background:linear-gradient(110deg,#004478df,#0d2d55e6 78%,#124472df);
+  box-shadow:inset 0 0 14px #2baff6a3,0 0 11px #27adff66;color:#f0fdff}
+#bugtide-hud button:focus-visible {outline:2px solid white;outline-offset:3px}
+/* FEEL-5B press feedback: 80ms scale/brightness dip; transform only, so the
+   layout never shifts. #story-toast keeps its centring translate. */
+#bugtide-hud button:active {filter:brightness(1.3);transform:scale(.96)}
+#bugtide-hud #story-toast:active {transform:translateX(-50%) scale(.96)}
+#bugtide-hud button:disabled {cursor:default;opacity:.45}
+.screen {position:absolute;inset:0;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;background:radial-gradient(ellipse at center,#092947ed,#010e21fa);text-align:center}
+#loading-screen {gap:20px;background:#051b33}
+#loading-screen svg {height:68px;width:68px;filter:drop-shadow(0 0 9px #3bc7ff)}
+#loading-screen .bar {width:min(280px,60vw);height:4px}
+#start-screen {
+  --unit:min(1vw,1.84vh);--menu-x:max(calc(3.55 * var(--unit)),var(--left));
+  display:block;color:var(--sky);background:#072442;
 }
-#GameCanvas { display: block; outline: none; touch-action: none; }
-
-#bugtide-hud {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+.coast,#start-screen:before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+#start-screen:before {content:"";z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,#001129dc,rgba(0,18,45,.65) 14%,transparent 39%),
+    radial-gradient(ellipse at 54% 49%,transparent 36%,#00132a35 68%,#000b22b8 100%);
 }
-
-.hud-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.18;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 3px),
-    radial-gradient(ellipse at center, transparent 45%, rgba(0, 12, 14, 0.52) 100%);
-  mix-blend-mode: soft-light;
+#start-screen>*:not(.coast) {z-index:2}
+/* R6-B: 主菜单实时场景叠层（pushHud.menuLive → 根节点 .menu-live）。世界层把
+   实时 3D 岛屿铺在 HUD 之下时：撤掉不透明底板与静态海岸图，换成半透明冷色
+   渐变 + 四周暗角，灯塔/海面从画面中部透出；文字列（横屏左列/竖屏上下暗带）
+   保持冷色暗底保证对比。menuLive 缺失的旧构建不命中 .menu-live，继续走静态
+   图回退。选关/设置/简报面板自身接近不透明，叠层变化不影响其可读性。 */
+#bugtide-hud.menu-live #start-screen {
+  background:linear-gradient(94deg,#010b1cd6,#02102699 26%,#03163038 52%,#020e2266 86%,#01091899);
 }
-
-.damage-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(ellipse at center, transparent 32%, rgba(255, 52, 40, 0.48) 100%);
-  transition: opacity 0.16s ease-out;
+#bugtide-hud.menu-live #start-screen:before {
+  background:linear-gradient(90deg,#00112959,rgba(0,18,45,.26) 14%,transparent 39%),
+    radial-gradient(ellipse at 54% 49%,transparent 34%,#00132a2b 62%,#000b22a1 100%);
 }
-.damage-vignette.show { opacity: 1; }
-
-.hud-header {
-  position: absolute;
-  top: calc(18px + env(safe-area-inset-top));
-  left: calc(20px + env(safe-area-inset-left));
-  right: calc(20px + env(safe-area-inset-right));
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+#bugtide-hud.menu-live #start-screen .coast {display:none}
+/* 玻璃感只落在交互元素上：少量元素的 backdrop-filter 成本可控，也不把实时
+   场景整体糊掉（面板不得挡满全屏）。 */
+#bugtide-hud.menu-live #start-screen nav button,
+#bugtide-hud.menu-live #start-screen .tools button {
+  backdrop-filter:blur(9px) saturate(1.2);
+  -webkit-backdrop-filter:blur(9px) saturate(1.2);
 }
-
-.status-card {
-  width: min(352px, calc(100vw - 170px));
-  padding: 11px 15px 9px;
-  background: linear-gradient(112deg, rgba(8, 29, 33, 0.91), rgba(5, 19, 22, 0.62));
-  border: 1px solid rgba(154, 223, 213, 0.2);
-  border-left: 2px solid var(--amber);
-  border-radius: 0 2px 2px 0;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  backdrop-filter: blur(8px);
-}
-
-.status-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 7px;
-}
-
-.eyebrow {
-  display: block;
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.4;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.status-head .eyebrow { color: var(--teal); letter-spacing: 0.14em; }
-
-.wave-label {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-}
-.wave-label b { color: var(--amber-soft); font-size: 15px; letter-spacing: 0.04em; }
-.wave-label em { font-style: normal; opacity: 0.55; }
-
-.stat-row {
-  display: grid;
-  grid-template-columns: 32px minmax(80px, 1fr) 78px;
-  align-items: center;
-  gap: 8px;
-  margin-top: 5px;
-}
-.stat-row span, .status-foot span {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-}
-.stat-row b {
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.status-foot {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 7px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(154, 223, 213, 0.11);
-}
-.status-foot b { color: var(--amber-soft); font-size: 10px; font-variant-numeric: tabular-nums; }
-.status-foot i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(154, 223, 213, 0.2), transparent); }
-
-.bar {
-  position: relative;
-  height: 5px;
-  margin-top: 0;
-  overflow: hidden;
-  background: rgba(157, 220, 210, 0.12);
-  border-radius: 1px;
-}
-.bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(4, 20, 22, 0.55) 18px 20px);
-  pointer-events: none;
-}
-.bar i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, var(--teal-deep), var(--teal));
-  box-shadow: 0 0 13px rgba(118, 225, 206, 0.42);
-  transition: width 0.16s ease-out, background 0.2s ease;
-}
-.bar.core { height: 4px; margin-top: 0; }
-.bar.core i { background: linear-gradient(90deg, #b67a32, var(--amber)); box-shadow: 0 0 13px rgba(242, 182, 96, 0.32); }
-.status-card.low-hp .bar.hp i { background: linear-gradient(90deg, #9d2b27, var(--danger)); box-shadow: 0 0 16px rgba(255, 110, 95, 0.62); }
-.status-card.low-hp #hp-number { color: var(--danger); }
-
-.score-card {
-  min-width: 92px;
-  padding: 10px 12px;
-  text-align: right;
-  background: linear-gradient(135deg, rgba(9, 32, 36, 0.86), rgba(6, 20, 23, 0.56));
-  border: 1px solid var(--line);
-  border-top: 1px solid rgba(242, 182, 96, 0.65);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.26);
-  backdrop-filter: blur(8px);
-}
-.score-card b {
-  display: block;
-  margin: 4px 0 2px;
-  color: var(--amber-soft);
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.score-card small { color: var(--muted); font-size: 8px; letter-spacing: 0.16em; }
-.economy-button {
-  display: block;
-  margin: 4px 0 0 auto;
-  padding: 3px 7px;
-  color: #e2f2eb;
-  background: #193638;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  font-size: 10px;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.objective {
-  position: absolute;
-  top: calc(136px + env(safe-area-inset-top));
-  left: calc(20px + env(safe-area-inset-left));
-  width: min(470px, calc(100vw - 40px));
-  padding-left: 15px;
-  border-left: 1px solid rgba(242, 182, 96, 0.58);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-}
-.objective strong {
-  display: block;
-  margin-top: 3px;
-  color: #f3fbf7;
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-}
-.objective p {
-  margin: 4px 0 0;
-  color: rgba(231, 245, 241, 0.82);
-  font-size: 11px;
-  line-height: 1.55;
-}
-.relay-progress {
-  display: block;
-  width: min(140px, 100%);
-  height: 6px;
-  margin-top: 7px;
-  accent-color: #f5c880;
-}
-.relay-progress[hidden] { display: none; }
-
-.boss-wrap {
-  position: absolute;
-  left: 50%;
-  bottom: calc(26px + env(safe-area-inset-bottom));
-  width: min(420px, calc(100vw - 250px));
-  transform: translateX(-50%);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.boss-wrap.show { opacity: 1; }
-.boss-label {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 5px;
-  color: var(--amber-soft);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-}
-.boss-label b { color: var(--text); font-variant-numeric: tabular-nums; }
-.bar.boss { height: 8px; background: rgba(255, 110, 95, 0.15); }
-.bar.boss i { background: linear-gradient(90deg, #912f2a, var(--danger)); box-shadow: 0 0 18px rgba(255, 110, 95, 0.45); }
-
-.joystick {
-  position: absolute;
-  left: calc(26px + env(safe-area-inset-left));
-  bottom: calc(30px + env(safe-area-inset-bottom));
-  width: 126px;
-  height: 126px;
-  pointer-events: auto;
-  touch-action: none;
-  opacity: 0.88;
-}
-.joystick-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(164, 226, 217, 0.3);
-  background: radial-gradient(circle, rgba(15, 50, 52, 0.24), rgba(6, 20, 23, 0.1));
-}
-.ring-a { inset: 8px; }
-.ring-b { inset: 23px; border-style: dashed; opacity: 0.65; }
-.joystick-knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  border-radius: 50%;
-  border: 1px solid rgba(194, 246, 236, 0.75);
-  background: radial-gradient(circle at 35% 30%, rgba(177, 246, 232, 0.88), rgba(63, 158, 148, 0.58));
-  box-shadow: 0 0 24px rgba(82, 214, 194, 0.3);
-  transition: transform 0.06s linear;
-}
-.joystick small {
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  transform: translateX(-50%);
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 0.22em;
-  white-space: nowrap;
-}
-
-.fire-button {
-  position: absolute;
-  right: calc(30px + env(safe-area-inset-right));
-  bottom: calc(38px + env(safe-area-inset-bottom));
-  width: 96px;
-  height: 96px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid rgba(242, 182, 96, 0.55);
-  background: radial-gradient(circle at 50% 45%, rgba(72, 62, 40, 0.9), rgba(8, 24, 26, 0.88));
-  color: var(--amber-soft);
-  pointer-events: auto;
-  touch-action: none;
-  box-shadow: 0 0 0 8px rgba(242, 182, 96, 0.05), 0 14px 38px rgba(0, 0, 0, 0.36);
-  transition: transform 0.1s ease, box-shadow 0.18s ease;
-}
-.fire-button b { position: relative; z-index: 2; font-size: 14px; letter-spacing: 0.14em; }
-.fire-button small { position: relative; z-index: 2; margin-top: 3px; color: var(--muted); font-size: 9px; letter-spacing: 0.08em; }
-.fire-button .fire-ring {
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  border: 1px dashed rgba(242, 182, 96, 0.4);
-}
-.fire-button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(var(--amber) calc(var(--cd, 0) * 1%), transparent 0);
-  mask: radial-gradient(circle, transparent 63%, #000 64%);
-  -webkit-mask: radial-gradient(circle, transparent 63%, #000 64%);
-  opacity: 0.7;
-}
-.fire-button.active {
-  transform: scale(1.05);
-  box-shadow: 0 0 0 10px rgba(255, 177, 84, 0.16), 0 0 42px rgba(255, 165, 69, 0.42);
-}
-.fire-button.active b { color: #fff1d4; }
-.fire-button:active { transform: scale(0.96); }
-
-.banner {
-  position: absolute;
-  left: 50%;
-  top: 29%;
-  width: min(620px, calc(100vw - 44px));
-  transform: translate(-50%, 10px);
-  text-align: center;
-  opacity: 0;
-  transition: opacity 0.25s ease, transform 0.35s ease;
-  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.55);
-}
-.banner.show { opacity: 1; transform: translate(-50%, 0); }
-.banner span {
-  color: var(--amber);
-  font-size: 10px;
-  letter-spacing: 0.28em;
-}
-.banner h2 {
-  margin: 8px 0 5px;
-  font-family: var(--serif);
-  font-size: clamp(28px, 5vw, 46px);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-}
-.banner p { margin: 0; color: rgba(231, 245, 241, 0.78); font-size: 12px; letter-spacing: 0.04em; }
-
-.screen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(22px, 5vw, 58px);
-  pointer-events: auto;
-  background:
-    radial-gradient(ellipse at 72% 38%, rgba(28, 89, 91, 0.26), transparent 50%),
-    linear-gradient(120deg, rgba(4, 17, 20, 0.93), rgba(5, 21, 24, 0.78) 58%, rgba(4, 15, 17, 0.94));
-  backdrop-filter: blur(7px);
-  overflow-y: auto;
-}
-
-.loading-screen {
-  justify-content: center;
-  background: radial-gradient(ellipse at center, #0c2a2d 0%, #061417 70%);
-  z-index: 5;
-}
-.loading-mark { display: flex; gap: 7px; margin-bottom: 26px; }
-.loading-mark i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--teal);
-  box-shadow: 0 0 15px var(--teal);
-  animation: beacon 1.3s infinite ease-in-out;
-}
-.loading-mark i:nth-child(2) { animation-delay: 0.16s; }
-.loading-mark i:nth-child(3) { animation-delay: 0.32s; }
-@keyframes beacon {
-  0%, 100% { transform: translateY(0); opacity: 0.35; }
-  50% { transform: translateY(-8px); opacity: 1; }
-}
-.loading-screen h2 {
-  margin: 10px 0 8px;
-  font-family: var(--serif);
-  font-size: clamp(32px, 5vw, 52px);
-  font-weight: 500;
-  letter-spacing: 0.16em;
-}
-.loading-screen p { margin: 0 0 20px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
-.loading-bar { width: min(300px, 72vw); height: 3px; overflow: hidden; background: rgba(139, 210, 199, 0.14); }
-.loading-bar i { display: block; width: 0; height: 100%; background: var(--teal); box-shadow: 0 0 16px var(--teal); transition: width 0.28s ease; }
-
-.start-screen {
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 34px;
-  flex-direction: row;
-  padding-left: clamp(28px, 8vw, 112px);
-  padding-right: clamp(28px, 8vw, 112px);
-  background: linear-gradient(90deg, rgba(4, 16, 19, 0.96) 0%, rgba(5, 20, 23, 0.76) 44%, rgba(4, 14, 16, 0.22) 72%, rgba(4, 14, 16, 0.5) 100%);
-}
-.start-copy { width: min(620px, 62vw); align-self: center; }
-.start-copy h1 {
-  margin: 10px 0 18px;
-  font-family: var(--serif);
-  font-size: clamp(56px, 9vw, 104px);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: 0.12em;
-  text-shadow: 0 4px 38px rgba(0, 0, 0, 0.55);
-}
-.start-lead {
-  max-width: 540px;
-  margin: 0 0 12px;
-  color: var(--amber-soft);
-  font-family: var(--serif);
-  font-size: clamp(17px, 2vw, 22px);
-  line-height: 1.65;
-}
-.start-story { max-width: 490px; margin: 0; color: rgba(231, 245, 241, 0.66); font-size: 13px; line-height: 1.8; }
-.start-actions { display: flex; align-items: center; gap: 20px; margin-top: 34px; flex-wrap: wrap; }
-.primary-button {
-  padding: 14px 22px;
-  border: 1px solid rgba(242, 182, 96, 0.65);
-  border-left: 3px solid var(--amber);
-  background: linear-gradient(100deg, rgba(242, 182, 96, 0.18), rgba(242, 182, 96, 0.04));
-  color: var(--amber-soft);
-  font-size: 14px;
-  letter-spacing: 0.16em;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-.primary-button span { margin-left: 18px; color: var(--amber); }
-.primary-button:hover { background: rgba(242, 182, 96, 0.22); transform: translateY(-1px); }
-.control-hint { color: var(--muted); font-size: 10px; letter-spacing: 0.05em; }
-.control-hint kbd {
-  padding: 3px 6px;
-  margin: 0 3px;
-  border: 1px solid rgba(158, 219, 209, 0.3);
-  border-radius: 2px;
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 9px;
-}
-.control-hint span { display: block; margin-top: 8px; color: rgba(143, 180, 177, 0.65); }
-
-.start-aside { align-self: flex-end; width: min(300px, 26vw); padding-bottom: 8vh; }
-.signal-card {
-  padding: 20px 20px 18px;
-  border-top: 1px solid rgba(242, 182, 96, 0.52);
-  border-left: 1px solid rgba(154, 223, 213, 0.2);
-  background: rgba(5, 22, 25, 0.42);
-  box-shadow: var(--shadow);
-}
-.signal-card p { margin: 10px 0 12px; color: rgba(231, 245, 241, 0.8); font-family: var(--serif); font-size: 14px; line-height: 1.75; }
-.signal-card small { color: var(--muted); font-size: 9px; line-height: 1.6; }
-
-.upgrade-screen, .result-screen { text-align: center; }
-.upgrade-screen h2, .result-screen h2 {
-  margin: 9px 0 8px;
-  font-family: var(--serif);
-  font-size: clamp(32px, 5vw, 54px);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-}
-.upgrade-screen > p, .result-screen > p { margin: 0; color: var(--muted); font-size: 12px; }
-.upgrade-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(180px, 1fr));
-  gap: 14px;
-  width: min(760px, 92vw);
-  margin-top: 32px;
-}
-.upgrade-card {
-  min-height: 168px;
-  padding: 22px 18px;
-  text-align: left;
-  border: 1px solid rgba(154, 223, 213, 0.22);
-  border-top: 2px solid var(--amber);
-  background: linear-gradient(145deg, rgba(13, 45, 48, 0.9), rgba(5, 19, 22, 0.78));
-  color: var(--text);
-  cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-}
-.upgrade-card:hover { transform: translateY(-4px); border-color: rgba(242, 182, 96, 0.65); background: linear-gradient(145deg, rgba(20, 61, 62, 0.95), rgba(7, 24, 27, 0.86)); }
-.upgrade-card span { color: var(--amber); font-size: 9px; letter-spacing: 0.2em; }
-.upgrade-card b { display: block; margin: 12px 0 8px; font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: 0.06em; }
-.upgrade-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.upgrade-card em { display: block; margin-top: 18px; color: var(--teal); font-size: 9px; font-style: normal; letter-spacing: 0.16em; }
-
-.result-screen { background: radial-gradient(ellipse at center, rgba(25, 59, 59, 0.55), rgba(4, 15, 17, 0.96)); }
-.result-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(90px, 1fr));
-  gap: 1px;
-  width: min(620px, 88vw);
-  margin: 28px 0;
-  background: rgba(154, 223, 213, 0.18);
-}
-.result-stats div { padding: 16px 12px; background: rgba(7, 24, 28, 0.9); }
-.result-stats span { display: block; color: var(--muted); font-size: 9px; letter-spacing: 0.18em; }
-.result-stats b { display: block; margin-top: 7px; color: var(--amber-soft); font-family: var(--serif); font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
-
-.hidden { display: none !important; }
-.phase-intro .joystick, .phase-intro .fire-button, .phase-intro .objective, .phase-intro .boss-wrap,
-.phase-upgrade .joystick, .phase-upgrade .fire-button, .phase-upgrade .objective, .phase-upgrade .boss-wrap,
-.phase-result .joystick, .phase-result .fire-button, .phase-result .objective, .phase-result .boss-wrap,
-.phase-victory .joystick, .phase-victory .fire-button, .phase-victory .objective, .phase-victory .boss-wrap,
-.phase-defeat .joystick, .phase-defeat .fire-button, .phase-defeat .objective, .phase-defeat .boss-wrap {
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 760px) {
-  .hud-header { top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; gap: 8px; }
-  .status-card { width: calc(100vw - 112px); padding: 8px 10px 7px; }
-  .score-card { min-width: 78px; padding: 8px 9px; }
-  .score-card b { font-size: 18px; }
-  .status-head { margin-bottom: 7px; }
-  .status-head .eyebrow { font-size: 7px; letter-spacing: 0.08em; }
-  .wave-label { font-size: 8px; }
-  .wave-label b { font-size: 13px; }
-  .stat-row { grid-template-columns: 26px minmax(52px, 1fr) 66px; gap: 5px; margin-top: 4px; }
-  .stat-row b { font-size: 9px; }
-  .status-foot { margin-top: 5px; padding-top: 5px; }
-  .objective { top: calc(112px + env(safe-area-inset-top)); left: 14px; width: calc(100vw - 28px); }
-  .objective strong { font-size: 19px; }
-  .objective p { font-size: 10px; }
-  .joystick { left: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 112px; height: 112px; }
-  .joystick-knob { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
-  .fire-button { right: 20px; bottom: calc(26px + env(safe-area-inset-bottom)); width: 84px; height: 84px; }
-  .fire-button b { font-size: 12px; }
-  .boss-wrap { bottom: calc(16px + env(safe-area-inset-bottom)); width: calc(100vw - 220px); }
-  .banner { top: 24%; }
-  .banner h2 { font-size: 30px; }
-  .start-screen { flex-direction: column; justify-content: center; gap: 20px; padding: 26px 24px; background: linear-gradient(160deg, rgba(4, 16, 19, 0.96), rgba(5, 20, 23, 0.7)); }
-  .start-copy { width: 100%; }
-  .start-copy h1 { font-size: clamp(48px, 16vw, 72px); margin-bottom: 14px; }
-  .start-lead { font-size: 17px; }
-  .start-story { font-size: 12px; }
-  .start-actions { margin-top: 24px; }
-  .start-aside { display: none; }
-  .upgrade-grid { grid-template-columns: 1fr; width: min(420px, 88vw); gap: 9px; margin-top: 20px; }
-  .upgrade-card { min-height: 0; padding: 14px 16px; }
-  .upgrade-card b { margin: 7px 0 4px; font-size: 18px; }
-  .upgrade-card em { margin-top: 8px; }
-  .result-stats { grid-template-columns: repeat(2, 1fr); width: min(360px, 84vw); margin: 20px 0; }
-  .result-stats div { padding: 11px 10px; }
-  .result-stats b { font-size: 21px; }
-}
-
-@media (orientation: landscape) and (max-height: 560px) {
-  .hud-header { top: calc(8px + env(safe-area-inset-top)); left: 12px; right: 12px; }
-  .status-card { padding: 6px 10px 5px; width: min(284px, 46vw); }
-  .status-head { margin-bottom: 4px; }
-  .status-head .eyebrow { font-size: 7px; }
-  .wave-label { font-size: 7px; }
-  .wave-label b { font-size: 12px; }
-  .stat-row { grid-template-columns: 25px minmax(50px, 1fr) 62px; gap: 5px; margin-top: 3px; }
-  .stat-row span, .status-foot span { font-size: 7px; }
-  .stat-row b { font-size: 9px; }
-  .bar { height: 4px; margin-top: 0; }
-  .bar.core { height: 3px; margin-top: 0; }
-  .status-foot { margin-top: 4px; padding-top: 4px; }
-  .status-foot b { font-size: 8px; }
-  .score-card { padding: 6px 9px; min-width: 74px; }
-  .score-card b { font-size: 16px; }
-  .objective {
-    top: calc(96px + env(safe-area-inset-top));
-    left: 14px;
-    width: min(360px, calc(100vw - 150px));
-    padding-left: 10px;
+@media (orientation:portrait) {
+  #bugtide-hud.menu-live #start-screen {
+    background:linear-gradient(180deg,#010b1cc4,#0210264d 30%,#02102626 52%,#010c20a3 76%,#010918c2);
   }
-  .objective .eyebrow { display: none; }
-  .objective strong { margin-top: 0; font-size: 17px; letter-spacing: 0.04em; }
-  .objective p { display: none; }
-  .joystick { width: 96px; height: 96px; bottom: 12px; left: 16px; }
-  .joystick-knob { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
-  .fire-button { width: 76px; height: 76px; bottom: 16px; right: 18px; }
-  .start-screen { padding-top: 18px; padding-bottom: 18px; }
-  .start-copy h1 { font-size: clamp(40px, 8vw, 64px); margin: 6px 0 10px; }
-  .start-lead { font-size: 15px; }
-  .start-story { display: none; }
-  .start-actions { margin-top: 16px; }
-  .start-aside { padding-bottom: 3vh; }
-  .upgrade-screen h2 { font-size: 30px; }
-  .upgrade-grid { margin-top: 14px; }
+  #bugtide-hud.menu-live #start-screen:before {
+    background:linear-gradient(180deg,#00112940,transparent 30%,transparent 62%,#000b2296),
+      radial-gradient(ellipse at 50% 46%,transparent 30%,#00132a2a 60%,#000b229c 100%);
+  }
+}
+/* R8-B: 菜单镜头推近（DSH 并行调机位）后，主体灯塔/岛心与近景落在中右与
+   上方——横屏把主菜单标题与按钮收进左下一列：#start-screen 转为底对齐纵
+   列（标题在上、按钮在下），.mast/nav 从绝对定位改为文档流，左下角加半透
+   明冷色暗池保证文字对比；右列工具圆钮与 footer 位置不变。竖屏维持标题在
+   上、按钮在下、中部留给画面。覆盖层仍是渐变+暗角，不横跨全屏中心；全部
+   规则只在 .menu-live 命中，menuLive 缺失的旧构建回退静态图布局。 */
+@media (orientation:landscape) {
+  #bugtide-hud.menu-live #start-screen {
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+    padding:0 4vw calc(max(4.5vh,var(--bottom)) + 4em) var(--menu-x);
+  }
+  #bugtide-hud.menu-live #start-screen .mast {position:static}
+  #bugtide-hud.menu-live #start-screen nav {position:static;margin-top:calc(1.9 * var(--unit))}
+  /* 左下暗池只罩菜单列；中右与上方保持透出实时场景（对角锚点，不盖画面中心）。 */
+  #bugtide-hud.menu-live #start-screen:before {
+    background:
+      radial-gradient(ellipse 64% 58% at 0% 100%, #001129c4, rgba(0,17,41,.5) 46%, transparent 74%),
+      linear-gradient(90deg,#00112959,rgba(0,18,45,.26) 14%,transparent 39%),
+      radial-gradient(ellipse at 54% 49%,transparent 34%,#00132a2b 62%,#000b22a1 100%);
+  }
+}
+/* R17 R1: landscape menu-live dock (2,1,0) outranks #bugtide-hud .hidden; explicitly hide a collapsed start-screen. */
+#bugtide-hud.menu-live #start-screen.hidden {display:none}
+.mast {position:absolute;left:var(--menu-x);top:max(7vh,var(--top));width:max-content}
+.mast h1 {font:700 calc(3.87 * var(--unit))/1 var(--serif);letter-spacing:.003em;display:flex;align-items:center;
+  margin:0;text-shadow:0 0 12px #49c5ff5c,1px 3px 6px #00132a;white-space:nowrap}
+.mast i {display:inline-block;width:.19em;height:.19em;transform:rotate(45deg);border:1px solid #b9f4ff;
+  background:#55dfff;outline:1px solid #39bfff;outline-offset:2px;box-shadow:0 0 10px 3px #04aafe;margin:0 .18em}
+.filigree {position:relative;height:1px;background:linear-gradient(90deg,transparent,#75cfffe6,transparent);margin:calc(1.12 * var(--unit)) 0 .65em}
+.filigree i {position:absolute;left:50%;top:0;font-size:23px;translate:-50% -50%;margin:0;box-shadow:0 0 8px #04aafe;background:#0e4266}
+.subtitle {font:500 calc(1.07 * var(--unit))/1.1 Georgia,serif;letter-spacing:.21em;color:#a2dfff;text-shadow:0 2px 4px #05101f}
+.subtitle:before,.subtitle:after {content:"";display:inline-block;width:.9em;height:1px;background:#76abc9;vertical-align:middle;margin:0 .55em}
+#start-screen nav {position:absolute;top:25%;left:var(--menu-x);display:grid;gap:calc(1.07 * var(--unit))}
+#start-screen nav button {width:calc(22 * var(--unit));height:calc(4.55 * var(--unit));position:relative;
+  justify-content:flex-start;gap:.82em;padding:0 .78em;text-align:left;font-size:calc(1.62 * var(--unit));font-weight:600;line-height:1.22}
+#start-screen nav svg {color:#9fd6ff;stroke-width:1.45;filter:drop-shadow(0 0 4px #2184ce)}
+#start-screen nav .primary svg {color:#dcfaff;height:1.9em}
+#start-screen nav button:after {content:"";position:absolute;right:.75em;width:.4em;height:.4em;
+  border:solid #9fdcff;border-width:1px 1px 0 0;transform:rotate(45deg);filter:drop-shadow(0 0 3px #04aeff)}
+#start-button:before {content:"";position:absolute;top:-1px;left:5%;height:2px;width:70%;background:linear-gradient(90deg,transparent,#efffff,transparent);box-shadow:0 0 10px #38cfff}
+#start-screen nav small {display:block;color:#a8d2eb;font:400 .46em/1.4 Georgia,serif;letter-spacing:.12em}
+.tools {position:absolute;right:max(2.5vw,var(--right));top:max(3.5vh,var(--top));display:flex;gap:1.45vw}
+#start-screen .tools button {border-radius:50%;padding:0;width:clamp(44px,4.3vw,74px);aspect-ratio:1;
+  background:#072b52db;outline:1px solid #0d71b689;outline-offset:3px;box-shadow:inset 0 0 12px #137bd880}
+#start-screen .tools svg {width:55%;height:55%;stroke-width:2.8;filter:drop-shadow(0 0 4px #60c6ff8c)}
+footer {position:absolute;bottom:max(3vh,var(--bottom));left:max(2.9vw,var(--left));text-align:left;color:#8bb2d2;font:400 clamp(11px,1vw,16px)/1.65 var(--serif)}
+footer:before {content:"";display:block;width:5em;height:1px;background:linear-gradient(90deg,#58caff,transparent);margin-bottom:.4em}
+.combat,#placement-bar {--dial:clamp(118px,min(15vw,26vh),230px);--dial-y:max(5.7vh,var(--bottom));
+  font-size:clamp(14px,min(1.3vw,2.36vh),25px)}
+.combat {position:absolute;inset:0;--pad:clamp(8px,1vw,22px);--dial-x:max(3.6vw,var(--left));--cut:.92em;
+  font-variant-numeric:tabular-nums}
+.combat>* {opacity:var(--visibility,1)}
+.panel {position:absolute;top:var(--top);padding:.55em .75em;isolation:isolate;color:#effbff;text-shadow:0 1px 3px #031425;
+  clip-path:polygon(0 var(--cut),var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);
+  background:linear-gradient(120deg,#81d2ff65,#11659918 40%,#3678a836 76%,#9adaff65)}
+.panel:before {content:"";position:absolute;inset:1px;clip-path:inherit;z-index:-1;background:linear-gradient(135deg,#061f40c4,#031831b0)}
+.panel.avoid-hero {transform:translateY(calc(100% + 2.4em))}
+#bugtide-hud .combat .near-hero {opacity:.24}
+#threat-cues {position:absolute;inset:0}
+
+#hero-hud {position:absolute;top:var(--top);left:var(--left);width:224px;opacity:1}
+#hero-hud .status-card {position:relative;top:auto;display:grid;gap:6px;padding:8px 12px;
+  border:1px solid #3fd9ff78;border-radius:8px;clip-path:none;color:#effbff;background:#052445}
+#hero-hud .status-card:before {content:none}
+.hero-readout {display:flex;justify-content:space-between;align-items:baseline;gap:4px;
+  font-size:14px;line-height:1.15;white-space:nowrap}
+.hero-readout>span {text-align:right;font-variant-numeric:tabular-nums}
+#hp-number {font-size:20px}
+#hp-limit {font-size:12px;color:#a5ecff}
+#hp-bar {height:10px;border-radius:4px;background:#03152c;box-shadow:none}
+#hp-bar[hidden] {display:block!important;visibility:hidden}
+#hp-bar #hp-fill {transition:none}
+.hero-state-row {display:grid;grid-template-columns:minmax(0,1fr) 22px;align-items:center;gap:4px;min-height:22px}
+.hero-state-text {font-size:12px;line-height:16px;color:#a5ecff}
+#revive-chip {font-weight:600;white-space:nowrap}
+#hp-state {color:#9fefff}
+#hp-state .hero-state-part {display:inline-block;white-space:nowrap}
+#hero-hit-slot {width:22px;height:22px}
+#hero-hud .status-card.low-hp {border-color:#e5484d}
+.status-card.low-hp :is(#hp-number,#hp-state) {color:#ff9d8f}
+.status-card.low-hp #hp-fill {background:linear-gradient(90deg,#8f2330,#e5484d 62%,#ff9d8f)}
+.status-card.hero-down :is(.hero-readout,#hp-limit,#hp-state) {color:#b9c9d6}
+#hp-bar.hit-outline {outline:2px solid #ff9d8f}
+.hero-hint {margin-top:6px;padding:5px 8px;border:1px solid #3fd9ff78;border-radius:6px;
+  background:#052445;color:#a5ecff;font-size:12px;line-height:16px;overflow-wrap:anywhere}
+#revive-hint {color:#9fefff}
+.visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#hero-hit-area {position:absolute;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+  max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));pointer-events:none;z-index:3}
+#hero-hit-dir {position:absolute;width:22px;height:22px;translate:-50% -50%;pointer-events:none}
+#bugtide-hud #hero-hit-dir svg {width:100%;height:100%;transform:rotate(var(--hit-angle));
+  fill:#e5484d;stroke:#ff9d8f;stroke-width:2;overflow:hidden}
+#bugtide-hud #hero-hit-dir .hero-hit-outline {stroke:#03152c;stroke-width:6}
+#hero-hit-dir:not([hidden]) {animation:hero-hit-fade 480ms linear both}
+@keyframes hero-hit-fade {0%,41.6667% {opacity:1} 100% {opacity:0}}
+.bar,progress {display:block;width:100%;height:.32em;border:0;background:#02162a;border-radius:3px;overflow:hidden;box-shadow:0 0 5px #10adf347}
+.bar i {display:block;width:100%;height:100%;background:linear-gradient(90deg,#1582c5,#29ceff 72%,#9ffbff);transition:width .12s}
+progress::-webkit-progress-bar {background:#07182c}progress::-webkit-progress-value {background:#8cefff}
+.wave-card {right:var(--right);min-width:14.6em;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.85em;padding-left:1.12em}
+.wave-card strong {font-size:1.36em;white-space:nowrap;line-height:1.1}
+.wave-card>div:first-child {border-right:1px solid #527ea5;padding-right:1em}
+.remaining {display:flex;align-items:center;gap:.45em;white-space:nowrap;margin-top:.25em}
+.remaining b {font-size:1.6em;color:var(--cyan);line-height:1}
+/* R6-B 触控热区: 主要按钮 ≥44px（暂停键在桌面字号下 2.88em 可能不足 44）。 */
+#bugtide-hud #pause-button {padding:0;width:max(2.88em,44px);height:max(2.88em,44px);border-color:#57b3e8;gap:.32em;box-shadow:inset 0 0 8px #27acff72}
+#pause-button i {width:.35em;height:1.24em;background:#9cdcff;box-shadow:0 0 6px #56caff}
+#boss-wrap {display:flex;gap:.6em;grid-column:1/3;align-items:center;font-size:.8em;margin-top:.6em}
+#boss-wrap span {flex:none}
+#bugtide-hud .joystick {position:absolute;bottom:var(--dial-y);width:var(--dial);height:var(--dial);
+  border-radius:50%;touch-action:none;pointer-events:auto;display:grid;place-items:center;
+  background:radial-gradient(circle,#224b7090,#01234bae 60%,#04183190);padding:0;
+  border:1px solid #409ddca8;box-shadow:0 0 0 4px #0a66a433,inset 0 0 13px #00b2ff61}
+.joystick {left:max(var(--dial-x),var(--left))}
+#joystick-knob {width:38%;height:38%;border-radius:50%;background:linear-gradient(135deg,#6ab8f678,#0e39667a);
+  box-shadow:inset 0 0 12px #6fcbff54,0 4px 10px #03142455;border:1px solid #89d4ff70}
+#bugtide-hud #overdrive-button {position:absolute;right:max(4vw,var(--right));bottom:var(--dial-y);
+  width:4.6em;min-height:44px;padding:.55em;color:#94eaff;font-weight:700;font-variant-numeric:tabular-nums}
+#bugtide-hud #overdrive-button.active {box-shadow:inset 0 0 16px #36d3ff,0 0 8px #55bcff}
+.cue {position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.28em;font-weight:700;line-height:1;
+  padding:.35em .42em;border-radius:.56em;background:#052445c9;border:1px solid #2ecbff95;color:#c1f6ff;font-size:.87em;white-space:nowrap}
+.cue i {width:1em;height:1em;transform:rotate(var(--cue-angle));clip-path:polygon(0 0,100% 50%,0 100%,30% 50%);background:#69f3ff}
+#threat-cues .cue {font-size:1.15em;box-shadow:0 0 10px #0abcff6e,inset 0 0 8px #0abcff4f}
+.cue span:empty {display:none}
+#banner,#guide {position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);font-size:clamp(12px,.84em,18px);
+  text-align:center;max-width:49%;background:#02172edd;padding:.45em 1em;border-radius:.6em;color:#ddf6ff}
+#banner {display:none}
+#banner.show {display:block}
+#guide {display:flex;align-items:center;gap:.65em;white-space:nowrap;padding:.12em .15em .12em .9em}
+#bugtide-hud #skip {border:none;padding:.4em .6em;color:var(--cyan);box-shadow:none;background:transparent}
+.diorama-lens.quality-high::before {content:"";position:absolute;inset:0;background:linear-gradient(#03090e1f,transparent 17%,transparent 83%,#03090e1f)}
+#menu {width:min(420px,90vw);max-height:90vh;overflow:auto;pointer-events:auto;background:linear-gradient(145deg,#092e51fa,#02142bf7);border:1px solid #4795c2;
+  box-shadow:inset 0 0 36px #0379cb38,0 15px 80px #00112cf0;border-radius:12px;color:inherit;padding:clamp(16px,2.4vh,28px)}
+#menu::backdrop {background:#020f22a8}
+#bugtide-hud .close {position:absolute;top:7px;right:8px;font-size:25px;padding:0;border:0;width:44px;height:44px;background:none;box-shadow:none}
+#bugtide-hud #menu h2 {font:700 clamp(22px,3.6vh,36px)/1.3 var(--serif);margin:0 0 .4em;text-align:center}
+#options>* {display:flex;align-items:center;justify-content:space-between;gap:.6em;min-height:clamp(29px,4vh,46px);font-size:14px;white-space:nowrap}
+#options input {flex:1;min-width:0;accent-color:var(--cyan)}
+#options output {width:3em;text-align:right;font-variant-numeric:tabular-nums}
+#bugtide-hud #options .toggle {padding:.3em 1.1em;min-width:4.6em;justify-content:center}
+#level-list {position:relative;display:grid;gap:20px}
+#level-list:before {content:"";position:absolute;top:15%;bottom:15%;left:2em;border-left:1px dashed var(--steel)}
+#bugtide-hud .node {position:relative;text-align:left;justify-content:start;gap:16px;min-height:62px}
+.node > b {display:grid;place-items:center;width:2em;height:2em;border-radius:50%;border:1px solid var(--sky);background:var(--ink)}
+.node small {display:block;color:var(--steel);margin-top:3px}
+.node .node-progress,.node .node-locked-hint {font-size:12px;line-height:1.2;margin-top:2px;white-space:nowrap}
+.node .node-progress {font-variant-numeric:tabular-nums}
+.node-progress b {color:var(--cyan);font-weight:700}
+/* R15-W5 选关缩略图：节点末位右置 96×54（16:9）实景缩略图（512×288 webp
+   随包分发），object-fit:cover 裁切；节点右内边距（1em）保证缩略图右缘距
+   节点边 ≥10px；行高 ≥62px、内容垂直居中（button 基线 align-items:center）。
+   锁定态整图压暗降饱和（锁定虚线描边与 W7 已修副标题对比度不变）；
+   .new-tag 顶缘角标位置不动（absolute 不受末位子元素影响）。 */
+.node-thumb {margin-left:auto;flex:none;width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.node.locked .node-thumb {filter:brightness(.5) saturate(.6)}
+@media (orientation:portrait) {
+  /* 竖屏缩窄缩略图，避免把节点行挤出面板（86vw 内完整，缩略图保留）。 */
+  #bugtide-hud .node {gap:12px}
+  .node-thumb {width:72px;height:40px}
+}
+.actions,#upgrade-grid,.result-stats {display:flex;align-items:stretch;justify-content:center;gap:10px;margin-top:2vh}
+#bugtide-hud .actions button {padding:.6em .82em;font-size:clamp(13px,3.5vw,16px);min-height:44px}
+#upgrade-grid {width:min(850px,92%)}
+#bugtide-hud .upgrade-card {flex:1;flex-direction:column;gap:.5em;padding:1.3em .7em;font-size:clamp(14px,1.4vw,20px)}
+.upgrade-card p,#bugtide-hud .screen p {margin:0;color:var(--steel)}
+.upgrade-card em {font-style:normal;color:var(--cyan);font-size:.82em}
+.result-stats {flex-wrap:wrap;width:min(92%,720px);gap:8px clamp(10px,4vw,54px);color:var(--steel);margin-bottom:2vh}
+.result-stats b {display:block;margin-top:.2em;color:var(--cyan);font-size:1.5em}
+#share-status {margin-top:1em}
+@media (max-height:540px) and (orientation:landscape),(max-width:900px) and (orientation:landscape) {
+  #start-screen {--unit:min(1.22vw,2.36vh);--menu-x:max(var(--left),4vw)}
+  #start-screen nav {top:30%;gap:2.3vh}
+  #start-screen nav button {width:max(210px,calc(25 * var(--unit)));font-size:clamp(15px,4.1vh,21px);height:clamp(44px,11.9vh,58px)}
+  #start-screen nav small {font-size:9px}
+  .subtitle {font-size:calc(1.09 * var(--unit))}
+  .combat,#placement-bar {font-size:13px;--dial:clamp(82px,24vh,118px);--dial-y:max(4vh,var(--bottom))}
+  .combat {--dial-x:max(2.8vw,var(--left))}
+  .panel {padding:4px 8px}
+  #hero-hud {width:176px}
+  #hero-hud .status-card {padding-inline:8px}
+  .hero-readout {font-size:13px}
+  #hp-number {font-size:18px}
+  .hero-state-text,.hero-hint {font-size:11px}
+  #hero-hit-dir {width:20px;height:20px}
+  .wave-card {min-width:140px;gap:6px;padding:7px 9px}
+  .wave-card strong {font-size:16px}
+  .wave-card>div:first-child {padding-right:7px}
+  .remaining {gap:4px;font-size:12px}
+  #bugtide-hud #pause-button {width:44px;height:44px}
+  #guide,#banner {font-size:12px}
+  .cue {font-size:12px}
+  /* T3M-S2 briefing on short landscape screens */
+  .story-panel {padding:clamp(12px,2.8vh,22px) clamp(16px,2.4vw,34px)}
+  #bugtide-hud #story-title {font-size:clamp(19px,4.6vh,28px)}
+  #story-page-title {margin-top:.9vh}
+  #story-body {gap:.4em;margin:1.3vh 0 .9vh}
+  #story-body p {font-size:clamp(13px,2.8vh,17px);line-height:1.62}
+  #story-dots {margin-bottom:1.2vh}
+  #bugtide-hud #story-screen .actions button {font-size:clamp(13px,2.7vh,15px);min-width:7.4em}
+}
+@media (orientation:portrait) {
+  #start-screen {--unit:min(2.67vw,1.5vh);}
+  .coast {object-position:78% center}
+  .mast {top:max(12vh,calc(var(--top) + 54px));left:50%;transform:translateX(-50%)}
+  #start-screen nav {top:auto;bottom:max(11vh,calc(var(--bottom) + 44px));left:50%;transform:translateX(-50%);gap:1.35vh}
+  #start-screen nav button {width:min(73vw,350px);height:clamp(47px,7.6vh,76px);font-size:clamp(17px,2.6vh,24px)}
+  .tools {gap:16px;right:max(5vw,var(--right))}
+  footer {font-size:11px;bottom:var(--bottom)}
+  .combat,#placement-bar {--dial:min(27vw,140px);--dial-y:max(6vh,var(--bottom));font-size:13px}
+  .combat {--dial-x:5vw}
+  .panel {padding:7px}
+  .combat {--combat-left:max(8px,var(--left));--combat-right:max(8px,var(--right));--wave-width:clamp(136px,44vw,190px)}
+  #hero-hud {left:var(--combat-left);width:min(218px,calc(100% - var(--combat-left) - var(--combat-right) - var(--wave-width) - 8px))}
+  #hero-hud .status-card {padding-inline:8px}
+  .hero-readout {font-size:13px}
+  #hp-number {font-size:18px}
+  #hp-bar {height:8px}
+  .hero-state-text,.hero-hint {font-size:11px}
+  #hero-hit-dir {width:20px;height:20px}
+  .wave-card {right:var(--combat-right);min-width:0;width:var(--wave-width);gap:4px}
+  .wave-card strong {font-size:16px}
+  .wave-card>div:first-child {padding:0;border:0;min-width:0}
+  .remaining {font-size:11px;gap:2px 3px;flex-wrap:wrap;white-space:normal}
+  #bugtide-hud .remaining svg {display:none}
+  #bugtide-hud #pause-button {width:44px;height:44px}
+  #guide,#banner {max-width:92%;width:max-content;bottom:max(var(--bottom),1vh)}
+  #upgrade-grid {flex-direction:column}
+  #upgrade-grid .upgrade-card {padding:.7em}
+  #bugtide-hud #upgrade-title {font-size:clamp(19px,5.4vw,26px)}
+  .upgrade-countdown {font-size:14px}
+  /* T3M-S2 briefing portrait layout */
+  .story-panel {width:min(92vw,560px)}
+  /* L2-B: 三个选择器压过文件后段同权重的 base 规则（否则 4.6vh 的字号在
+     窄竖屏反超），「第二夜 · 雾林高地」在 390px 宽度不再折行。 */
+  #bugtide-hud #story-screen #story-title {font-size:clamp(20px,5.4vw,30px)}
+  #story-body p {font-size:clamp(14px,4.1vw,18px)}
+  #bugtide-hud #story-screen .actions button {min-width:8em;padding:.6em .9em}
+}
+@media (max-width:365px) {
+  #bugtide-hud .actions button {padding:.6em}
+  #bugtide-hud .remaining svg {display:none}
+}
+@media (max-height:350px) {
+  #start-screen nav {top:32%}
+  #start-screen footer {display:none}
+  #menu {padding:10px 16px}
+}
+@media (prefers-reduced-motion:reduce){#bugtide-hud * {transition:none;animation:none}}
+.phase-victory .joystick,.phase-defeat .joystick {display:none}
+#bugtide-hud[hidden] {
+  display: none;
 }
 
-@media (pointer: fine) {
-  .joystick small::after { content: " / WASD"; color: rgba(143, 180, 177, 0.55); }
+@keyframes hud-event-flash {0% {filter:brightness(2.6) drop-shadow(0 0 8px currentColor)} 100% {filter:brightness(1)}}
+
+.showroom-review,
+.showroom-film,
+.showroom-film > * {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.showroom-review {
+  z-index: 30;
+}
+
+.showroom-film > * {
+  display: none;
+}
+
+.showroom-review[data-lens="lens"] .showroom-defocus,
+.showroom-review[data-lens="lens"] .showroom-vignette,
+.showroom-review[data-lens="grain"] .showroom-film > * {
+  display: block;
+}
+
+.showroom-defocus {
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 20%, transparent 79%, #000 100%);
+}
+
+.showroom-vignette {
+  background: radial-gradient(ellipse at 52% 52%, transparent 56%, #29486021 99%);
+}
+
+.showroom-grain {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: soft-light;
+  opacity: .025;
+}
+
+.showroom-review nav {
+  position: absolute;
+  inset: auto 14px 14px auto;
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.showroom-review nav[hidden] {
+  display: none;
+}
+
+.showroom-review nav div {
+  display: flex;
+  gap: 3px;
+  background: #253941d9;
+  border: 1px solid #5c8d8a;
+  padding: 4px;
+  border-radius: 7px;
+}
+
+.showroom-review button {
+  background: transparent;
+  color: #d0e7f3;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font: 12px system-ui, sans-serif;
+}
+
+.showroom-review button[aria-pressed="true"] {
+  background: #5c8d8a;
+  color: #f0f9ff;
+}
+
+.showroom-review button:focus-visible {
+  outline: 2px solid #ffcd7b;
+}
+
+@media (pointer: coarse) {
+  .showroom-review .showroom-film > * {
+    display: none !important;
+  }
+}
+
+.forest-review {
+  position: fixed;
+  z-index: 35;
+  right: 12px;
+  bottom: 12px;
+  max-width: calc(100vw - 24px);
+}
+
+.forest-review nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.forest-review nav[hidden] {
+  display: none;
+}
+
+.forest-review nav div {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid #4b718a;
+  border-radius: 7px;
+  background: #142838e8;
+}
+
+.forest-review button {
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #d0e7f3;
+  padding: 6px 9px;
+  font: 12px system-ui, sans-serif;
+}
+
+.forest-review button[aria-pressed="true"] {
+  background: #30556d;
+  color: #f0f9ff;
+}
+
+.forest-review button:focus-visible {
+  outline: 2px solid #b8eaff;
+}
+
+#threat-cues .near {font-size:1.38em;border-color:#e5484d;box-shadow:0 0 10px rgba(229,72,77,.6)}
+.near i {background:#e5484d}
+#threat-cues .incoming {border-color:#ffcd7b;box-shadow:0 0 10px rgba(255,205,123,.6);animation:shore-warning .48s ease-in-out 2}
+.incoming i {background:#ffcd7b}
+@keyframes shore-warning {50% {opacity:.28;filter:brightness(1.8)}}
+@media(max-width:600px) {.remaining b {font-size:1.15em}}
+
+/* T3M-B upgrade panel: run-counter title (world layer's upgradeIndex/upgradeMax),
+   last-3s auto-pick countdown and the auto-fire range readout (rangeLevel +
+   autoFireRange). All optional: without the fields the title stays legacy, the
+   countdown line keeps its reserved height empty and the chip stays hidden. */
+#bugtide-hud #upgrade-title {max-width:92%;margin-inline:auto;text-wrap:balance}
+.upgrade-countdown {min-height:1.7em;margin:1.1vh 0 0;font-size:clamp(14px,1.5vw,20px);
+  color:var(--cyan);font-variant-numeric:tabular-nums;opacity:0}
+.upgrade-countdown.show {opacity:1}
+.upgrade-countdown.tick {animation:upgrade-countdown-pulse .9s ease-out}
+@keyframes upgrade-countdown-pulse {0% {transform:scale(1.32);filter:brightness(1.9)} 100% {transform:scale(1);filter:brightness(1)}}
+.range-chip {display:block;text-align:center;font-size:max(11px,.72em);margin-top:.28em;color:#91ebff;white-space:nowrap;text-shadow:0 1px 3px #031425}
+
+/* FEEL-4B: free reroll on the upgrade panel (upgrades.rerollLeft) and the
+   pause-page build summary (upgrades.build). Both optional: without the
+   fields the button stays hidden and the pause page keeps its legacy look.
+   The dialog becomes a flex column so a tall build list (or a small screen)
+   shrinks the scrollable #options block instead of pushing the 继续/重开
+   actions or the build summary below the fold; the list itself is capped. */
+#menu[open] {display:flex;flex-direction:column}
+/* R14-W4: 720p 下 15 行设置全部可见（行距 4vh 压缩 + 标题/内边距收紧），
+   底部 padding ≥16px；build 清单很长时 #options 收缩到 ≥11 行的地板并内部
+   滚动（音乐/音效位于第 10/11 行，仍在地板内完整可见），而不是把行裁半。 */
+#menu > #options {min-height:min(calc(clamp(29px,4vh,46px) * 11), 52vh);overflow:auto}
+#menu > h2, #menu > #level-list, #menu > #pause-build, #menu > #build-version, #menu > .actions {flex:none}
+#reroll-button {margin-top:1.4vh;min-width:7.8em;justify-content:center;
+  font-size:clamp(13px,1.5vw,17px);letter-spacing:.1em;color:#bdeeff;
+  font-variant-numeric:tabular-nums}
+#reroll-button.loading {border-color:#87e5ff;animation:reroll-wait .55s ease-in-out infinite alternate}
+@keyframes reroll-wait {from {opacity:.45} to {opacity:.95}}
+#pause-build {margin-top:1.4vh;width:min(340px,88%);text-align:left}
+#pause-build h3 {margin:0 0 .4em;font-size:11px;font-weight:600;letter-spacing:.24em;color:var(--steel)}
+#pause-build ul {list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:13vh;overflow:auto}
+#pause-build li {display:flex;align-items:baseline;justify-content:space-between;gap:1em;
+  font-size:13px;line-height:1.35;padding:.16em .55em;border:1px solid #2b5a8699;border-radius:4px;
+  background:#0a2a4ad9}
+#pause-build li b {color:var(--cyan);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+/* R15-W11 版本行：仅设置页显示（hud.js openMenu 按 kind 切 hidden），
+   #options 滚动块之后、.actions 之前；左对齐，左右内边距随面板（#menu
+   自身 padding 承载，行内不再加水平边距）。 */
+#build-version {margin-top:12px;font-size:12px;color:var(--steel);letter-spacing:.05em;font-variant-numeric:tabular-nums;text-align:left}
+
+/* T3M-S2 story briefing: three-page cold-blue intro over the idle island
+   (phase stays 'intro', so the combat HUD stays hidden beneath it), plus the
+   one-line repeat-entry reminder and the settings「重看开场」reset. No new
+   images; deep-blue panel, cyan edge, cold-white serif copy. */
+#story-screen {background:linear-gradient(180deg,#020f26f2,#04203ee8 52%,#021029f5)}
+.story-panel {position:relative;display:flex;flex-direction:column;align-items:center;
+  width:min(680px,92vw);max-height:min(88vh,92svh);overflow:auto;text-align:center;
+  padding:clamp(18px,4.2vh,44px) clamp(20px,4vw,52px);border-radius:10px;
+  border:1px solid #35b6ff6e;background:linear-gradient(152deg,#0a3560e6,#041c3cf2 58%,#062448e8);
+  box-shadow:inset 0 0 44px #0b6fbf2e,0 18px 70px #000a22e6}
+.story-panel:before {content:"";position:absolute;inset:5px;border:1px solid #2b9fd23d;border-radius:7px;pointer-events:none}
+#bugtide-hud #story-screen:not(.hidden) .story-panel {animation:story-panel-in .42s ease-out}
+@keyframes story-panel-in {from {opacity:0;transform:translateY(12px)}}
+#bugtide-hud #story-title {font:700 clamp(22px,4.6vh,38px)/1.3 var(--serif);letter-spacing:.08em;color:#eefbff;
+  text-shadow:0 0 14px #49c5ff5c,1px 2px 5px #00132a;margin:0}
+#story-page-title {font:600 clamp(15px,2.3vh,20px)/1 var(--serif);letter-spacing:.42em;text-indent:.42em;color:#9fe4ff;margin:1.4vh 0 0}
+#story-body {display:flex;flex-direction:column;gap:.85em;margin:2.4vh 0 1.6vh;max-width:33em}
+#story-body p {margin:0;font:400 clamp(15px,2.25vh,20px)/1.85 var(--serif);color:#dcf2ff;text-shadow:0 1px 3px #010e22;text-wrap:balance}
+#story-dots {display:flex;gap:.6em;margin:0 0 2.2vh}
+#story-dots i {width:.46em;height:.46em;transform:rotate(45deg);border:1px solid #79c8ec99;background:#0a3358;transition:background .25s,box-shadow .25s}
+#story-dots i.on {background:#55dfff;border-color:#b9f4ff;box-shadow:0 0 8px #04aafe}
+#bugtide-hud #story-screen .actions {margin-top:0}
+#bugtide-hud #story-screen .actions button {min-width:8.8em;font-size:clamp(14px,1.6vw,17px)}
+#story-toast {position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 3.8em);
+  gap:.7em;padding:.5em 1.05em;border-radius:.6em;font-size:clamp(12px,.84em,18px);color:#ddf6ff;white-space:nowrap;
+  background:#02172edd;border:1px solid #2ecbff78;box-shadow:0 0 12px #0abcff3d}
+#story-toast small {color:#8fb9d4;font-size:.82em}
+
+/* T3N-B boss mother + new-enemy HUD: top-centre boss bar with slide-in and
+   phase dots, the P2/P3 weak-point line, wave-card kind chips, the
+   acid-volley/charge edge pulse and the spit-warning edge arrows. All driven
+   by optional pushHud fields (boss/enemyKinds/events); without them every
+   block stays hidden and the HUD keeps the legacy look. */
+#boss-hud {left:0;right:0;margin:0 auto;width:min(24em,34vw);top:max(var(--top),var(--boss-floor,0px));display:flex;flex-direction:column;gap:.3em}
+#bugtide-hud #boss-hud:not([hidden]) {animation:boss-in .34s ease-out}
+@keyframes boss-in {from {opacity:0;transform:translateY(-14px)}}
+#bugtide-hud #boss-hud.flash-phase {animation:hud-event-flash .52s ease-out}
+.boss-head {display:flex;align-items:center;gap:.6em;font-size:.85em;line-height:1.15}
+.boss-name {font-weight:700;letter-spacing:.14em;color:#eefbff}
+#boss-phases {display:flex;gap:.34em;align-items:center}
+#boss-phases i {width:.44em;height:.44em;transform:rotate(45deg);border:1px solid #79c8ec99;background:#0a3358;transition:background .2s,box-shadow .2s}
+#boss-phases i.on {background:#55dfff;border-color:#b9f4ff;box-shadow:0 0 6px #04aafe}
+#boss-phases i.now {background:#c9fbff;box-shadow:0 0 9px #2bd6ff}
+#boss-hud-number {margin-left:auto;color:var(--cyan);font-variant-numeric:tabular-nums;font-size:.92em}
+.boss-bar {height:.42em;border-radius:4px}
+.boss-bar i {background:linear-gradient(90deg,#2a6fd9,#59ddff 68%,#c9fbff);transition:width .18s}
+#boss-weak {font-size:.68em;letter-spacing:.1em;color:#ffcd7b;text-align:center}
+#edge-pulse {position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .42s ease-out}
+#edge-pulse.show {opacity:1}
+#edge-pulse.acid {background:radial-gradient(ellipse at center,transparent 58%,#1fc9ff59 94%,#7df0ff85)}
+#edge-pulse.charge {background:radial-gradient(ellipse at center,transparent 58%,rgba(255,205,123,.35) 94%,rgba(255,227,174,.52))}
+#acid-cues {position:absolute;inset:0}
+.cue.acid {border-color:#3fd9ff;box-shadow:0 0 10px #0fd2ff8f,inset 0 0 8px #0fd2ff4f;color:#c1f6ff}
+.cue.acid i {background:#7df0ff}
+.cue.acid:not([hidden]) {animation:acid-arrow .3s ease-out}
+@keyframes acid-arrow {0% {transform:translate(-50%,-50%) scale(1.75);filter:brightness(2.3)} 100% {transform:translate(-50%,-50%) scale(1)}}
+#kind-row {grid-column:1/3;display:flex;gap:1em;align-items:center;font-size:.74em;color:#cbe6f5;margin-top:.42em;white-space:nowrap}
+#kind-row b {color:var(--cyan)}
+#wave-card.flash-hatch #kind-row span:not([hidden]),#wave-card.flash-hatch .remaining svg {animation:hatch-flash .52s ease-out}
+@keyframes hatch-flash {0% {filter:brightness(2.6) drop-shadow(0 0 7px #7df0ff)} 100% {filter:brightness(1)}}
+@media (orientation:portrait) {
+  #boss-hud {top:max(calc(var(--top) + 9.3em),var(--boss-floor,0px));width:min(21em,64vw)}
+}
+@media (max-height:540px) and (orientation:landscape),(max-width:900px) and (orientation:landscape) {
+  #boss-hud {width:min(21em,30vw)}
+  .boss-head {font-size:.78em}
+  #kind-row {font-size:10px}
+  #boss-weak {font-size:9px}
+}
+
+/* R18 倒地/复活 HUD 与遮挡修正：倒地中央窄背板（守塔人倒下 / 即将自动复
+   活 / 3→2→1 大号倒计时）、复活退散提示（已复活 · 虫群退散 2 秒）、血条旁
+   复活次数/已用与「回血中」；虫母血条层级在所有预警之上，正前方 acid 箭头
+   落点在 hud.js 里避让到血条下方，任何方向预警都不再覆盖血条文字与阶段圆点。 */
+#boss-hud {z-index:3}
+#edge-pulse,#acid-cues,#objective-cue,#threat-cues {z-index:1}
+/* The same down panel moves into the upgrade flow when cards are visible. */
+#bugtide-hud>#down-screen {position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:12px;
+  background:radial-gradient(ellipse at center,transparent 40%,color-mix(in srgb,#03152c 58%,transparent))}
+#bugtide-hud #down-screen[hidden] {display:none}
+#down-screen {pointer-events:none}
+.down-panel {width:min(224px,100%);padding:12px;border:1px solid #3fd9ff78;border-radius:8px;
+  background:color-mix(in srgb,#052445 94%,transparent);text-align:center}
+#bugtide-hud #down-screen p {margin:0;color:#b9c9d6}
+#bugtide-hud #down-screen .down-title {font-size:16px;font-weight:700;line-height:1.25}
+#bugtide-hud #down-screen .down-copy {font-size:13px;line-height:1.25}
+#bugtide-hud #down-count {font-size:clamp(32px,6vh,44px);line-height:1.1;font-weight:700;
+  color:#effbff;font-variant-numeric:tabular-nums}
+#upgrade-screen:has(#down-screen:not([hidden])) {overflow:auto;justify-content:safe center;padding:12px 0}
+#upgrade-screen #down-screen {margin:0 0 8px;flex:none}
+@media (prefers-reduced-motion:reduce) {
+  #hero-hit-dir:not([hidden]) {animation:none}
+}
+
+/* FEEL-2C: 主动超载充能、连杀 chip、评级大字母、进化卡。全部由 pushHud 可选
+   字段（overdrive/streak/rank、choices 的 level/maxLevel/evolution）驱动，
+   缺字段时保持旧观感；配色只用冷白/青蓝，不新增暖色。 */
+#bugtide-hud #overdrive-charge {position:absolute;left:.4em;right:.4em;bottom:.28em;height:.2em;
+  border-radius:2px;background:#02162a;box-shadow:0 0 4px #10adf347;overflow:hidden;display:block}
+#bugtide-hud #overdrive-charge[hidden] {display:none}
+#overdrive-charge span {display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#1582c5,#29ceff 72%,#9ffbff);transition:width .18s}
+#bugtide-hud #overdrive-button.ready {border-color:#a5ecff;color:#eafcff;
+  box-shadow:inset 0 0 16px #36d3ff,0 0 14px #55dcff;animation:overdrive-ready-pulse 1.5s ease-in-out infinite}
+@keyframes overdrive-ready-pulse {50% {filter:brightness(1.3)}}
+
+.streak-chip, #streak-chip {position:absolute;right:var(--right);top:calc(var(--top) + 5.9em);z-index:1;
+  padding:.3em .62em;border-radius:.5em;font-weight:700;font-size:.9em;line-height:1.15;
+  white-space:nowrap;color:#d6f8ff;background:#052445c9;border:1px solid #3fd9ff95;
+  box-shadow:0 0 10px #0abcff5e,inset 0 0 8px #0abcff3d;text-shadow:0 1px 3px #031425;
+  opacity:0;transition:opacity .3s ease;pointer-events:none}
+#streak-chip.show {opacity:1}
+#streak-chip.flash {animation:hud-event-flash .52s ease-out}
+
+.upgrade-card.evolution {border-color:#9fefff;outline:1px solid #59ddffcc;outline-offset:-4px;
+  background:linear-gradient(150deg,#0d3f66e6,#072a50ee 55%,#0b4a78e6);
+  box-shadow:inset 0 0 16px #2baff65c,0 0 14px #27adff73}
+.upgrade-card.evolution:enabled:is(:hover,:focus-visible) {border-color:#c9f6ff;background:linear-gradient(110deg,#0a4d80e6,#0d3a68ee 78%,#135a8ce0)}
+.evo-tag {font-style:normal;font-size:.6em;letter-spacing:.3em;text-indent:.3em;font-weight:700;color:#041626;
+  background:linear-gradient(90deg,#9ff2ff,#59ddff);border-radius:.9em;padding:.24em .74em;white-space:nowrap}
+.card-level {font-style:normal;font-size:.78em;letter-spacing:.08em;color:#9fe4ff;font-variant-numeric:tabular-nums}
+
+#result-rank {display:flex;flex-direction:column;align-items:center;gap:.4em;margin-bottom:1.2vh}
+#result-grade {font:700 clamp(72px,15vh,132px)/1 var(--serif);letter-spacing:.04em;color:#f2fdff;
+  text-shadow:0 0 24px #7deaffb8,0 0 56px #2bb6ff5c,1px 3px 10px #001327}
+#result-rank.rank-A #result-grade {color:#dcf3fc;text-shadow:0 0 18px #59ddff8c,1px 3px 10px #001327}
+#result-rank.rank-B #result-grade {color:#bcdcec;text-shadow:0 0 14px #59ddff5c,1px 3px 10px #001327}
+#result-rank.rank-C #result-grade {color:#9dbfce;text-shadow:0 0 10px #59ddff3d,1px 3px 10px #001327}
+#result-rank-detail {font-size:clamp(12px,1.5vw,17px);letter-spacing:.12em;color:var(--steel);white-space:nowrap}
+.rank-sub {display:flex;align-items:center;gap:8px}
+#result-grade:empty,#result-rank-detail:empty:has(+ #result-record:not([hidden])) {display:none}
+@media (orientation:portrait) {
+  #streak-chip {top:calc(var(--top) + 5.4em);font-size:12px}
+  #result-grade {font-size:clamp(64px,18vw,110px)}
+}
+@media (max-height:540px) and (orientation:landscape),(max-width:900px) and (orientation:landscape) {
+  #streak-chip {top:calc(var(--top) + 47px);font-size:12px;padding:4px 7px}
+  #result-grade {font-size:clamp(56px,17vh,96px)}
+}
+
+/* FEEL-3B: 目标指引 + 安全窗口 + 优先级 chips。全部由 pushHud 可选字段
+   (objective/safeWindow/priority) 驱动，缺字段时整块隐藏、保持旧观感。
+   目标行挂在状态卡底部。安全窗口横幅挂右列（连杀 chip 同区下方），hud.js 按
+   offsetTop 实测落在工作卡/虫母血条之下，任何状态都不盖血条、面板与预警；
+   内嵌细条按剩余时间递减，到 0 整体 0.3s 淡出。安全窗口期间新威胁预警箭头
+   降透明 50%（root.safe-window）。priority 存活时 kind-row 变紧凑 chip，
+   孵卵目标加亮描边提示优先击杀。 */
+.objective-line {display:block;text-align:center;font-size:max(11px,.72em);margin-top:.3em;
+  font-weight:600;color:#9fe4ff;white-space:nowrap;text-shadow:0 1px 3px #031425}
+
+#safe-window {position:absolute;right:var(--right);z-index:2;display:flex;align-items:center;gap:.5em;
+  padding:.16em .62em;border-radius:.6em;font-size:max(11px,.82em);font-weight:600;line-height:1.2;
+  color:#a5ecff;white-space:nowrap;background:#052445c9;border:1px solid #3fd9ff78;
+  box-shadow:0 0 10px #0abcff3d,inset 0 0 8px #0abcff2e;text-shadow:0 1px 3px #031425;
+  opacity:0;transition:opacity .3s ease;pointer-events:none}
+#safe-window.show {opacity:1}
+#safe-window i {display:block;width:3.4em;height:.2em;border-radius:2px;background:#02162a;
+  overflow:hidden;box-shadow:0 0 4px #10adf347}
+#safe-window i b {display:block;height:100%;width:100%;border-radius:2px;
+  background:linear-gradient(90deg,#1582c5,#59ddff 72%,#9ffbff)}
+#bugtide-hud.safe-window #acid-cues .cue:not([hidden]),
+#bugtide-hud.safe-window #threat-cues .cue:not([hidden]) {opacity:.5;transition:opacity .3s ease}
+
+#kind-row.priority-mode span:not([hidden]) {padding:.08em .5em;border-radius:.5em;
+  border:1px solid #3fd9ff78;background:#052445c9;color:#d6f8ff}
+#kind-row.priority-mode span.priority {border-color:#a5ecff;color:#e8fbff;
+  box-shadow:0 0 9px #2bd0ff8f,inset 0 0 8px #2bd0ff4f}
+
+/* FEEL-5B HUD 动效打磨：按压反馈见 button 基规则（80ms scale/亮度，纯
+   transform，无布局抖动）；结算评级 S/A/B/C 0.4s 淡入+轻缩放入场（hidden
+   切换自动重放）；升级卡点击冷色高亮+落定回弹；连杀 chip 出现与超载就绪
+   的短脉冲（一次性，随后回到既有呼吸/闪烁）。全部只用 transform/opacity/
+   filter，不改动目标行、安全窗口、boss 血条与预警箭头的布局位置。 */
+#bugtide-hud #result-rank:not([hidden]) {animation:rank-in .4s ease-out}
+@keyframes rank-in {0% {opacity:0;transform:scale(.86)} 70% {opacity:1} 100% {opacity:1;transform:none}}
+
+.upgrade-card.picked,#bugtide-hud .upgrade-card.rare.picked {
+  border-color:#a5ecff;box-shadow:inset 0 0 16px #36d3ffc4,0 0 14px #55dcffa8;animation:upgrade-pick .4s ease-out}
+@keyframes upgrade-pick {0% {transform:scale(1.035)} 100% {transform:none}}
+
+#streak-chip.show {animation:chip-pop .42s ease-out}
+@keyframes chip-pop {0% {transform:scale(1.14)} 100% {transform:none}}
+#bugtide-hud #overdrive-button.just-ready {animation:ready-pop .45s ease-out}
+@keyframes ready-pop {0% {transform:scale(1.09);filter:brightness(1.9)} 100% {transform:none}}
+
+/* 选关骨架：L2 锁定态（bugtide.levels.v1 未含 level2）保持禁用观感，
+   编号改虚线描边与可玩关区分。 */
+#bugtide-hud .node.locked > b {border-style:dashed;border-color:#5f93b8}
+
+/* L2-B 雾林高地解锁 + 关卡名：L2 节点可玩并挂 NEW 角标（进入过一次 L2 后
+   隐藏），暂停页/结算页共用一行小字显示当前关卡名（pushHud.level.name，
+   缺字段按 input.level 回退默认名）。全部冷色，不新增暖色。 */
+.node .new-tag,#result-record {font-style:normal;font-weight:700;letter-spacing:.2em;text-indent:.2em;
+  line-height:1;padding:.3em .62em .26em;border-radius:1em;
+  color:#03202e;background:linear-gradient(90deg,#a5f2ff,#59ddff);box-shadow:0 0 9px #2bd0ff99}
+.node .new-tag {position:absolute;top:-.85em;right:.9em;font-size:.56em}
+.node.locked .new-tag {display:none}
+#result-record {font-size:12px;white-space:nowrap}
+.menu-level {font-size:13px;letter-spacing:.2em;text-indent:.2em;color:var(--steel);
+  text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bugtide-hud #pause-level {margin:-.3em 0 .55em}
+#bugtide-hud #result-level {margin:.55em 0 .1em}
+#bugtide-hud #result-best {line-height:1.2;margin:.1em 0 0}
+#bugtide-hud .screen .result-unlock {font-size:13px;line-height:1.2;letter-spacing:.2em;text-indent:.2em;
+  color:#a5ecff;text-shadow:0 0 9px #2bd0ff8f;white-space:nowrap;margin:.2em 0 0}
+@media (max-height:540px) and (orientation:landscape) {
+  #menu:has(#level-list:not([hidden])) {max-height:calc(100% - var(--top) - var(--bottom))}
+  #result-screen:has(#result-best:not([hidden]),#result-unlock:not([hidden])) .result-stats {margin-bottom:1vh}
+}
+#bugtide-hud #result-unlock:not([hidden]) {animation:unlock-in .45s ease-out}
+@keyframes unlock-in {from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce) {
+  #bugtide-hud #result-rank:not([hidden]),#bugtide-hud #result-unlock:not([hidden]) {animation:none}
+}
+
+/* R6-B: 竖屏提示——主菜单顶部居中的一行小字（「横屏体验更佳」），不阻塞
+   操作：点按即关，5 秒后 .4s 淡出；hud.js 在竖屏 + 菜单可见 + 设置允许时
+   才显示，隐藏由 hidden 控制（不渲染、不拦截触摸）。位置避开右侧工具列，
+   也不与标题/按钮重叠；只在主菜单出现，进战斗即隐藏。 */
+#portrait-hint {position:absolute;left:50%;transform:translateX(-50%);top:max(2.2vh,var(--top));
+  margin:0;min-height:44px;display:flex;align-items:center;padding:.32em 1em;border-radius:.62em;
+  font-size:clamp(12px,.84em,18px);color:#ddf6ff;white-space:nowrap;
+  background:#02172edd;border:1px solid #2ecbff78;box-shadow:0 0 12px #0abcff3d;
+  opacity:0;transition:opacity .42s ease;z-index:3}
+#portrait-hint.show {opacity:1;animation:portrait-hint-in .32s ease-out}
+@keyframes portrait-hint-in {from {opacity:0;transform:translateX(-50%) translateY(-6px)} to {opacity:1;transform:translateX(-50%)}}
+
+/* R13-B: 每波虫子介绍卡 —— pushHud.intro 驱动（文案由世界层下发，HUD 只
+   排版，缺字段静默降级）。三种模式共用一个底部容器：新虫卡（2.6s）、老虫
+   一行条（1.5s）、虫母仪式卡（3.0s，root.intro-boss-live 叠冷色暗角）。
+   容器挂横幅区上方一行（侧/下方，不进战斗区中心）；外壳 pointer-events:none
+   不挡操作，卡体是唯一可点目标（点击跳过）；方向预警/酸液箭头把它加入避让
+   清单（hud.js）。同一波同内容只展示一次（hud.js 去重）。全部冷色。 */
+#intro-card {position:absolute;left:0;right:0;bottom:calc(var(--bottom) + 3.6em);
+  display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:2}
+#intro-card .intro-panel,#intro-card .intro-boss-card {pointer-events:auto;
+  max-width:min(46vw,34em);display:flex;flex-direction:column;gap:.34em;
+  padding:.6em .95em;border-radius:.7em;color:#ddf6ff;text-align:center;
+  background:linear-gradient(135deg,#062244cc,#031831d9 55%,#0a2f57c7);
+  border:1px solid #2ecbff78;box-shadow:0 0 14px #0abcff33,inset 0 0 12px #0abcff1f;
+  text-shadow:0 1px 3px #031425;animation:intro-card-in .32s ease-out}
+#intro-card .intro-strip {flex-direction:row;align-items:center;max-width:min(62vw,42em);
+  padding:.32em .9em;font-size:max(11px,.8em);color:#bfe6f7;white-space:nowrap;overflow:hidden}
+#intro-card .intro-strip span {overflow:hidden;text-overflow:ellipsis}
+#intro-card .intro-kind {display:flex;flex-direction:column;gap:.22em;text-align:left}
+#intro-card .intro-kind + .intro-kind {border-top:1px solid #5084a655;padding-top:.34em}
+#intro-card .intro-kind header {display:flex;align-items:center;gap:.5em;white-space:nowrap}
+#intro-card .intro-kind b {font-size:1.04em;color:#eafcff;letter-spacing:.04em}
+#intro-card .intro-tags {display:flex;gap:.3em}
+#intro-card .intro-tag {font-style:normal;font-size:max(11px,.66em);padding:.14em .5em;border-radius:.8em;
+  color:#a5ecff;border:1px solid #3fd9ff78;background:#052445c9;white-space:nowrap}
+#intro-card .intro-kind p {margin:0;font-size:max(12.5px,.74em);line-height:1.45;color:#c9e8f7;text-align:left}
+#intro-card .intro-kind p.intro-weak {color:#9fe4ff}
+#intro-card .intro-kind p.intro-tip {color:#8fc0de}
+#intro-card .intro-skip-hint {font-size:max(11px,.62em);letter-spacing:.18em;text-indent:.18em;color:#6fa3c4}
+#intro-card .intro-boss-card {align-items:center;gap:.4em;max-width:min(52vw,30em);
+  padding:.85em 1.4em;border-color:#59ddffaa;box-shadow:0 0 22px #2bd0ff5c,inset 0 0 16px #2bd0ff2e}
+#intro-card .intro-boss-sub {font-size:.72em;letter-spacing:.3em;text-indent:.3em;color:#9fd6ff}
+#intro-card .intro-boss-name {font:700 clamp(26px,4.6vh,44px)/1.15 var(--serif);color:#f2fdff;
+  letter-spacing:.14em;text-shadow:0 0 18px #59ddffb0,0 2px 8px #001327}
+#intro-card .intro-boss-points {list-style:none;margin:.1em 0 0;padding:0;display:flex;
+  flex-direction:column;gap:.16em;font-size:.76em;color:#c9e8f7;text-align:left}
+#intro-card .intro-boss-points b {color:#9fe4ff;margin-right:.45em;font-weight:600}
+#bugtide-hud.intro-boss-live::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% 44%,transparent 38%,#0a2c4d4d 72%,#04182eb3 100%);
+  animation:intro-vignette-in .6s ease-out}
+@keyframes intro-card-in {from {opacity:0;transform:translateY(10px)} to {opacity:1;transform:none}}
+@keyframes intro-vignette-in {from {opacity:0} to {opacity:1}}
+@media (orientation:portrait) {
+  #intro-card {bottom:calc(var(--dial-y) + var(--dial) + 10px)}
+  #intro-card .intro-panel,#intro-card .intro-boss-card,#intro-card .intro-strip {max-width:86vw}
+}
+
+/* ===== R14 任务4（走查返工，前端专家）=====
+   W1 保留射界、难度与目标行；
+   W3 分享按钮由 hud.js 控制显隐（无灰置死按钮，无 CSS 改动）；
+   W7 选关锁定副标题对比度 ≥3:1（色相不变、只提亮）；
+   W10 超载充能态字标 + 进度条 ≥.25em + 低充能退为环境元素。 */
+#status-meta {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:4px;
+  font-size:11px;line-height:1.25;opacity:.75;color:#9fe4ff}
+#status-meta>span:last-child {min-width:0;white-space:normal;overflow-wrap:anywhere}
+#status-meta .objective-line,#status-meta .range-chip {font-size:inherit;text-align:left;font-weight:400;margin:0}
+#bugtide-hud .node.locked small:not(.node-progress) {color:#cfe6f4}
+#bugtide-hud #overdrive-charge {height:.28em}
+#bugtide-hud #overdrive-button.charging #overdrive-label {font-size:.72em}
+#bugtide-hud #overdrive-button.charging {opacity:.6}
+#bugtide-hud #overdrive-button.charging.low {opacity:.45}
+#bugtide-hud #overdrive-button.charging.high {opacity:.8}
+
+/* R16 §A — 稀有升级。四角从边框内侧 3px 起，距外缘 4px。 */
+#bugtide-hud .upgrade-card.rare {
+  position:relative;
+  --rare-background:linear-gradient(155deg,#0c3a60e6,#062648ee 58%,#0a3a62e6);
+  background:var(--rare-background)
+}
+#bugtide-hud .upgrade-card.rare:not(.picked) {border-color:#8fdcff;
+  box-shadow:0 0 14px rgba(89,221,255,.28),inset 0 0 10px rgba(10,188,255,.12)}
+#bugtide-hud .upgrade-card.rare::before {content:"";position:absolute;inset:3px;pointer-events:none;
+  background:
+    linear-gradient(#9fefff,#9fefff) left top/6px 2px no-repeat,
+    linear-gradient(#9fefff,#9fefff) left top/2px 6px no-repeat,
+    linear-gradient(#9fefff,#9fefff) right top/6px 2px no-repeat,
+    linear-gradient(#9fefff,#9fefff) right top/2px 6px no-repeat,
+    linear-gradient(#9fefff,#9fefff) left bottom/6px 2px no-repeat,
+    linear-gradient(#9fefff,#9fefff) left bottom/2px 6px no-repeat,
+    linear-gradient(#9fefff,#9fefff) right bottom/6px 2px no-repeat,
+    linear-gradient(#9fefff,#9fefff) right bottom/2px 6px no-repeat}
+#bugtide-hud .upgrade-card.rare::after {content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 36%,#eafcff 50%,transparent 64%) 130% 0/260% 100% no-repeat;
+  opacity:0;animation:rare-sweep 3.6s linear infinite}
+@keyframes rare-sweep {
+  0% {background-position:130% 0;opacity:0}
+  2% {opacity:.12}
+  12% {background-position:-30% 0;opacity:.12}
+  13.889%,100% {background-position:-30% 0;opacity:0}
+}
+#bugtide-hud .upgrade-card.rare:enabled:is(:hover,:focus-visible) {border-color:#c9f6ff;
+  background:var(--rare-background);
+  box-shadow:0 0 18px rgba(89,221,255,.45),inset 0 0 10px rgba(10,188,255,.12)}
+.rare-tag {font-style:normal;font-size:.6em;letter-spacing:.3em;text-indent:.3em;font-weight:700;
+  color:#d6f8ff;background:#052445c9;border:1px solid #9fefff;border-radius:.9em;padding:.24em .74em;
+  white-space:nowrap;box-shadow:0 0 8px rgba(89,221,255,.45)}
+
+/* R16 §B–C — 投影叠加层。仅放置按钮接收指针事件。 */
+#wick-flower-hud,#placement-layer,#placement-target,#flower-layer,.flower-overlay {
+  position:absolute;inset:0;pointer-events:none
+}
+#bugtide-hud .flower-rings {position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.flower-range-ring {fill:none;stroke:#77cff3;stroke-width:1.5px;stroke-dasharray:10 8}
+#placement-layer.invalid .flower-range-ring {opacity:.35}
+#placement-ring {fill:rgba(89,221,255,.14);stroke:#59ddff;stroke-width:1.5px;
+  filter:drop-shadow(0 0 10px rgba(89,221,255,.35))}
+#placement-layer.invalid #placement-ring {fill:rgba(229,72,77,.16);stroke:#e5484d;
+  filter:drop-shadow(0 0 10px rgba(229,72,77,.35))}
+#bugtide-hud #placement-marker {position:absolute;width:10px;height:10px;transform:translate(-50%,-50%);stroke:none}
+.placement-diamond {fill:#9fefff}
+.placement-cross {display:none;stroke:#ff9d8f;stroke-width:2px}
+#placement-layer.invalid .placement-diamond {display:none}
+#placement-layer.invalid .placement-cross {display:block}
+#placement-layer:not(.invalid) #placement-target {animation:placement-breathe 2.4s ease-in-out infinite}
+@keyframes placement-breathe {50% {opacity:.8}}
+#placement-layer.invalid #placement-target.shake {animation:placement-shake .25s ease-in-out}
+@keyframes placement-shake {
+  0%,100% {transform:translateX(0)}
+  20%,60% {transform:translateX(-4px)}
+  40%,80% {transform:translateX(4px)}
+}
+#bugtide-hud.placement-live #banner,
+#bugtide-hud.placement-live #guide,
+#bugtide-hud.placement-live #intro-card,
+#bugtide-hud.placement-live.intro-boss-live::after {display:none}
+
+.flower-hp {position:absolute;display:grid;justify-items:center;gap:2px;
+  transform:translate(-50%,-100%);font-size:11px;line-height:1.2;white-space:nowrap;
+  color:#ddf6ff;text-shadow:0 1px 3px #031425}
+.flower-bar {width:56px;height:6px;border-radius:3px;background:rgba(3,21,44,.8);
+  border:1px solid rgba(89,221,255,.45);overflow:hidden}
+.flower-bar i {display:block;height:100%;border-radius:2px;
+  background:linear-gradient(90deg,#1582c5,#29ceff 72%,#9ffbff);transition:width .12s}
+.flower-hp.critical .flower-bar i {background:linear-gradient(90deg,#8f2330,#e5484d 62%,#ff9d8f);
+  animation:flower-critical-pulse .5s ease-in-out infinite}
+@keyframes flower-critical-pulse {50% {filter:brightness(1.15)}}
+
+.flower-overlay {opacity:0;transition:opacity .12s ease-out}
+.flower-overlay.shown {opacity:1}
+.flower-overlay.shown.fading {opacity:0;transition:opacity .5s ease-in}
+.flower-overlay[data-show-kind="plant"].fading {transition-duration:.6s}
+.flower-overlay .flower-range-ring {transition:opacity .12s ease-out}
+.flower-overlay[data-show-kind="hit"] .flower-range-ring {opacity:.35}
+.flower-overlay[data-show-kind="select"] .flower-range-ring {opacity:.75}
+.flower-spawn-flash {fill:none;stroke:#eafcff;stroke-width:1.5px;opacity:0}
+.flower-spawn-flash.show {animation:flower-spawn-flash .4s ease-out}
+@keyframes flower-spawn-flash {from {opacity:1} to {opacity:0}}
+
+#placement-bar {position:absolute;left:50%;bottom:calc(var(--bottom) + 3.6em);transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.42em;width:max-content;max-width:92vw;
+  pointer-events:none;z-index:2}
+#placement-status {margin:0;font-size:clamp(12px,.84em,13px);line-height:1.35;overflow-wrap:anywhere;
+  text-align:center;color:#c9e8f7;text-shadow:0 1px 3px #031425}
+#placement-status.invalid {color:#ff9d8f}
+.placement-actions {display:flex;justify-content:center;gap:12px}
+#bugtide-hud #placement-confirm,#bugtide-hud #placement-cancel {
+  min-height:44px;min-width:120px;font-size:clamp(13px,1.5vw,17px)}
+#bugtide-hud #placement-confirm:enabled {border-color:#9fefff;color:#eafcff;
+  box-shadow:0 0 12px rgba(89,221,255,.45)}
+#bugtide-hud #placement-confirm:disabled {box-shadow:none;transition:none}
+#bugtide-hud #placement-confirm:focus-visible,#bugtide-hud #placement-cancel:focus-visible {
+  outline:2px solid #b8eaff}
+@media (orientation:portrait) {
+  #placement-bar {bottom:calc(var(--dial-y) + var(--dial) + 10px)}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #bugtide-hud .upgrade-card.rare::after,
+  #bugtide-hud .upgrade-card.rare.picked,
+  #bugtide-hud #placement-layer #placement-target,
+  #bugtide-hud .flower-spawn-flash.show,
+  #bugtide-hud .flower-hp.critical .flower-bar i {animation:none}
+  #bugtide-hud .flower-spawn-flash.show {opacity:1}
+  #bugtide-hud .flower-overlay,
+  #bugtide-hud .flower-overlay .flower-range-ring,
+  #bugtide-hud .flower-bar i {transition:none}
+}
+
+/* ===== R17 §A–E — L3「沉船湾」：选关第三节点 / 潮汐徽标 / 横幅 / 介绍卡潮位行 / 花浸没 =====
+   全部复用既有冷色组（#052445c9 / #3fd9ff78 / #a5ecff / #9fd6ff / #9fefff / #eafcff /
+   #2bd0ff5c），零新增 hex、零暖色；#level-three 节点沿用既有 .node 样式，
+   仅横屏收紧 6px 内间距让副标一行（实测自然宽 191.05px > 余量 189.69px）。 */
+/* 横屏 L3 副标一行：节点 gap 16→10px 多出 4.64px 余量（竖屏沿用既有 gap 12px、允许折行）。 */
+@media (orientation:landscape) {
+  #bugtide-hud #level-three {gap:10px}
+}
+/* C1 常驻潮汐徽标：wave-card 内 #tide-row（grid-column 1/3 同 #kind-row 行带规则），
+   竖屏/窄屏自然换行；#tide-next 紧随其后、可折行。仅 L3 下发 tide 字段时显示。 */
+#tide-row {grid-column:1/3;display:flex;align-items:center;flex-wrap:wrap;gap:.35em .5em;margin-top:.42em;min-width:0}
+#tide-chip {display:inline-flex;align-items:center;gap:.32em;min-height:22px;font-size:max(11px,.66em);line-height:1.15;
+  padding:.14em .5em;border-radius:.8em;color:#a5ecff;border:1px solid #3fd9ff78;background:#052445c9;
+  white-space:nowrap;text-shadow:0 1px 3px #031425}
+#tide-chip b {color:inherit;font-weight:700}
+#tide-row .tide-ico {width:1.15em;height:1.15em;flex:none;stroke-width:1.5;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#tide-row .tide-ico-spring {display:none}
+#tide-row[data-state="low"] .tide-ico-high,
+#tide-row[data-state="high"] .tide-ico-low {display:none}
+#tide-row[data-state="low"] .tide-ico-low,
+#tide-row[data-state="high"] .tide-ico-high {display:inline}
+#tide-row.spring .tide-ico-low,
+#tide-row.spring .tide-ico-high {display:none}
+#tide-row.spring .tide-ico-spring {display:inline}
+#tide-row[data-state="high"] #tide-chip {color:#9fd6ff}
+#tide-row.spring #tide-chip {color:#eafcff;border-color:#9fefff;box-shadow:0 0 10px #2bd0ff5c}
+#tide-chip.pulse {animation:tide-pulse .3s ease-out}
+@keyframes tide-pulse {
+  0% {transform:scale(1);filter:brightness(1)}
+  45% {transform:scale(1.06);filter:brightness(1.15)}
+  100% {transform:scale(1);filter:brightness(1)}
+}
+#tide-next {font-size:max(10px,.62em);color:#9fd6ff;line-height:1.2;white-space:normal;overflow-wrap:anywhere;
+  text-shadow:0 1px 3px #031425}
+/* C3 升级选卡层是独立全屏面板（.combat 随 phase-upgrade 隐藏），把同一条下一波预告
+   镜像到面板内，W1–W6 选卡窗口也能读到；非升级阶段随 #upgrade-screen.hidden 一并隐藏。 */
+/* 选择器需高于 #bugtide-hud .screen p（(1,1,1)）才能覆盖 --steel 文本色。 */
+#bugtide-hud #upgrade-screen .upgrade-tide-next {margin:.35em 0 0;font-size:max(10px,.62em);color:#9fd6ff;line-height:1.2;
+  overflow-wrap:anywhere;text-shadow:0 1px 3px #031425}
+
+/* C4 介绍卡潮位行：kinds 卡 / 一行条 / 虫母仪式卡底部统一一行，样式同 .intro-tag 胶囊组。
+   W8 大退潮改用 #9fefff 描边强调。缺 intro.tide 时无该节点，L1/L2 零回归。 */
+#intro-card .intro-tide {align-self:center;font-style:normal;font-size:max(11px,.66em);line-height:1.15;
+  padding:.14em .5em;border-radius:.8em;color:#a5ecff;border:1px solid #3fd9ff78;background:#052445c9;
+  white-space:nowrap;text-shadow:0 1px 3px #031425}
+#intro-card .intro-tide.spring {color:#eafcff;border-color:#9fefff;box-shadow:0 0 10px #2bd0ff5c}
+/* 一行条带潮位行时折为两行（无潮位行时仍是一行，L1/L2 观感不变）。 */
+#intro-card .intro-strip {flex-wrap:wrap;row-gap:.3em}
+#intro-card .intro-strip .intro-tide {flex:0 0 100%}
+
+/* C6 花浸没：submerged:true 时装饰「浸没」小胶囊（同 .intro-tag 组），血条降为 .45 透明，
+   射程圈隐藏，整层不收起（位置记忆与血量仍可见）；水退移除标记即还原。 */
+.flower-overlay .flower-submerged {position:absolute;transform:translate(-50%,-50%);font-style:normal;
+  font-size:max(11px,.66em);line-height:1.15;padding:.14em .5em;border-radius:.8em;
+  color:#a5ecff;border:1px solid #3fd9ff78;background:#052445c9;white-space:nowrap;
+  text-shadow:0 1px 3px #031425}
+#bugtide-hud .flower-overlay.submerged .flower-hp {opacity:.45}
+#bugtide-hud .flower-overlay.submerged .flower-range-ring {opacity:0;visibility:hidden}
+
+@media (prefers-reduced-motion:reduce) {
+  #tide-chip.pulse {animation:none}
+  #tide-chip {transition:none}
 }

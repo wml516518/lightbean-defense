@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>守望海角 · 虫潮</title>
-  <meta name="description" content="《守望海角 · 虫潮》：顶住虫群，修复三座中继站，击退虫王，给撤离船指明方向。">
+  <meta name="description" content="《守望海角 · 虫潮》：顶住虫群，清波后任选一项强化，击退虫母，给撤离船指明方向。">
   <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <meta name="x5-fullscreen" content="true">
   <meta name="360-fullscreen" content="true">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307181c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e5b571' stroke-width='2'/%3E%3Cpath d='M32 9v10M32 45v10M9 32h10M45 32h10M32 25l4 7-4 7-4-7Z' fill='none' stroke='%23f2ead7' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307181c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2366dfff' stroke-width='2'/%3E%3Cpath d='M32 9v10M32 45v10M9 32h10M45 32h10M32 25l4 7-4 7-4-7Z' fill='none' stroke='%23d9f5ff' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" type="text/css" href="style.css"/>
   <link rel="stylesheet" type="text/css" href="./hud.css"/>
 </head>
@@ -26,120 +26,223 @@
     </div>
   </div>
 
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="tower" viewBox="0 0 48 48">
+        <path d="M9 44h30M12 41h24l-2-3H14zM16 37l3-20h10l3 20M18 27l12-5m-13 9 13-5M16 17h16v-3H16zM18 14V8h12v6M16 8l8-5 8 5zM24 3V1M24 10v2M22 37v-4h4v4"/>
+        <path opacity=".65" d="M2 5l12 5M1 12h13m0 2L3 19M46 5l-12 5m13 2H34m0 2 11 5"/>
+      </symbol>
+      <symbol id="chart" viewBox="0 0 48 48">
+        <path d="M5 38V10l12 4 14-6 12 4v27l-12-4-14 6zM17 14v27M31 8v27M5 38l12-13 10 8 8-8 8 14"/>
+        <path stroke-dasharray="2 4" d="M9 24q12 2 15-3t13-4"/>
+        <circle cx="36" cy="17" r="2"/>
+      </symbol>
+      <symbol id="gear" viewBox="0 0 48 48">
+        <path d="M20 4h8l1 5 4 2 5-2 5 6-4 4 1 4 5 2-2 8h-5l-3 3 1 5-7 3-3-4h-4l-3 4-7-3 1-5-3-3H5l-2-8 5-2 1-4-4-4 5-6 5 2 4-2z"/><circle cx="24" cy="24" r="7"/>
+      </symbol>
+      <symbol id="sound" viewBox="0 0 48 48">
+        <path fill="currentColor" d="M5 19h8L24 9v30L13 29H5z"/><path d="M30 17q7 7 0 14m5-19q12 12 0 24m4-29q17 17 0 34"/>
+      </symbol>
+      <symbol id="muted" viewBox="0 0 48 48"><path fill="currentColor" d="M5 19h8L24 9v30L13 29H5z"/><path d="M31 18l12 12m0-12L31 30"/></symbol>
+      <radialGradient id="crystal"><stop stop-color="#fff"/><stop offset=".28" stop-color="#89f8ff"/><stop offset=".62" stop-color="#199dd9" stop-opacity=".73"/><stop offset="1" stop-color="#05274e" stop-opacity="0"/></radialGradient>
+      <symbol id="insect" viewBox="0 0 48 48">
+        <path d="M18 10l-6-7m18 7 6-7M15 19 7 15 4 9m29 10 8-4 3-6M14 26H6l-3 6m31-6h8l3 6M16 33l-7 4-1 6m24-10 7 4 1 6"/>
+        <path d="M17 15a7 7 0 0114 0zm5 4v23c-12-3-13-20 0-23zm4 0v23c12-3 13-20 0-23z" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
   <div id="bugtide-hud" class="phase-intro">
-    <div class="hud-grain"></div>
-    <div class="damage-vignette" id="damage-vignette"></div>
-
-    <header class="hud-header">
-      <section class="status-card" id="status-card">
-        <div class="status-head">
-          <span class="eyebrow">守望海角 / WATCHER 01</span>
-          <span class="wave-label">阶段 <b id="wave-number">01</b><em>/ 04</em></span>
+    <div id="survival-live" class="visually-hidden" role="status" aria-atomic="true"></div>
+    <div id="down-screen" hidden>
+      <div class="down-panel"><p class="down-title">守塔人倒下</p><p class="down-count" id="down-count" hidden></p><p class="down-copy">即将自动复活</p></div>
+    </div>
+    <div id="wick-flower-hud" hidden>
+      <div id="flower-layer" aria-hidden="true"></div>
+      <div id="placement-layer" hidden aria-hidden="true">
+        <svg class="flower-rings"><ellipse id="placement-range-ring" class="flower-range-ring"/></svg>
+        <div id="placement-target">
+          <svg class="flower-rings"><ellipse id="placement-ring"/></svg>
+          <svg id="placement-marker" viewBox="0 0 10 10">
+            <path class="placement-diamond" d="M5 1L9 5L5 9L1 5Z"/>
+            <path class="placement-cross" d="M1 1L9 9M9 1L1 9"/>
+          </svg>
         </div>
-        <div class="stat-row hp-row">
-          <span>生命</span>
-          <div class="bar hp"><i id="hp-fill"></i></div>
-          <b id="hp-number">100 / 100</b>
+        <div id="placement-hp" class="flower-hp"><span>灯芯花</span><div class="flower-bar"><i></i></div></div>
+      </div>
+      <div id="placement-bar" hidden>
+        <p id="placement-status" role="status">移动主角选择落点</p>
+        <div class="placement-actions">
+          <button id="placement-confirm" type="button" disabled>确认种植</button>
+          <button id="placement-cancel" type="button">取消</button>
         </div>
-        <div class="stat-row core-row">
-          <span>核心</span>
-          <div class="bar core"><i id="core-fill"></i></div>
-          <b id="core-number">100 / 100</b>
+      </div>
+    </div>
+    <template id="flower-overlay-template">
+      <div class="flower-overlay" hidden>
+        <svg class="flower-rings"><ellipse class="flower-range-ring"/><ellipse class="flower-spawn-flash"/></svg>
+        <i class="flower-submerged" hidden>浸没</i>
+        <div class="flower-hp"><span>灯芯花</span><div class="flower-bar"><i></i></div></div>
+      </div>
+    </template>
+    <div class="combat">
+      <div id="hero-hud">
+        <section class="panel status-card" id="status-card" aria-label="主角生命">
+          <div class="hero-readout"><strong id="hp-label">生命</strong><span><b id="hp-number">—</b><span id="hp-limit" hidden> / <b id="hp-max"></b></span></span></div>
+          <div id="hp-bar" class="bar" role="progressbar" aria-labelledby="hp-label" aria-valuemin="0" hidden><i id="hp-fill"></i></div>
+          <div class="hero-state-row">
+            <div class="hero-state-text"><span id="hp-state" hidden></span><b id="revive-chip" hidden></b></div>
+            <span id="hero-hit-slot" aria-hidden="true"></span>
+          </div>
+        </section>
+        <div id="revive-hint" class="hero-hint" hidden></div>
+        <div id="objective-hint" class="hero-hint" hidden>
+          <span id="objective-line"></span>
         </div>
-        <div class="status-foot">
-          <span>击退</span><b id="kills">0</b>
-          <i></i>
-          <span>海岸防线</span>
-        </div>
+        <div id="status-meta" hidden><span id="range-chip" class="range-chip" hidden></span><span id="difficulty-chip" class="range-chip" hidden></span></div>
+      </div>
+      <section class="panel wave-card" id="wave-card" aria-label="虫潮状态">
+        <div><strong>第 <b id="wave-number">1</b>/<span id="wave-total">5</span> 波</strong>
+        <div class="remaining"><svg><use href="#insect"/></svg>剩余 <b id="remaining">0</b> · 击杀 <b id="kill-count">0</b></div></div>
+        <button id="pause-button" aria-label="暂停"><i></i><i></i></button>
+        <div id="kind-row" hidden><span id="ek-spitter" hidden>喷吐 <b id="ek-spitter-n">0</b></span><span id="ek-hatcher" hidden>孵卵 <b id="ek-hatcher-n">0</b></span></div>
+        <div id="tide-row" hidden><span id="tide-chip"><svg class="tide-ico" viewBox="0 0 22 14" aria-hidden="true"><g class="tide-ico-low"><path d="M1 4.5q1.75-1.4 3.5 0t3.5 0 3.5 0"/><path d="M1 8q1.75-1.4 3.5 0t3.5 0 3.5 0"/><path d="M16.5 1.5v10.5m-2.8-2.8 2.8 2.8 2.8-2.8"/></g><g class="tide-ico-high"><path d="M1 4.5q1.75-1.4 3.5 0t3.5 0 3.5 0"/><path d="M1 11h11"/><path d="M16.5 12V2m-2.8 2.8L16.5 2l2.8 2.8"/></g><g class="tide-ico-spring"><path d="M1 4.5q1.5-1.3 3 0t3 0 3 0"/><path d="M1 8q1.5-1.3 3 0t3 0 3 0"/><path d="M13.8 1.5v10.5m-2.3-2.3 2.3 2.3 2.3-2.3"/><path d="M18.4 1.5v10.5m-2.3-2.3 2.3 2.3 2.3-2.3"/></g></svg><b id="tide-label"></b></span><small id="tide-next" hidden></small></div>
+        <div id="boss-wrap" hidden><span id="boss-wrap-name">虫母</span><div class="bar"><i id="boss-fill"></i></div><b id="boss-number"></b></div>
       </section>
-      <div class="score-card">
-        <span class="eyebrow">SCORE</span>
-        <b id="score">0000</b>
-        <small>海岸防线</small>
-        <button id="economy-button" type="button" class="economy-button" aria-pressed="false">省电：关</button>
+      <div id="streak-chip" aria-hidden="true"></div>
+      <div id="safe-window" aria-hidden="true"><i><b id="safe-window-bar"></b></i><span id="safe-window-text"></span></div>
+      <section id="boss-hud" class="panel boss-hud" hidden aria-label="虫母状态">
+        <header class="boss-head"><span class="boss-name" id="boss-name">虫母</span><span id="boss-phases" aria-hidden="true" hidden><i></i><i></i><i></i></span><b id="boss-hud-number"></b></header>
+        <div class="bar boss-bar"><i id="boss-hud-fill"></i></div>
+        <span id="boss-weak" hidden>绕后攻击腹部</span>
+      </section>
+      <div id="edge-pulse" aria-hidden="true"></div>
+      <div id="acid-cues" aria-hidden="true">
+        <div class="cue acid" hidden><i></i><span></span></div><div class="cue acid" hidden><i></i><span></span></div>
+        <div class="cue acid" hidden><i></i><span></span></div><div class="cue acid" hidden><i></i><span></span></div>
+        <div class="cue acid" hidden><i></i><span></span></div><div class="cue acid" hidden><i></i><span></span></div>
+        <div class="cue acid" hidden><i></i><span></span></div><div class="cue acid" hidden><i></i><span></span></div>
       </div>
-    </header>
-
-    <div class="objective">
-      <span class="eyebrow">当前目标</span>
-      <strong id="objective-title">修复中继站</strong>
-      <p id="objective-copy">前往发光的中继站，停留 4 秒完成维修。</p>
-      <progress id="relay-progress" class="relay-progress" max="1" value="0" aria-label="中继站维修进度" hidden></progress>
-    </div>
-
-    <div class="boss-wrap" id="boss-wrap">
-      <div class="boss-label"><span>虫王 · 铁甲潮</span><b id="boss-number">420 / 420</b></div>
-      <div class="bar boss"><i id="boss-fill"></i></div>
-    </div>
-
-    <div class="joystick" id="joystick">
-      <span class="joystick-ring ring-a"></span>
-      <span class="joystick-ring ring-b"></span>
-      <span class="joystick-knob" id="joystick-knob"></span>
-      <small>移动</small>
-    </div>
-
-    <button class="fire-button" id="fire-button" type="button" aria-label="超载射击">
-      <span class="fire-ring"></span>
-      <b>超载</b>
-      <small id="fire-cd">就绪</small>
-    </button>
-
-    <div class="banner" id="banner">
-      <span id="banner-kicker">WAVE 01</span>
-      <h2 id="banner-title"></h2>
-      <p id="banner-copy"></p>
-    </div>
-
-    <div class="screen loading-screen" id="loading-screen">
-      <div class="loading-mark"><i></i><i></i><i></i></div>
-      <span class="eyebrow">AILOONG COASTAL DEFENSE</span>
-      <h2>正在点亮灯塔</h2>
-      <p id="loading-label">正在装载海岸</p>
-      <div class="loading-bar"><i id="loading-fill"></i></div>
-    </div>
-
-    <div class="screen start-screen hidden" id="start-screen">
-      <div class="start-copy">
-        <span class="eyebrow">VERTICAL SLICE · 01</span>
-        <h1>守望海角</h1>
-        <p class="start-lead">虫灾吞没了群岛。灯塔是最后的中继，也是撤离船唯一的方向。</p>
-        <p class="start-story">你是海角最后一名守望者。按顺序修复三座发光的中继站，每座停留 4 秒，再击退虫王，让撤离船找到海岸。</p>
-        <div class="start-actions">
-          <button class="primary-button" id="start-button" type="button">开始防守 <span>→</span></button>
-          <div class="control-hint"><kbd>WASD</kbd> 移动 <kbd>按住左键</kbd> 手动瞄准 <kbd>空格</kbd> 超载 <span>松开自动索敌，手机用摇杆移动</span></div>
-        </div>
+      <div id="objective-cue" class="cue" hidden><i></i><span></span></div>
+      <div id="threat-cues" aria-hidden="true">
+        <div class="cue" hidden><i></i><span></span></div><div class="cue" hidden><i></i><span></span></div>
+        <div class="cue" hidden><i></i><span></span></div><div class="cue" hidden><i></i><span></span></div>
       </div>
-      <div class="start-aside">
-        <div class="signal-card">
-          <span class="eyebrow">LAST TRANSMISSION</span>
-          <p>“灯塔不能灭。只要它还亮着，船就能找到我们。”</p>
-          <small>— 海角撤离站 · 最后一次广播</small>
-        </div>
+      <div class="joystick" id="joystick" role="group" aria-label="移动摇杆"><span id="joystick-knob"></span></div>
+      <button id="overdrive-button" aria-label="超载"><span id="overdrive-label">超载</span><i id="overdrive-charge" hidden><span id="overdrive-charge-fill"></span></i></button>
+      <aside id="banner" role="status"></aside>
+      <aside id="guide" hidden><span id="guide-text"></span><button id="skip">跳过</button></aside>
+      <aside id="intro-card" role="status" hidden></aside>
+    </div>
+    <div id="hero-hit-area" aria-hidden="true">
+      <div id="hero-hit-dir" hidden><svg viewBox="0 0 22 22" focusable="false"><path class="hero-hit-outline" d="M6 4h4l7 7-7 7H6l7-7Z"/><path d="M6 4h4l7 7-7 7H6l7-7Z"/></svg></div>
+    </div>
+    <section class="screen" id="loading-screen">
+      <svg><use href="#tower"/></svg><span id="loading-label">正在点亮灯塔</span>
+      <div class="bar"><i id="loading-fill"></i></div>
+    </section>
+    <main class="screen hidden" id="start-screen">
+      <img class="coast" src="./moon-coast.webp" alt="" loading="lazy">
+      <div class="mast">
+        <h1 aria-label="守望海角 · 虫潮">守望海角<i></i>虫潮</h1>
+        <div class="filigree"><i></i></div>
+        <div class="subtitle">MOONLIT COAST DEFENSE</div>
       </div>
-    </div>
-
-    <div class="screen upgrade-screen hidden" id="upgrade-screen">
-      <span class="eyebrow">FIELD RESUPPLY</span>
-      <h2>选择一项强化</h2>
-      <p>中继站已恢复。选一项补给，再向下一站出发。</p>
-      <div class="upgrade-grid" id="upgrade-grid"></div>
-    </div>
-
-    <div class="screen result-screen hidden" id="result-screen">
-      <span class="eyebrow" id="result-kicker">NIGHTFALL</span>
-      <h2 id="result-title">灯塔熄灭</h2>
-      <p id="result-copy">虫潮越过了防线。</p>
+      <nav aria-label="主菜单">
+        <button id="start-button" class="primary"><svg><use href="#tower"/></svg><span>开始守夜<small>START WATCH</small></span></button>
+        <button id="levels-button"><svg><use href="#chart"/></svg><span>选择关卡<small>SELECT LEVEL</small></span></button>
+        <button id="settings-button"><svg><use href="#gear"/></svg><span>设置<small>SETTINGS</small></span></button>
+      </nav>
+      <div class="tools">
+        <button id="quick-settings" aria-label="打开设置"><svg><use href="#gear"/></svg></button>
+        <button id="audio-button" aria-label="静音"><svg><use href="#sound"/></svg></button>
+      </div>
+      <footer>守望海角　/　第一章<br>月夜海岸</footer>
+      <button id="portrait-hint" type="button" hidden aria-label="横屏体验更佳，点按关闭提示">横屏体验更佳</button>
+    </main>
+    <section class="screen hidden" id="story-screen" aria-labelledby="story-title">
+      <div class="story-panel">
+        <h2 id="story-title">第一夜 · 潮来之前</h2>
+        <h3 id="story-page-title"></h3>
+        <div id="story-body"></div>
+        <div id="story-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="actions"><button id="story-next" class="primary">继续</button><button id="story-skip">跳过</button></div>
+      </div>
+    </section>
+    <dialog id="menu" aria-labelledby="menu-title">
+      <button class="close" id="close-menu" aria-label="关闭">×</button>
+      <h2 id="menu-title"></h2>
+      <p id="pause-level" class="menu-level" hidden></p>
+      <div id="level-list" hidden>
+        <button class="node primary" id="level-one">
+          <b>01</b><span>潮来之前<small>迎战海岸虫潮</small>
+            <small class="node-progress" id="level-one-progress" hidden>最佳 <b>A</b> · 2分34秒</small>
+          </span><img class="node-thumb" src="./thumb-l1.webp" alt="" loading="lazy">
+        </button>
+        <button class="node" id="level-two">
+          <b>02</b><span>雾林高地<small>北道虫潮 · 在高地周旋</small>
+            <small class="node-progress" id="level-two-progress" hidden>最佳 <b>A</b> · 2分34秒</small>
+            <small class="node-locked-hint" id="level-two-locked-hint" hidden>通关上一夜解锁</small>
+          </span><i class="new-tag" id="level-two-new" hidden>NEW</i><img class="node-thumb" src="./thumb-l2.webp" alt="" loading="lazy">
+        </button>
+        <button class="node" id="level-three">
+          <b>03</b><span>沉船湾<small>潮汐轮转 · 退潮两翼 / 涨潮单堤</small>
+            <small class="node-progress" id="level-three-progress" hidden>最佳 <b>A</b> · 2分34秒</small>
+            <small class="node-locked-hint" id="level-three-locked-hint" hidden>通关上一夜解锁</small>
+          </span><i class="new-tag" id="level-three-new" hidden>NEW</i><img class="node-thumb" src="./thumb-l3.webp" alt="" loading="lazy">
+        </button>
+      </div>
+      <div id="options">
+        <div>画质<button id="economy-button" class="toggle" aria-pressed="false">高</button></div>
+        <div title="难度在下一局生效，局中切换只保存">难度<button id="difficulty-button" class="toggle" aria-pressed="true">标准</button></div>
+        <div>帧率上限<button id="fpscap-button" class="toggle" aria-pressed="false">60</button></div>
+        <div>自动射击范围环<button id="range-ring-button" class="toggle" aria-pressed="true">开</button></div>
+        <div title="镜头转向跟随移动方向，可能引起眩晕">镜头跟随（可能晕）<button id="camera-follow-button" class="toggle" aria-pressed="false">关</button></div>
+        <div title="命中与击杀的镜头震动强度">震屏强度<button id="shake-button" class="toggle" aria-pressed="true">50</button></div>
+        <div title="击杀瞬间的顿帧停顿">击杀冻结<button id="hitstop-button" class="toggle" aria-pressed="true">开</button></div>
+        <div title="镜头视场角">视场角<button id="fov-button" class="toggle" aria-pressed="true">55</button></div>
+        <label>主音量<input id="volume" type="range" min="0" max="100" step="25"><output id="volume-value" for="volume"></output></label>
+        <div>音乐<button id="music-button" class="toggle" aria-pressed="true">开</button></div>
+        <div>音效<button id="sfx-button" class="toggle" aria-pressed="true">开</button></div>
+        <label>界面透明度<input id="transparency" type="range" min="0" max="50"><output id="opacity-value" for="transparency"></output></label>
+        <div>开场简报<button id="story-replay-button" class="toggle">重看开场</button></div>
+        <div title="竖屏进入主菜单时显示「横屏体验更佳」提示">竖屏提示<button id="portrait-hint-button" class="toggle" aria-pressed="true">开</button></div>
+        <div title="真机采样用（长会话统计）：显示 FPS/p95">性能自检<button id="perf-button" class="toggle" aria-pressed="false">关</button></div>
+      </div>
+      <div id="pause-build" hidden>
+        <h3>当前 build</h3>
+        <ul id="pause-build-list"></ul>
+      </div>
+      <p id="build-version" hidden></p>
+      <div class="actions" id="pause-actions" hidden>
+        <button id="resume" class="primary">继续</button><button id="retry">重新开始</button><button id="quit">主菜单</button>
+      </div>
+    </dialog>
+    <section class="screen hidden" id="upgrade-screen">
+      <h2 id="upgrade-title">选择一项强化</h2><p>本波已清，选择一项强化再迎战下一波。</p>
+      <p id="upgrade-countdown" class="upgrade-countdown" role="timer"></p>
+      <p id="upgrade-tide-next" class="upgrade-tide-next" hidden></p>
+      <button id="reroll-button" type="button" hidden>重掷 ×1</button>
+      <div id="upgrade-grid"></div>
+    </section>
+    <section class="screen hidden" id="result-screen">
+      <div id="result-rank" hidden>
+        <b id="result-grade"></b>
+        <span class="rank-sub"><span id="result-rank-detail"></span><i id="result-record" hidden>新纪录</i></span>
+      </div>
+      <h2 id="result-title"></h2><p id="result-copy"></p>
+      <p id="result-level" class="menu-level"></p>
+      <p id="result-best" class="menu-level" hidden></p>
+      <p id="result-unlock" class="result-unlock" hidden></p>
       <div class="result-stats">
-        <div><span>得分</span><b id="result-score">0</b></div>
-        <div><span>击退</span><b id="result-kills">0</b></div>
-        <div><span>核心</span><b id="result-core">0</b></div>
-        <div><span>最佳</span><b id="result-best">0</b></div>
+        <span>用时<b id="result-time"></b></span><span>击杀<b id="result-kills"></b></span>
+        <span>强化次数<b id="result-upgrades"></b></span><span>得分<b id="result-score"></b></span>
+        <span id="result-life" hidden>剩余生命 <b id="result-life-value"></b></span>
       </div>
-      <button class="primary-button" id="restart-button" type="button">再来一次 <span>↻</span></button>
-    </div>
+      <div class="actions"><button id="restart-button" class="primary">再来一次</button><button id="share">分享战况</button><button id="home">主菜单</button></div>
+      <small id="share-status" role="status"></small>
+    </section>
+    <button id="story-toast" hidden></button>
   </div>
-
   <script src="./hud.js"></script>
   
 

@@ -34,9 +34,12 @@ test('the packaged Cocos build has a playable entry and local runtime assets', (
 test('victory and defeat both dismiss the combat controls', () => {
   const css = source('public/bugtide-cocos/hud.css');
   assert.match(css, /\.phase-victory \.joystick/);
-  assert.match(css, /\.phase-victory \.fire-button/);
+  assert.doesNotMatch(css, /\.fire-button/);
   assert.match(css, /\.phase-defeat \.joystick/);
-  assert.match(css, /\.phase-defeat \.fire-button/);
+  assert.match(css, /:not\(\.phase-playing\) \.combat\s*\{display:none/);
+  const page = source('public/bugtide-cocos/index.html');
+  assert.doesNotMatch(page, /fire-button|fire-cd/);
+  assert.match(page, /id="overdrive-button"/);
 });
 
 test('Cocos insect models retain the baked surface maps and four gait targets', () => {
