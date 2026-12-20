@@ -1,10 +1,10 @@
 # 光屿游戏厅 · Ailoong Arcade
 
-一个慢慢长大的单机游戏合集。当前有 3D 塔防《光豆防线》和生存动作游戏《虫潮：最后的防线》。原《守望海角》已合并为《虫潮》的剧情首章；无尽生存仍可从《虫潮》菜单直接进入。
+一个慢慢长大的单机游戏合集。主推作品是生存动作游戏《守望海角 · 虫潮》（Cocos 3D 重制，含剧情首章与无尽生存），另有 3D 塔防《光豆防线》。经典 Phaser 版《虫潮：最后的防线》已于 2026-12-20 下架，旧《守望海角》链接进入第一章序章。
 
 - 游戏大厅：<https://game.ailoong.net.cn/>
 - 直接进入光豆防线：<https://game.ailoong.net.cn/game.html>
-- 直接进入虫潮 3D：<https://game.ailoong.net.cn/bugtide-3d/>（[经典版](https://game.ailoong.net.cn/bugtide/)仍可玩）
+- 直接进入虫潮 3D：<https://game.ailoong.net.cn/bugtide-3d/>
 - 守望海角旧链接会进入第一章序章：<https://game.ailoong.net.cn/castle/>
 - 独立阅读小站「星座故事馆」：<https://game.ailoong.net.cn/zodiac/>（12 星座神话、日常情境与完整故事海报）
 
@@ -25,7 +25,7 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 将大厅、光豆防线、《虫潮》3D 与经典版和海角旧入口生成到 `dist/`。`public/bugtide/` 是经典 Phaser 版的静态发行目录；其 `qingming/` 子路径独立于虫潮，不随虫潮章节更新替换。
+`npm run build` 将大厅、光豆防线、《虫潮》3D 与海角旧入口生成到 `dist/`。经典 Phaser 版《虫潮：最后的防线》已于 2026-12-20 下架：`public/bugtide/` 已从站点发布移除（git 历史保留，可 revert 恢复）。
 
 ## 操作
 
@@ -76,9 +76,11 @@ LIGHTBEAN_BROWSER=webkit python3 tests/browser-compatibility.py
 
 ## 美术说明
 
-角色、植物、城堡和环境几何使用 Three.js 程序化生成。植物和蘑菇位于 `src/botany.js`，城堡和火盆位于 `src/landmarks.js`，静态细节按材质合并，避免每条叶脉、每块拱石单独提交绘制。树木与岩石的近景细节位于 `src/nature.js`：同一棵树的三级精度来自同一份分枝骨架，远处保留树形并减少枝叶面数；岩石共享种子生成的几何和材质，使用三向投影减少纹理接缝。风动画与树叶阴影使用相同的变形，雨天逐步降低岩石、树皮粗糙度并加深表面颜色。
+植物、城堡、地形和大部分环境几何使用 Three.js 程序化生成。植物和蘑菇位于 `src/botany.js`，城堡和火盆位于 `src/landmarks.js`，静态细节按材质合并，避免每条叶脉、每块拱石单独提交绘制。树木与岩石的近景细节位于 `src/nature.js`：同一棵树的三级精度来自同一份分枝骨架，远处保留树形并减少枝叶面数；岩石共享种子生成的几何和材质，使用三向投影减少纹理接缝。风动画与树叶阴影使用相同的变形，雨天逐步降低岩石、树皮粗糙度并加深表面颜色。
 
-建模方法参考了 [Threejs Awesome Graphics Agent Skills](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills) 中的 procedural vegetation、procedural VFX 和 procedural architecture 指南：采用生长结构、材质分组和明确的特效层次。本项目没有安装第三方 skill 或执行其脚本；没有检索到专门制作豌豆射手或甲虫的 skill。虫群模型位于 `src/creatures.js`，采用共享几何、材质合并和独立关节动画，每只非首领的预算低于 14,000 个三角形和 22 个可见网格，由模型测试约束。角色和建筑由本项目代码生成，火焰使用 WebGL 着色器，无需 Blender 或外部模型服务。
+海岸游客、小狗、海豚、鲸鱼、鲨鱼、海鸥和风筝由项目内 Blender 脚本建模，合并导出为 `public/models/ecosystem.glb`，运行时替换原来的程序化角色并保留四肢、尾鳍、翅膀和尾带动画节点；GLB 加载失败时继续使用程序化模型。重建命令、节点合同、预览图和三角面预算见[海岸生态资产](docs/art/ecosystem-assets.md)。
+
+建模方法参考了 [Threejs Awesome Graphics Agent Skills](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills) 中的 procedural vegetation、procedural VFX 和 procedural architecture 指南：采用生长结构、材质分组和明确的特效层次。本项目没有安装第三方 skill 或执行其脚本；没有检索到专门制作豌豆射手或甲虫的 skill。虫群模型位于 `src/creatures.js`，采用共享几何、材质合并和独立关节动画，每只非首领的预算低于 14,000 个三角形和 22 个可见网格，由模型测试约束。虫群角色与建筑由本项目代码生成，火焰使用 WebGL 着色器；海岸生态资产由项目内 Blender 脚本生成，不使用外部模型服务或外部贴图。
 
 树皮和岩石使用 Poly Haven 的 CC0 材质，叶片纹理来自 EZ-Tree 1.1.0（MIT），来源与许可保存在 `public/ASSET-LICENSES.txt` 并随站点发布。七张 1K WebP 贴图共约 1.36 MiB，叶片使用无损编码；全部随网站托管，游戏运行不请求外部素材站点。此次采用项目内的树木生成器，没有引入 EZ-Tree 的完整运行时或升级 Three.js。近景树的三角形预算和可复现种子由 `tests/nature.test.js` 验证。
 

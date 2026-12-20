@@ -4,8 +4,7 @@ import test from 'node:test';
 
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('the lobby and old Cape entrance point to the same 3D Bug Tide game', () => {
-  assert.match(source('index.html'), /href="\.\/bugtide-3d\/" aria-label="进入《虫潮》"/);
+test('the old Cape entrance still routes to the 3D Bug Tide game', () => {
   assert.match(source('castle/index.html'), /url=\.\.\/bugtide-3d\/\?chapter=cape/);
   assert.match(source('vite.config.js'), /\.\/bugtide-3d\/index\.html/);
 });

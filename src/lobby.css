@@ -386,7 +386,7 @@ img {
   display: grid;
   height: 100%;
   min-width: 0;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -580,6 +580,10 @@ img {
 }
 
 .game-card-secondary:hover .enter-game-cold {
+  background: #8bf1e4;
+}
+
+.game-card:hover .enter-game-cold {
   background: #8bf1e4;
 }
 
@@ -1195,7 +1199,7 @@ img {
   }
 
   .game-stack {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     grid-template-rows: none;
     height: auto;
   }

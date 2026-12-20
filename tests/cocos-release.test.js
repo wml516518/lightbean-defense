@@ -5,10 +5,9 @@ import test from 'node:test';
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
 
-test('the lobby exposes the Cocos build without replacing the old Bug Tide entry', () => {
+test('the lobby exposes the Cocos build as the primary entry', () => {
   const lobby = source('index.html');
   assert.match(lobby, /href="\.\/bugtide-cocos\/"/);
-  assert.match(lobby, /href="\.\/bugtide-3d\/"/);
   assert.match(lobby, /src="\.\/media\/bugtide-cocos\.jpg"/);
   assert.ok(exists('public/media/bugtide-cocos.jpg'));
 });
