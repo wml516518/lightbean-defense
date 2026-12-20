@@ -59,7 +59,7 @@ export function createHud({ start, resume, menu }) {
     fields.front.inert = true;
     fields.hud.inert = true;
     visible('webgl-error', true);
-    fields['webgl-error'].querySelector('a').focus();
+    fields['webgl-error'].querySelector('a')?.focus();
   }
 
   function radarDot(dot, position) {
