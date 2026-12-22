@@ -2,63 +2,86 @@
 <html>
 <head>
   <meta charset="utf-8">
-
-  <title>Cocos Creator | mini-island</title>
-
-  <!--http://www.html5rocks.com/en/mobile/mobifying/-->
-  <meta name="viewport"
-        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
-
-  <!--https://developer.apple.com/library/safari/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html-->
+  <title>微缩海岛</title>
+  <meta name="viewport" content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="format-detection" content="telephone=no">
-
-  <!-- force webkit on 360 -->
   <meta name="renderer" content="webkit"/>
   <meta name="force-rendering" content="webkit"/>
-  <!-- force edge on IE -->
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
   <meta name="msapplication-tap-highlight" content="no">
-
-  <!-- force full screen on some browser -->
   <meta name="full-screen" content="yes"/>
   <meta name="x5-fullscreen" content="true"/>
   <meta name="360-fullscreen" content="true"/>
-
-  <!--fix fireball/issues/3568 -->
-  <!--<meta name="browsermode" content="application">-->
   <meta name="x5-page-mode" content="app">
-
-  <!--<link rel="apple-touch-icon" href=".png" />-->
-  <!--<link rel="apple-touch-icon-precomposed" href=".png" />-->
-
+  <link rel="preload" as="script" href="cocos-js/_virtual_cc-KNrylkGS.js">
+  <link rel="preload" as="script" href="index.js">
   <link rel="stylesheet" type="text/css" href="style.css"/>
-
+  <style>
+    html,body{background:#bfe3dd !important;}
+    #loading{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#cdeee6,#a8d8d2);color:#2f5d57;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;padding:24px;transition:opacity .4s;}
+    #loading .isle{width:92px;height:52px;border-radius:50%;background:#8fce9b;box-shadow:0 10px 0 #f2e3b3,0 22px 24px rgba(47,93,87,.25);position:relative;animation:bob 1.6s ease-in-out infinite;}
+    #loading .isle:before{content:"";position:absolute;left:40px;top:-34px;width:10px;height:36px;border-radius:6px;background:#8a6a4a;box-shadow:-16px 6px 0 -2px #6db87f,16px 6px 0 -2px #6db87f,0 -8px 0 2px #7cc48c;}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    #loading h1{font-size:26px;margin:10px 0 0;letter-spacing:4px;}
+    #loading p{margin:0;font-size:14px;opacity:.85;}
+    #loading .bar{width:min(260px,70vw);height:8px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden;}
+    #loading .bar i{display:block;height:100%;width:35%;border-radius:99px;background:#4aa58f;animation:slide 1.2s ease-in-out infinite alternate;}
+    @keyframes slide{from{transform:translateX(-40%)}to{transform:translateX(230%)}}
+    #loading button{display:none;border:0;border-radius:99px;padding:10px 22px;background:#4aa58f;color:#fff;font-size:15px;}
+  </style>
 </head>
 <body>
+  <div id="loading">
+    <div class="isle"></div>
+    <h1>微缩海岛</h1>
+    <div class="bar"><i></i></div>
+    <p id="loading-tip">正在把小岛搬过来，首次打开要下载约 1.6 MB…</p>
+    <button id="loading-retry" onclick="location.reload()">重新加载</button>
+  </div>
   <div id="GameDiv" cc_exact_fit_screen="true">
       <div id="Cocos3dGameContainer">
         <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
       </div>
     </div>
-  
-
-<!-- Polyfills bundle. -->
-
 <script src="src/polyfills.bundle.js" charset="utf-8"> </script>
-
-
-<!-- SystemJS support. -->
 <script src="src/system.bundle.js" charset="utf-8"> </script>
-
-<!-- Import map -->
 <script src="src/import-map.json" type="systemjs-importmap" charset="utf-8"> </script>
-
 <script>
-    System.import('./index.js').catch(function(err) { console.error(err); })
+    (function () {
+      var tip = document.getElementById('loading-tip');
+      var retry = document.getElementById('loading-retry');
+      var box = document.getElementById('loading');
+      var started = Date.now();
+      var timer = setInterval(function () {
+        var s = Math.round((Date.now() - started) / 1000);
+        if (s >= 60) {
+          tip.textContent = '已经等了 ' + s + ' 秒，网络可能比较慢。可以继续等，或点下面重新加载。';
+          retry.style.display = 'block';
+        } else if (s >= 15) {
+          tip.textContent = '还在加载（' + s + ' 秒），首次打开慢一点，之后会快很多…';
+        }
+      }, 1000);
+      function done() {
+        clearInterval(timer);
+        box.style.opacity = '0';
+        setTimeout(function () { box.remove(); }, 450);
+      }
+      // 游戏首屏建好 HUD（#hud）才撤下加载层，避免露出引擎黑底
+      System.import('./index.js').then(function () {
+        var poll = setInterval(function () {
+          if (document.getElementById('hud')) { clearInterval(poll); done(); }
+        }, 100);
+        setTimeout(function () { clearInterval(poll); }, 180000);
+      }).catch(function (err) {
+        console.error(err);
+        clearInterval(timer);
+        tip.textContent = '加载失败了，检查网络后点下面重新加载。';
+        retry.style.display = 'block';
+      });
+    })();
 </script>
-
 </body>
 </html>
