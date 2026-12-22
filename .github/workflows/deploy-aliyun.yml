@@ -1,0 +1,54 @@
+name: Deploy to Aliyun
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aliyun
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Set up SSH key
+        env:
+          ALIYUN_SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$ALIYUN_SSH_KEY" > ~/.ssh/aliyun_deploy
+          chmod 600 ~/.ssh/aliyun_deploy
+          ssh-keyscan -H 8.148.30.195 >> ~/.ssh/known_hosts
+
+      - name: Rsync dist to Aliyun
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/aliyun_deploy" dist/ root@8.148.30.195:/var/www/game.ailoong.net.cn/
+
+      - name: Verify live site
+        run: |
+          for p in / /mini-island/ /bugtide-cocos/; do
+            code=$(curl -sk -o /dev/null -w '%{http_code}' "https://game.ailoong.net.cn$p")
+            echo "$p $code"
+            test "$code" = "200"
+          done
