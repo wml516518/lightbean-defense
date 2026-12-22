@@ -1159,6 +1159,19 @@ img {
   }
 }
 
+@media (min-width: 841px) {
+  .berth.berth-principles {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .berth-principles ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 840px) {
   .site-header {
     min-height: 80px;
